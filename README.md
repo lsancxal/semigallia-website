@@ -19,6 +19,16 @@ This phase prepares the repository, the custom theme and plugin folders, and a l
 
 Docker Engine 29.2.1 and Docker Compose v5.0.2 run inside WSL Ubuntu. Windows does not have a Docker CLI. Run the commands below in that Ubuntu environment.
 
+`%UserProfile%\.wslconfig` uses `networkingMode=nat` and `vmIdleTimeout=-1`. Mirrored networking on this computer was shutting Ubuntu down while the WordPress containers were running, which made the browser report that localhost refused the connection.
+
+This WSL version also stops Docker after the last Ubuntu terminal closes. Keep one session open while you use the site:
+
+```bash
+wsl -d Ubuntu -- bash -lc "exec sleep infinity"
+```
+
+A session is already running for the current setup. After a Windows restart, run that command again, then `docker compose up -d`.
+
 ## First-time setup
 
 From Ubuntu:
@@ -62,7 +72,7 @@ docker compose logs -f wordpress
 
 `docker compose down -v` deletes those volumes, including the local database, WordPress core, and uploads. Do not use it unless you intend to wipe the local site.
 
-The database port is not published. WordPress is published only on `127.0.0.1:8080`. On this computer, publishing `0.0.0.0:8080` does not reach the Windows browser because WSL uses mirrored networking. http://localhost:8080 from Windows is the address that works.
+The database port is not published. WordPress is published on port 8080 inside Ubuntu, and Windows opens it at http://localhost:8080.
 
 ## What Git stores
 

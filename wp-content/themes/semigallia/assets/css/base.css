@@ -1,0 +1,132 @@
+/*
+ * Cormorant Garamond and Source Sans 3 are used under the SIL Open Font License.
+ */
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/source-sans-3-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+    --color-linen: #f4efe4;
+    --color-linen-deep: #efe6d6;
+    --color-ink: #3f2a1d;
+    --color-ink-soft: #5e4636;
+    --color-bronze: #b6842f;
+    --color-bronze-deep: #9a6e22;
+    --color-line: rgba(63, 42, 29, 0.28);
+    --font-serif: "Cormorant Garamond", "Palatino Linotype", Palatino, serif;
+    --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+    --page-width: 72rem;
+    --header-gap: 1.5rem;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--color-linen);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+a {
+    color: inherit;
+}
+
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    transform: translateY(-120%);
+    z-index: 20;
+    padding: 0.6rem 1rem;
+    background: var(--color-ink);
+    color: var(--color-linen);
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+.screen-reader-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-bronze-deep);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}

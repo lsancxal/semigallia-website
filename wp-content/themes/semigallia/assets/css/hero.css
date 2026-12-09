@@ -1,0 +1,245 @@
+.hero {
+    position: relative;
+    width: 100%;
+    min-height: 36rem;
+    overflow: hidden;
+    background: #6d645c;
+}
+
+.hero__photo {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 30%),
+        linear-gradient(180deg, #c5ced3 0%, #aeb8b4 28%, #d2b48a 52%, #c4964e 68%, #7d6854 84%, #5e564f 100%);
+}
+
+.hero__placeholder {
+    position: absolute;
+    right: 8%;
+    bottom: 12%;
+    color: rgba(63, 42, 29, 0.45);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.hero__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(18, 10, 6, 0.82) 0%,
+        rgba(18, 10, 6, 0.66) 16%,
+        rgba(18, 10, 6, 0.34) 34%,
+        rgba(18, 10, 6, 0.1) 48%,
+        rgba(18, 10, 6, 0) 62%
+    );
+    pointer-events: none;
+}
+
+.hero__layout {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: min(var(--page-width), calc(100% - 2.5rem));
+    min-height: 36rem;
+    margin: 0 auto;
+    padding: 2.5rem 0;
+}
+
+.hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 34rem;
+    color: #f6f0e6;
+}
+
+.hero h1 {
+    margin: 0;
+    width: 6.6em;
+    max-width: 100%;
+    min-width: 0;
+    color: #f6f0e6;
+    font-family: var(--font-serif);
+    font-size: clamp(3rem, 4.6vw, 4.15rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+}
+
+.hero__rule {
+    display: block;
+    width: 4.75rem;
+    height: 3px;
+    margin-top: 1.05rem;
+    background: var(--color-bronze);
+}
+
+.hero__intro {
+    max-width: 26rem;
+    margin: 1.05rem 0 0;
+    color: rgba(246, 240, 230, 0.92);
+    font-size: 1.02rem;
+    line-height: 1.5;
+}
+
+.hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.45rem;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.15rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.button--primary {
+    background: var(--color-bronze);
+    color: #fffaf3;
+}
+
+.button--primary:hover,
+.button--primary:focus-visible {
+    background: var(--color-bronze-deep);
+}
+
+.button--secondary {
+    border-color: rgba(246, 240, 230, 0.75);
+    background: transparent;
+    color: #f6f0e6;
+}
+
+.button--secondary:hover,
+.button--secondary:focus-visible {
+    background: rgba(246, 240, 230, 0.12);
+}
+
+.icon {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: 0 0 auto;
+}
+
+.icon--mail {
+    width: 1.45rem;
+    height: 1.45rem;
+}
+
+.icon--forward {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .hero {
+        min-height: 0;
+        background: var(--color-linen);
+    }
+
+    .hero__photo {
+        position: relative;
+        height: 28rem;
+    }
+
+    .hero__shade {
+        display: none;
+    }
+
+    .hero__placeholder {
+        color: rgba(63, 42, 29, 0.4);
+    }
+
+    .hero__layout {
+        position: static;
+        display: block;
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    .hero__copy {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        right: 0;
+        align-items: stretch;
+        width: 100%;
+        max-width: none;
+        padding: 1.15rem 1.1rem 0;
+        color: var(--color-ink);
+        box-sizing: border-box;
+    }
+
+    .hero h1 {
+        max-width: 100%;
+        color: var(--color-ink);
+        font-size: 2.2rem;
+    }
+
+    .hero__intro {
+        max-width: 22rem;
+        color: var(--color-ink-soft);
+    }
+
+    .hero__actions {
+        position: relative;
+        z-index: 1;
+        flex-direction: column;
+        width: 100%;
+        margin: 0;
+        padding: 1rem 1.1rem 0.25rem;
+        background: var(--color-linen);
+    }
+
+    .button {
+        width: 100%;
+    }
+
+    .button--secondary {
+        border-color: rgba(63, 42, 29, 0.28);
+        background: #fffaf3;
+        color: var(--color-ink);
+    }
+
+    .icon--down {
+        display: none;
+    }
+
+    .icon--forward {
+        display: block;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+    .hero,
+    .hero__layout {
+        min-height: 30rem;
+    }
+
+    .hero h1 {
+        font-size: 3.15rem;
+    }
+
+    .hero__intro {
+        max-width: 22rem;
+    }
+}

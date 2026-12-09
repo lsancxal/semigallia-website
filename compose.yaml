@@ -38,10 +38,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # Bind localhost only. Publishing 0.0.0.0:8080 is not reachable
-    # from Windows with this machine's WSL mirrored network.
+    # Publish on all interfaces inside the WSL VM. Windows reaches
+    # this through WSL localhost forwarding in NAT mode.
     ports:
-      - "127.0.0.1:8080:80"
+      - "8080:80"
     environment:
       WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST:?Set WORDPRESS_DB_HOST in .env}
       WORDPRESS_DB_USER: ${WORDPRESS_DB_USER:?Set WORDPRESS_DB_USER in .env}

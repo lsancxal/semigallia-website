@@ -10,8 +10,4 @@ Requires PHP: 8.3
 Text Domain: semigallia
 */
 
-body {
-    margin: 2rem;
-    font-family: system-ui, sans-serif;
-    line-height: 1.5;
-}
+/* Presentation styles are enqueued from assets/css. */

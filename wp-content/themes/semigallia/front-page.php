@@ -1,8 +1,16 @@
 <?php
 /**
- * Home template scaffold.
- *
- * The landing page layout is intentionally not implemented in this phase.
+ * Front page: header and hero for the first approved stage.
  */
 
-require get_template_directory() . '/index.php';
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+get_header();
+?>
+<main id="main">
+    <?php get_template_part('template-parts/hero'); ?>
+</main>
+<?php
+get_footer();

@@ -1,0 +1,214 @@
+<?php
+/**
+ * Editable front-page copy for Latvian and English.
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Default copy. Latvian matches the approved prototypes.
+ * English is a placeholder until the club provides a translation.
+ *
+ * @return array<string, array<string, string>>
+ */
+function semigallia_content_defaults(): array
+{
+    return array(
+        'skip' => array(
+            'label' => __('Skip link', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Pāriet uz saturu',
+            'en' => 'Skip to content',
+        ),
+        'menu_label' => array(
+            'label' => __('Menu button', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Izvēlne',
+            'en' => 'Menu',
+        ),
+        'nav_label' => array(
+            'label' => __('Navigation label', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Galvenā izvēlne',
+            'en' => 'Primary navigation',
+        ),
+        'language_label' => array(
+            'label' => __('Language label', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Valoda',
+            'en' => 'Language',
+        ),
+        'tagline' => array(
+            'label' => __('Tagline', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Vēsturiskās rekonstrukcijas klubs',
+            'en' => 'Historical reenactment club',
+        ),
+        'nav_home' => array(
+            'label' => __('Home link', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Sākums',
+            'en' => 'Home',
+        ),
+        'nav_about' => array(
+            'label' => __('About link', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Par mums',
+            'en' => 'About',
+        ),
+        'nav_members' => array(
+            'label' => __('Members link', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Biedri',
+            'en' => 'Members',
+        ),
+        'nav_instagram' => array(
+            'label' => __('Instagram link', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Instagram',
+            'en' => 'Instagram',
+        ),
+        'nav_contact' => array(
+            'label' => __('Contact link', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Kontakti',
+            'en' => 'Contact',
+        ),
+        'hero_title' => array(
+            'label' => __('Hero title', 'semigallia'),
+            'type' => 'text',
+            'lv' => '13. gadsimta vēsture atdzīvojas',
+            'en' => '13th-century history comes alive',
+        ),
+        'hero_text' => array(
+            'label' => __('Hero introduction', 'semigallia'),
+            'type' => 'textarea',
+            'lv' => 'Semigallia ir vēsturiskās rekonstrukcijas klubs, kas pēta un atdzīvina 13. gadsimta zemgaļu dzīvesveidu, amatus un kultūru.',
+            'en' => 'Semigallia is a historical reenactment club that studies and brings to life the 13th-century Semigallian way of life, crafts, and culture.',
+        ),
+        'hero_primary_label' => array(
+            'label' => __('Primary button', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Iepazīsti mūs',
+            'en' => 'Discover us',
+        ),
+        'hero_primary_url' => array(
+            'label' => __('Primary button link', 'semigallia'),
+            'type' => 'url',
+            'lv' => '#par-mums',
+            'en' => '#par-mums',
+        ),
+        'hero_secondary_label' => array(
+            'label' => __('Secondary button', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Sazinies ar mums',
+            'en' => 'Contact us',
+        ),
+        'hero_secondary_url' => array(
+            'label' => __('Secondary button link', 'semigallia'),
+            'type' => 'url',
+            'lv' => '#kontakti',
+            'en' => '#kontakti',
+        ),
+        'hero_alt' => array(
+            'label' => __('Hero photo description', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Semigallia kluba biedri 13. gadsimta tērpos pie jūras. Kadrā ir visi deviņi cilvēki.',
+            'en' => 'Semigallia club members in 13th-century dress by the sea. All nine people are in the frame.',
+        ),
+    );
+}
+
+/**
+ * Current language. Polylang wins when it is configured.
+ */
+function semigallia_current_language(): string
+{
+    if (function_exists('pll_current_language')) {
+        $language = pll_current_language('slug');
+        if ($language === 'en' || $language === 'lv') {
+            return $language;
+        }
+    }
+
+    if (isset($_GET['lang'])) {
+        $language = sanitize_key(wp_unslash($_GET['lang']));
+        if ($language === 'en' || $language === 'lv') {
+            return $language;
+        }
+    }
+
+    return 'lv';
+}
+
+/**
+ * Copy for the active language, with Customizer overrides.
+ */
+function semigallia_content(string $key): string
+{
+    $defaults = semigallia_content_defaults();
+    if (!isset($defaults[$key])) {
+        return '';
+    }
+
+    $language = semigallia_current_language();
+    $default = $defaults[$key][$language];
+    $value = get_theme_mod('semigallia_' . $key . '_' . $language, $default);
+
+    return is_string($value) ? $value : $default;
+}
+
+/**
+ * Keep the English query argument while Polylang is not handling URLs.
+ */
+function semigallia_with_lang(string $url): string
+{
+    if (function_exists('pll_current_language') && pll_current_language('slug')) {
+        return $url;
+    }
+
+    if (semigallia_current_language() !== 'en') {
+        return remove_query_arg('lang', $url);
+    }
+
+    return add_query_arg('lang', 'en', $url);
+}
+
+/**
+ * Resolve a stored link. Hash links stay on the front page.
+ */
+function semigallia_link(string $key): string
+{
+    $url = semigallia_content($key);
+    if (str_starts_with($url, '#')) {
+        $url = home_url('/' . $url);
+    }
+
+    return semigallia_with_lang($url);
+}
+
+/**
+ * Language switcher URL.
+ */
+function semigallia_language_url(string $language): string
+{
+    if (function_exists('pll_the_languages')) {
+        $languages = pll_the_languages(
+            array(
+                'raw' => 1,
+            )
+        );
+        if (is_array($languages) && !empty($languages[$language]['url'])) {
+            return $languages[$language]['url'];
+        }
+    }
+
+    $url = remove_query_arg('lang');
+    if ($language === 'en') {
+        return add_query_arg('lang', 'en', $url);
+    }
+
+    return $url;
+}
