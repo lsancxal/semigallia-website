@@ -1,0 +1,49 @@
+# Semigallia krāsu palete
+
+Šī ir oficiālā mājaslapas krāsu palete. Visas krāsas ir definētas kā CSS mainīgie `:root` blokā failā `wp-content/themes/semigallia/assets/css/base.css`. Jaunas nokrāsas nepievieno. Tās pašas vērtības lieto datorā, planšetē un telefonā.
+
+Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`. Tā sedzas virsū fona krāsai un to būtiski nemaina.
+
+## Krāsas
+
+| Loma | Mainīgais | HEX |
+| --- | --- | --- |
+| Galvenes fons | `--color-header-bg` | `#F6EADC` |
+| Galvenais fons | `--color-bg` | `#F7EDE1` |
+| Citas sadaļas fons | `--color-bg-alt` | `#F4E6D6` |
+| Galvenais bronzas akcents | `--color-bronze` | `#CA7826` |
+| Gaišāks bronzas akcents | `--color-bronze-bright` | `#CF771D` |
+| Bronzas hover | `--color-bronze-hover` | `#AA601D` |
+| Kājenes fons | `--color-footer-bg` | `#442E1D` |
+| Pamatteksts | `--color-text` | `#2D2113` |
+| Virsraksti | `--color-heading` | `#3B2618` |
+| Gaišais teksts | `--color-text-light` | `#FFF8EE` |
+| Ornamenti | `--color-ornament` | `#C5A88B` |
+| Līnijas | `--color-border` | `#D8C4AB` |
+| Melns | `--color-black` | `#101010` |
+
+## Kur tās ir tagad
+
+- Galvene lieto `--color-header-bg`. Lapas un Par Semigallia fons ir `--color-bg`. Mobilās izvēlnes panelis lieto `--color-bg-alt`.
+- Virsraksti lieto `--color-heading`. Pamatteksts, izvēlne un ievads lieto `--color-text`.
+- Pogas, aktīvās izvēlnes svītra un svītra zem Par Semigallia virsraksta lieto `--color-bronze`. Pogas hover un fokusa kontūra lieto `--color-bronze-hover`.
+- Pogas uzraksts ir `--color-text-light`.
+- Ornaments ir `--color-ornament`.
+- `--color-bronze-bright` un `--color-footer-bg` ir paletē, bet pašreizējās sadaļās vēl nav uzkrāsotas. Kājene vēl nav būvēta.
+
+## Kontrasts (WCAG AA)
+
+Parastam tekstam vajag vismaz 4.5:1. Lielam tekstam (vismaz 24px, vai treknam vismaz 19px) vajag 3:1. Vadīklas malai, ja tā ir vienīgā pazīme, vajag 3:1.
+
+Šīs kombinācijas paleti iztur:
+
+- Pamatteksts un virsraksti uz visiem gaišajiem foniem: 11.6:1 līdz 13.6:1.
+- Gaišais teksts uz kājenes fona: 12.0:1. Uz melnā: 18.0:1.
+- Gaišais teksts uz bronzas hover `#AA601D`: 4.53:1.
+
+Šīs kombinācijas neiztur AA, un paletes HEX vērtības tāpēc netika mainītas:
+
+1. Gaišais teksts `#FFF8EE` uz pogas bronzas `#CA7826` ir 3.20:1. Uz gaišākās bronzas `#CF771D` ir 3.16:1. Pašreizējā poga ir aptuveni 16px un svarā 600, tāpēc tā skaitās parasts teksts un neiztur 4.5:1. Ieteikums, nemainot paleti: pogas uzrakstu padarīt treknu un vismaz 19px lielu, jo tad pietiek ar 3:1. Otra iespēja ir pogas fonam lietot jau esošo `#AA601D`.
+2. Bronza `#CA7826` uz galvenes `#F6EADC` ir 2.85:1, uz lapas fona 2.92:1. Gaišākā bronza ir vēl vājāka, 2.72:1 līdz 2.88:1. Tās nedrīkst būt vienīgā teksta vai vienīgā aktīvā stāvokļa krāsa. Pašreiz aktīvās izvēlnes svītra ir `#CA7826`. Ieteikums: šai svītrai lietot `#AA601D`, kam uz galvenes ir 4.03:1.
+3. Līniju krāsa `#D8C4AB` uz gaišajiem foniem ir aptuveni 1.4:1. Tā neder pogas malai, ja mala ir vienīgā pogas robeža. Sekundārās pogas mala tāpēc ir pamatteksts uz gaiša fona un gaišais teksts uz tumšā hero. Dekoratīvai atdalīšanai `#D8C4AB` paliek.
+4. Ornaments `#C5A88B` uz gaišā fona ir aptuveni 1.9:1. Tas ir dekoratīvs, tāpēc WCAG 1.4.11 to neprasa labot. Ja ornaments kļūtu par nozīmes zīmi, tas būtu jātumšina ar jau esošu tumšāku paletes krāsu.

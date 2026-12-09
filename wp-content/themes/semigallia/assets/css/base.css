@@ -27,6 +27,33 @@
 }
 
 @font-face {
+    font-family: "Cormorant Garamond";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/cormorant-garamond-latin-ext-500-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/cormorant-garamond-latin-ext-600-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Cormorant Garamond";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("../fonts/cormorant-garamond-latin-ext-700-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
     font-family: "Source Sans 3";
     font-style: normal;
     font-weight: 400;
@@ -50,18 +77,52 @@
     src: url("../fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
 }
 
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/source-sans-3-latin-ext-400-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("../fonts/source-sans-3-latin-ext-500-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Source Sans 3";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("../fonts/source-sans-3-latin-ext-600-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
-    --color-linen: #f4efe4;
-    --color-linen-deep: #efe6d6;
-    --color-ink: #3f2a1d;
-    --color-ink-soft: #5e4636;
-    --color-bronze: #b6842f;
-    --color-bronze-deep: #9a6e22;
-    --color-line: rgba(63, 42, 29, 0.28);
+    --color-header-bg: #f6eadc;
+    --color-bg: #f7ede1;
+    --color-bg-alt: #f4e6d6;
+    --color-bronze: #ca7826;
+    --color-bronze-bright: #cf771d;
+    --color-bronze-hover: #aa601d;
+    --color-footer-bg: #442e1d;
+    --color-text: #2d2113;
+    --color-heading: #3b2618;
+    --color-text-light: #fff8ee;
+    --color-ornament: #c5a88b;
+    --color-border: #d8c4ab;
+    --color-black: #101010;
     --font-serif: "Cormorant Garamond", "Palatino Linotype", Palatino, serif;
     --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
     --page-width: 72rem;
     --header-gap: 1.5rem;
+    --linen-grain: url("../images/linen-grain.png");
 }
 
 *,
@@ -76,8 +137,9 @@ html {
 
 body {
     margin: 0;
-    background: var(--color-linen);
-    color: var(--color-ink);
+    background-color: var(--color-bg);
+    background-image: var(--linen-grain);
+    color: var(--color-text);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.5;
@@ -99,8 +161,8 @@ a {
     transform: translateY(-120%);
     z-index: 20;
     padding: 0.6rem 1rem;
-    background: var(--color-ink);
-    color: var(--color-linen);
+    background: var(--color-black);
+    color: var(--color-text-light);
     text-decoration: none;
 }
 
@@ -121,7 +183,7 @@ a {
 }
 
 :focus-visible {
-    outline: 2px solid var(--color-bronze-deep);
+    outline: 2px solid var(--color-bronze-hover);
     outline-offset: 3px;
 }
 

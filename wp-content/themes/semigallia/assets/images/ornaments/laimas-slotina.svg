@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 76" fill="none" stroke="#C5A88B" stroke-width="10" stroke-linejoin="miter" stroke-linecap="square">
+  <path d="M140 12 166 38 140 64 114 38Z"/>
+  <g id="left">
+    <path d="M31 38H114 M38 12 64 38 38 64 M64 12 90 38 64 64 M90 12 116 38 90 64"/>
+    <path d="M19 26 31 38 19 50 7 38Z" stroke-width="7"/>
+  </g>
+  <use href="#left" transform="translate(280 0) scale(-1 1)"/>
+</svg>

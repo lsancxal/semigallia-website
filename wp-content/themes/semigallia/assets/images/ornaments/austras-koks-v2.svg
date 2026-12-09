@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="184 102 400 310">
+  <g fill="none" stroke="#C5A88B" stroke-width="15" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M384 118V396 M384 177L326 119 M384 177L442 119"/>
+    <g id="left">
+      <path d="M384 302L202 120 M264 182V118 M264 186H200 M327 245V186 M327 245H259"/>
+      <path d="M384 355L321 292H259L210 345L259 397H320V342H272"/>
+    </g>
+    <use href="#left" transform="translate(768 0) scale(-1 1)"/>
+  </g>
+</svg>

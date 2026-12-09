@@ -91,6 +91,7 @@ function semigallia_enqueue_assets(): void
         'semigallia-base' => '/assets/css/base.css',
         'semigallia-header' => '/assets/css/header.css',
         'semigallia-hero' => '/assets/css/hero.css',
+        'semigallia-about' => '/assets/css/about.css',
     );
     $dependencies = array();
 

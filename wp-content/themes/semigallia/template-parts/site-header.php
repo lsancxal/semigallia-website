@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) {
 }
 
 $language = semigallia_current_language();
-$logo_src = get_template_directory_uri() . '/assets/images/logo.png';
+$logo_src = get_template_directory_uri() . '/assets/images/logo.png?ver=' . filemtime(get_template_directory() . '/assets/images/logo.png');
 ?>
 <header class="site-header">
     <div class="site-header__inner">

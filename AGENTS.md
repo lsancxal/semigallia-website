@@ -8,9 +8,10 @@ WSL 3.0.5.0 is installed and is the latest web release as of 9 December 2026. `%
 
 ## Current local site
 
-WordPress is installed. The Semigallia theme and the Semigallia Core plugin are activated. The header, navigation, language switcher, and hero are implemented and waiting for review. Do not start the About section until that review is approved.
+WordPress is installed. The Semigallia theme and the Semigallia Core plugin are activated. The header, navigation, language switcher, hero, and About section are implemented. The hero is approved. Do not start the crafts section until the About section is approved.
 
-- Latvian and English copy for this stage is edited in Appearance → Customize → Semigallia header and hero. English text is still a placeholder.
+- Latvian and English copy for this stage is edited in Appearance → Customize → Semigallia header and hero, and Semigallia about. English text is still a placeholder.
+- The official color palette is in `docs/design-specification.md`. Use those CSS variables only. Do not add new shades.
 - The language switcher uses `?lang=en`. Polylang is not installed yet.
 
 - Do not modify the production site at https://semigallia.lv/ or its hosting account.
@@ -22,3 +23,69 @@ WordPress is installed. The Semigallia theme and the Semigallia Core plugin are 
 - Place the temporary group photo at `wp-content/themes/semigallia/assets/images/hero.webp` when the file is available.
 - Run Docker Compose from WSL Ubuntu. The Docker CLI is not installed on Windows.
 - `docker compose down` keeps named volumes. `docker compose down -v` deletes the local database and WordPress files.
+
+## Visual fidelity
+
+The approved design mockups in `docs/design/` are the authoritative visual reference for the website.
+
+The mockups are not merely a source of inspiration. They must be reproduced as accurately as technically possible.
+
+### Before implementing a section
+
+Analyze the corresponding design reference and identify:
+
+- Section dimensions and aspect ratio.
+- Relative widths of content areas.
+- Horizontal and vertical alignment.
+- Element positions and proportions.
+- Margins, padding, and spacing.
+- Typography, font weight, font size, and line height.
+- Background colors and textures.
+- Image dimensions, cropping, and positioning.
+- Gradient direction, opacity, and transition boundaries.
+- Decorative elements, including their shape, size, color, and position.
+- Border widths and corner radii.
+
+Do not independently redesign, simplify, or reinterpret approved visual elements.
+
+### Implementation rules
+
+- Use the approved color palette from `docs/design-specification.md`.
+- Preserve the original visual hierarchy and element proportions.
+- Match the typography as closely as possible.
+- Do not replace decorative ornaments with generic or simplified alternatives.
+- Do not introduce additional gradients, shadows, borders, or visual effects unless they exist in the reference.
+- Do not excessively crop, zoom, blur, or fade images.
+- Preserve the balance between content and negative space.
+- Use responsive layouts that preserve the approved design intent at different viewport sizes.
+- If an exact visual asset is unavailable, report it and request approval before using a substitute.
+
+### Mandatory visual verification
+
+After implementing or modifying a section:
+
+1. Capture a screenshot of the actual rendered website using a browser.
+2. Compare the screenshot with the approved reference at equivalent viewport widths and display scales.
+3. Inspect typography, colors, spacing, proportions, alignment, image cropping, gradients, and decorative elements.
+4. Identify and correct visible discrepancies.
+5. Repeat the screenshot comparison after corrections.
+6. Verify desktop, tablet, and mobile layouts.
+7. Present the final screenshot to the user for approval.
+
+Do not consider a section complete merely because it is functional or visually similar.
+
+If an exact reproduction is not technically possible, explain the limitation and propose alternatives. Do not silently substitute your own design decisions.
+
+Wait for explicit user approval before implementing the next website section.
+
+### Comparing an implementation with a mockup
+
+When comparing an implementation against an approved design mockup, always normalize both images to equivalent viewport widths before evaluating visual fidelity.
+
+Measure and compare relative element dimensions and positions as percentages of the viewport or section width.
+
+Do not rely exclusively on absolute pixel values when the design reference and implementation screenshots have different resolutions.
+
+Never silently replace the approved full-width layout with a narrow centered content container.
+
+The approved mockup takes precedence over generic layout conventions and personal design preferences, except where accessibility or technical limitations require an explicitly approved adjustment.

@@ -118,6 +118,27 @@ function semigallia_content_defaults(): array
             'lv' => 'Semigallia kluba biedri 13. gadsimta tērpos pie jūras. Kadrā ir visi deviņi cilvēki.',
             'en' => 'Semigallia club members in 13th-century dress by the sea. All nine people are in the frame.',
         ),
+        'about_title' => array(
+            'label' => __('About title', 'semigallia'),
+            'type' => 'text',
+            'section' => 'about',
+            'lv' => 'Par Semigallia',
+            'en' => 'About Semigallia',
+        ),
+        'about_text' => array(
+            'label' => __('About text', 'semigallia'),
+            'type' => 'textarea',
+            'section' => 'about',
+            'lv' => 'Mūs vieno interese par vēsturi, senajiem amatiem un vēlme izzināt mūsu senču dzīvesveidu. Pētām 13. gadsimta Zemgales materiālo kultūru, atjaunojam tērpus, izstrādājumus un ikdienas prasmes, kā arī piedalāmies vēstures izglītošanas pasākumos.',
+            'en' => 'We are united by an interest in history, ancient crafts, and a wish to understand how our ancestors lived. We study the material culture of 13th-century Semigallia, reconstruct clothing, objects, and everyday skills, and take part in history education events.',
+        ),
+        'about_alt' => array(
+            'label' => __('About image description', 'semigallia'),
+            'type' => 'text',
+            'section' => 'about',
+            'lv' => 'Bronzas ripas sakta ar adatu uz brūnas vilnas auduma.',
+            'en' => 'A bronze penannular brooch with a pin, resting on brown wool.',
+        ),
     );
 }
 
