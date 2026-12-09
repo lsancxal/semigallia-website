@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Semigallia Core
- * Description: Club functionality for Semigallia. Member profiles and other club features are not implemented yet.
- * Version: 0.1.0
+ * Description: Club content management for Semigallia. Member profiles and other club features are not implemented yet.
+ * Version: 0.2.0
  * Requires at least: 6.7
  * Requires PHP: 8.3
  * Author: Semigallia
@@ -12,3 +12,8 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+
+define('SEMIGALLIA_CORE_FILE', __FILE__);
+
+require __DIR__ . '/includes/capabilities.php';
+require __DIR__ . '/includes/admin.php';

@@ -7,17 +7,34 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+$hero_image_id = semigallia_hero_image_id();
+$hero_focal = semigallia_hero_focal();
 ?>
 <section class="hero">
-    <div class="hero__photo" role="img" aria-label="<?php echo esc_attr(semigallia_content('hero_alt')); ?>">
-        <span class="hero__placeholder"><?php echo esc_html(semigallia_current_language() === 'en' ? 'Photo placeholder' : 'Attēla vieta'); ?></span>
+    <div class="hero__photo<?php echo $hero_image_id ? ' has-image' : ''; ?>"<?php echo $hero_image_id ? '' : ' role="img" aria-label="' . esc_attr(semigallia_content('hero_alt')) . '"'; ?>>
+        <?php if ($hero_image_id) : ?>
+            <?php
+            echo wp_get_attachment_image(
+                $hero_image_id,
+                'full',
+                false,
+                array(
+                    'class' => 'hero__image',
+                    'alt' => semigallia_content('hero_alt'),
+                    'style' => sprintf('object-position: %1$d%% %2$d%%;', $hero_focal[0], $hero_focal[1]),
+                )
+            );
+            ?>
+        <?php else : ?>
+            <span class="hero__placeholder"><?php echo esc_html(semigallia_current_language() === 'en' ? 'Photo placeholder' : 'Attēla vieta'); ?></span>
+        <?php endif; ?>
     </div>
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__layout">
         <div class="hero__copy">
             <h1 id="hero-title"><?php echo esc_html(semigallia_content('hero_title')); ?></h1>
             <span class="hero__rule" aria-hidden="true"></span>
-            <p class="hero__intro"><?php echo esc_html(semigallia_content('hero_text')); ?></p>
+            <div class="hero__intro"><?php echo semigallia_formatted_content('hero_text'); ?></div>
         </div>
         <div class="hero__actions">
                 <a class="button button--primary" href="<?php echo esc_url(semigallia_link('hero_primary_url')); ?>">

@@ -24,7 +24,7 @@ $ornament_src = get_template_directory_uri() . '/assets/images/ornaments/austras
         <div class="about__copy">
             <h2 id="about-title"><?php echo esc_html(semigallia_content('about_title')); ?></h2>
             <span class="about__rule" aria-hidden="true"></span>
-            <p><?php echo esc_html(semigallia_content('about_text')); ?></p>
+            <div class="about__text"><?php echo semigallia_formatted_content('about_text'); ?></div>
         </div>
         <div class="about__symbol">
             <img

@@ -10,7 +10,8 @@ WSL 3.0.5.0 is installed and is the latest web release as of 9 December 2026. `%
 
 WordPress is installed. The Semigallia theme and the Semigallia Core plugin are activated. The header, navigation, language switcher, hero, and About section are implemented. The hero is approved. Do not start the crafts section until the About section is approved.
 
-- Latvian and English copy for this stage is edited in Appearance → Customize → Semigallia header and hero, and Semigallia about. English text is still a placeholder.
+- Hero and About copy is edited in the WordPress admin under Semigallia → Hero sadaļa and Semigallia → Par Semigallia. Header and navigation copy remains in Appearance → Customize. English text is still a placeholder.
+- The Semigallia satura pārvaldnieks role can edit that content and media, but not themes, plugins, users, or site settings. Do not commit an account password.
 - The official color palette is in `docs/design-specification.md`. Use those CSS variables only. Do not add new shades.
 - The language switcher uses `?lang=en`. Polylang is not installed yet.
 

@@ -50,12 +50,14 @@
     background: var(--color-bronze);
 }
 
-.about p {
+.about p,
+.about__text p {
     max-width: 40rem;
     margin: 0.85rem 0 0;
     color: var(--color-text);
     font-size: 1.2rem;
     line-height: 1.45;
+    overflow-wrap: break-word;
 }
 
 .about__symbol {
@@ -143,7 +145,8 @@
         font-size: 2.15rem;
     }
 
-    .about p {
+    .about p,
+    .about__text p {
         margin-top: 0.7rem;
         font-size: 1rem;
         line-height: 1.45;
@@ -205,7 +208,42 @@
         font-size: 2.45rem;
     }
 
-    .about p {
+    .about p,
+    .about__text p {
         font-size: 1.05rem;
+    }
+}
+
+/* Desktop only. The photograph fills the copy height up to 32vw. 42% keeps
+   the brooch inside that crop of brooch-v2.png. The min-height matches the
+   short-text photograph (28% of the width at 3:2). Masks follow the rendered
+   image, so the lower and right edges fade after it has grown. */
+@media (min-width: 1100px) {
+    .about__media {
+        display: flex;
+        align-items: flex-start;
+        min-height: calc(100vw * 0.28 * 1024 / 1536);
+    }
+
+    .about__photo {
+        width: 80%;
+        height: 100%;
+        min-height: 0;
+        max-height: 32vw;
+        object-fit: cover;
+        object-position: 42% center;
+        -webkit-mask-image:
+            linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.45) 84%, transparent 94%),
+            linear-gradient(90deg, #000 0%, #000 60%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
+        -webkit-mask-composite: source-in;
+        mask-image:
+            linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.45) 84%, transparent 94%),
+            linear-gradient(90deg, #000 0%, #000 60%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
+        mask-composite: intersect;
+    }
+
+    .about__symbol {
+        align-self: center;
+        height: auto;
     }
 }

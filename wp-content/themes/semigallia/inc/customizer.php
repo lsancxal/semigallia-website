@@ -27,7 +27,13 @@ function semigallia_customize_register(WP_Customize_Manager $wp_customize): void
         )
     );
 
+    $managed = array_keys(semigallia_managed_fields());
+
     foreach (semigallia_content_defaults() as $key => $field) {
+        if (in_array($key, $managed, true)) {
+            continue;
+        }
+
         $section = isset($field['section']) && $field['section'] === 'about'
             ? 'semigallia_about'
             : 'semigallia_hero';

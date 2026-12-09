@@ -165,7 +165,43 @@ function semigallia_current_language(): string
 }
 
 /**
- * Copy for the active language, with Customizer overrides.
+ * Content keys edited in the Semigallia administration menu.
+ *
+ * @return array<string, array{0: string, 1: string}>
+ */
+function semigallia_managed_fields(): array
+{
+    return array(
+        'hero_title' => array('hero', 'title'),
+        'hero_text' => array('hero', 'text'),
+        'hero_alt' => array('hero', 'alt'),
+        'hero_primary_label' => array('hero', 'primary_label'),
+        'hero_secondary_label' => array('hero', 'secondary_label'),
+        'about_title' => array('about', 'title'),
+        'about_text' => array('about', 'text'),
+    );
+}
+
+/**
+ * One saved language value, or null when that value has not been stored.
+ */
+function semigallia_stored_text(string $group, string $field, string $language): ?string
+{
+    $stored = get_option('semigallia_content');
+    if (!is_array($stored) || !isset($stored[$group][$field][$language])) {
+        return null;
+    }
+
+    $value = $stored[$group][$field][$language];
+
+    return is_string($value) ? $value : null;
+}
+
+/**
+ * Copy for the active language.
+ *
+ * Saved Semigallia settings win. Until the first save, Customizer values and the approved defaults are used.
+ * An empty English value falls back to Latvian, then to the approved English default.
  */
 function semigallia_content(string $key): string
 {
@@ -176,9 +212,75 @@ function semigallia_content(string $key): string
 
     $language = semigallia_current_language();
     $default = $defaults[$key][$language];
+    $managed = semigallia_managed_fields();
+
+    if (isset($managed[$key]) && is_array(get_option('semigallia_content'))) {
+        $stored = semigallia_stored_text($managed[$key][0], $managed[$key][1], $language);
+        if (is_string($stored) && $stored !== '') {
+            return $stored;
+        }
+
+        if ($language === 'en') {
+            $latvian = semigallia_stored_text($managed[$key][0], $managed[$key][1], 'lv');
+            if (is_string($latvian) && $latvian !== '') {
+                return $latvian;
+            }
+        }
+
+        return $default;
+    }
+
     $value = get_theme_mod('semigallia_' . $key . '_' . $language, $default);
 
     return is_string($value) ? $value : $default;
+}
+
+/**
+ * Selected Hero photograph, or 0 when none is available.
+ */
+function semigallia_hero_image_id(): int
+{
+    $stored = get_option('semigallia_content');
+    if (!is_array($stored)) {
+        return 0;
+    }
+
+    $image_id = isset($stored['hero']['image_id']) ? (int) $stored['hero']['image_id'] : 0;
+    if ($image_id && wp_attachment_is_image($image_id)) {
+        return $image_id;
+    }
+
+    return 0;
+}
+
+/**
+ * Hero crop focus, in percentages. The default is the center.
+ *
+ * @return array{0: int, 1: int}
+ */
+function semigallia_hero_focal(): array
+{
+    $stored = get_option('semigallia_content');
+    $horizontal = 50;
+    $vertical = 50;
+
+    if (is_array($stored)) {
+        $horizontal = isset($stored['hero']['focal_x']) ? (int) $stored['hero']['focal_x'] : 50;
+        $vertical = isset($stored['hero']['focal_y']) ? (int) $stored['hero']['focal_y'] : 50;
+    }
+
+    return array(
+        max(0, min(100, $horizontal)),
+        max(0, min(100, $vertical)),
+    );
+}
+
+/**
+ * Plain text with paragraph breaks, safe to print.
+ */
+function semigallia_formatted_content(string $key): string
+{
+    return wp_kses_post(wpautop(esc_html(semigallia_content($key))));
 }
 
 /**
