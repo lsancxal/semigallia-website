@@ -64,6 +64,12 @@ function semigallia_content_defaults(): array
             'lv' => 'Biedri',
             'en' => 'Members',
         ),
+        'nav_events' => array(
+            'label' => __('Events link', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Pasākumi',
+            'en' => 'Events',
+        ),
         'nav_instagram' => array(
             'label' => __('Instagram link', 'semigallia'),
             'type' => 'text',
@@ -139,6 +145,42 @@ function semigallia_content_defaults(): array
             'lv' => 'Bronzas ripas sakta ar adatu uz brūnas vilnas auduma.',
             'en' => 'A bronze penannular brooch with a pin, resting on brown wool.',
         ),
+        'members_title' => array(
+            'label' => __('Members heading', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Mūsu biedri',
+            'en' => 'Our members',
+        ),
+        'events_title' => array(
+            'label' => __('Events heading', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Kur mūs satikt?',
+            'en' => 'Where to meet us?',
+        ),
+        'members_more' => array(
+            'label' => __('Members expand button', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Apskatīt visus biedrus',
+            'en' => 'View all members',
+        ),
+        'members_less' => array(
+            'label' => __('Members collapse button', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Rādīt mazāk',
+            'en' => 'Show less',
+        ),
+        'events_more' => array(
+            'label' => __('Events expand button', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Parādīt visus',
+            'en' => 'Show all',
+        ),
+        'events_less' => array(
+            'label' => __('Events collapse button', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Rādīt mazāk',
+            'en' => 'Show less',
+        ),
     );
 }
 
@@ -171,7 +213,7 @@ function semigallia_current_language(): string
  */
 function semigallia_managed_fields(): array
 {
-    return array(
+    $fields = array(
         'hero_title' => array('hero', 'title'),
         'hero_text' => array('hero', 'text'),
         'hero_alt' => array('hero', 'alt'),
@@ -179,7 +221,21 @@ function semigallia_managed_fields(): array
         'hero_secondary_label' => array('hero', 'secondary_label'),
         'about_title' => array('about', 'title'),
         'about_text' => array('about', 'text'),
+        'members_title' => array('members', 'title'),
+        'members_more' => array('members', 'more'),
+        'members_less' => array('members', 'less'),
+        'events_title' => array('events', 'title'),
+        'events_more' => array('events', 'more'),
+        'events_less' => array('events', 'less'),
     );
+
+    if (function_exists('semigallia_nav_keys')) {
+        foreach (semigallia_nav_keys() as $key) {
+            $fields['nav_' . $key] = array('navigation', $key);
+        }
+    }
+
+    return $fields;
 }
 
 /**
@@ -214,16 +270,26 @@ function semigallia_content(string $key): string
     $default = $defaults[$key][$language];
     $managed = semigallia_managed_fields();
 
-    if (isset($managed[$key]) && is_array(get_option('semigallia_content'))) {
-        $stored = semigallia_stored_text($managed[$key][0], $managed[$key][1], $language);
+    $stored_option = get_option('semigallia_content');
+    if (isset($managed[$key]) && is_array($stored_option)) {
+        $group = $managed[$key][0];
+        $field = $managed[$key][1];
+        $stored = semigallia_stored_text($group, $field, $language);
         if (is_string($stored) && $stored !== '') {
             return $stored;
         }
 
         if ($language === 'en') {
-            $latvian = semigallia_stored_text($managed[$key][0], $managed[$key][1], 'lv');
+            $latvian = semigallia_stored_text($group, $field, 'lv');
             if (is_string($latvian) && $latvian !== '') {
                 return $latvian;
+            }
+        }
+
+        if (!isset($stored_option[$group]) || !is_array($stored_option[$group])) {
+            $customized = get_theme_mod('semigallia_' . $key . '_' . $language, '');
+            if (is_string($customized) && $customized !== '') {
+                return $customized;
             }
         }
 

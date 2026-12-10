@@ -12,7 +12,9 @@ Redzēsiet šīs lapas:
 
 - **Hero sadaļa** — lielais sākuma attēls ar virsrakstu un divām pogām.
 - **Par Semigallia** — teksts zem sākuma attēla.
+- **Navigācija** — izvēlnes nosaukumi.
 - **Kluba biedri** — biedru kartītes.
+- **Pasākumi** — publisko pasākumu kartītes.
 
 ## Hero sadaļa
 
@@ -20,7 +22,7 @@ Atveriet **Semigallia → Hero sadaļa**.
 
 Kreisajā kolonnā ir latviešu teksts, labajā — angļu teksts. Varat mainīt:
 
-- virsrakstu,
+- sadaļas virsrakstu,
 - aprakstu,
 - attēla aprakstu cilvēkiem, kuri attēlu neredz,
 - pirmās pogas nosaukumu,
@@ -48,11 +50,21 @@ Ieteicamais attēls ir **3600 × 2400** pikseļi. Der arī **3840 × 2160**. Maz
 
 Atveriet **Semigallia → Par Semigallia**.
 
-Varat mainīt virsrakstu un aprakstu latviešu un angļu valodā. Sakta, koka ornaments, fons un burtu izskats paliek tādi, kādi tie ir apstiprināti.
+Pirmais lauks katrā valodā ir **Sadaļas virsraksts**. Zem tā ir apraksts. Sakta, koka ornaments, fons un burtu izskats paliek tādi, kādi tie ir apstiprināti. Garāks virsraksts pāriet jaunā rindā un neaizsedz ornamentu.
 
 Aprakstā tukša rinda sāk jaunu rindkopu. Garāks teksts sadalās vairākās rindās un sadaļa kļūst augstāka. Teksts netiek apgriezts.
 
 Nospiediet **Saglabāt sadaļu Par Semigallia**.
+
+## Navigācija
+
+Atveriet **Semigallia → Navigācija**.
+
+Katram izvēlnes punktam ir savs nosaukums latviešu un angļu valodā. Abi lauki ir kopā pie tā paša punkta. Varat mainīt tikai redzamo tekstu. Saite un izvēlnes secība paliek nemainīgi. Izvēlnes nosaukums un sadaļas virsraksts lapā ir atsevišķi: viena maiņa nemaina otru.
+
+Nospiediet **Saglabāt navigāciju**. Tas pats nosaukums redzams datora izvēlnē, planšetē un telefona izvēlnē. Datora izvēlnē nosaukums paliek vienā rindā. Telefonā un planšetē garāks nosaukums pāriet jaunā rindā izvēlnes panelī.
+
+Ja lauku atstājat tukšu, lapā redzams sākotnējais nosaukums. Ja angļu lauks ir tukšs, bet latviešu teksts ir aizpildīts, angļu lapā redzams latviešu nosaukums.
 
 ## Kluba biedri
 
@@ -85,6 +97,35 @@ Sarakstā nospiediet biedra vārdu.
 Latviešu saglabāšana nepārraksta angļu laukus. Ja angļu amats vai apraksts ir tukšs, apmeklētājs redz latviešu tekstu. Vārds un fotogrāfija abās valodās ir viena.
 
 Publiskajā lapā biedri katru reizi, kad lapu atver no jauna, ir citā secībā. Valodas slēdzis lapu ielādē no jauna, tāpēc arī tad secība var mainīties. Melnraksti un miskaste lapā nav redzami.
+
+### Sadaļas virsraksts
+
+Lapas augšā, pirms pogu tekstiem, ir **Sadaļas virsraksts (LV)** un **Sadaļas virsraksts (EN)**. Nospiediet **Saglabāt virsrakstu**. Tas maina tikai virsrakstu «Mūsu biedri» publiskajā lapā. Izvēlnes punkts **Biedri** paliek atsevišķi, lapā **Navigācija**. Ja lauks ir tukšs, paliek sākotnējais virsraksts. Garāks teksts pāriet jaunā rindā.
+
+### Pogu teksti
+
+Zem virsraksta laukiem ir sadaļa **Pogu teksti**. Tajā var mainīt pogu, kas publiskajā lapā atver un aizver pārējās biedru kartītes:
+
+- **Izvēršanas pogas teksts (LV)** un **(EN)** — teksts, kamēr kartītes ir sakļautas.
+- **Sakļaušanas pogas teksts (LV)** un **(EN)** — teksts pēc tam, kad apmeklētājs ir atvēris visas atlikušās kartītes.
+
+Nospiediet **Saglabāt pogu tekstus**. Poga, tās vieta un krāsa nemainās. Pasākumu pogas teksti ir atsevišķi, lapā **Pasākumi**. Ja lauku atstājat tukšu, lapā redzams sākotnējais teksts. Poga publiskajā lapā parādās tikai tad, ja publicēto biedru ir vairāk, nekā sākumā rāda.
+
+## Pasākumi
+
+Atveriet **Semigallia → Pasākumi**. Sarakstā redzams nosaukums latviski, norises vieta, sākuma un beigu datums formātā DD:MM:GGGG, publicēšanas statuss un automātisks statuss: gaidāms, notiek šobrīd vai pagājis. Pagājušie pasākumi paliek sarakstā, bet sākumlapā vairs nerādās.
+
+Lai publicētu pasākumu, aizpildiet nosaukumu latviski (virsraksta lauks), nosaukumu angliski, abas norises vietas un sākuma datumu. Beigu datums nav obligāts: ja tas ir tukšs, pasākums ilgst vienu dienu. Datumu ievadiet kā `DD:MM:GGGG`, piemēram `12:06:2027`. Nederīgu datumu nevar saglabāt, un beigu datums nevar būt pirms sākuma datuma.
+
+Sākumlapas sadaļa `#events` rāda ne vairāk kā trīs tuvākos publicētos pasākumus, kas vēl nav beigušies. Poga, kas atver pārējos, parādās tikai tad, ja tādu pasākumu ir vairāk. Ja aktuālu pasākumu nav, paliek virsraksts un paziņojums. Izvēlnes saite **Pasākumi** paliek arī tad.
+
+### Sadaļas virsraksts
+
+Lapas augšā, pirms pogu tekstiem, ir **Sadaļas virsraksts (LV)** un **Sadaļas virsraksts (EN)**. Nospiediet **Saglabāt virsrakstu**. Tas maina tikai virsrakstu «Kur mūs satikt?» publiskajā lapā. Izvēlnes punkts **Pasākumi** paliek atsevišķi. Ja lauks ir tukšs, paliek sākotnējais virsraksts. Garāks teksts pāriet jaunā rindā un paliek starp ornamentiem.
+
+### Pogu teksti
+
+Zem virsraksta laukiem ir sadaļa **Pogu teksti**. Lauki ir tie paši, kas biedru lapā: izvēršanas un sakļaušanas teksts latviski un angliski. Nospiediet **Saglabāt pogu tekstus**. Šie teksti neaizstāj biedru sadaļas pogu. Ja lauks ir tukšs, paliek sākotnējais teksts **Parādīt visus** vai **Rādīt mazāk** (angliski **Show all** un **Show less**).
 
 ## Latviešu un angļu valoda
 
@@ -128,16 +169,21 @@ Visi saglabātie dati ir vienā WordPress opcijā `semigallia_content`:
 - `hero.secondary_label.lv`, `hero.secondary_label.en`
 - `hero.image_id` — multivides bibliotēkas pielikuma ID, nevis tieša saite
 - `hero.focal_x`, `hero.focal_y` — skaitļi no 0 līdz 100, noklusējums 50 un 50
-- `about.title.lv`, `about.title.en`
+- `about.title.lv`, `about.title.en` — sadaļas virsraksts, neatkarīgi no izvēlnes nosaukuma `navigation.about`
 - `about.text.lv`, `about.text.en`
+- `members.title.lv`, `members.title.en` — biedru sadaļas virsraksts
+- `members.more.lv`, `members.more.en`, `members.less.lv`, `members.less.en` — biedru izvēršanas un sakļaušanas pogas
+- `events.title.lv`, `events.title.en` — pasākumu sadaļas virsraksts
+- `events.more.lv`, `events.more.en`, `events.less.lv`, `events.less.en` — pasākumu izvēršanas un sakļaušanas pogas
+- `navigation.home`, `navigation.about`, `navigation.members`, `navigation.events`, `navigation.instagram`, `navigation.contact` — katram `lv` un `en`. Saraksts nāk no `semigallia_nav_keys()`, tāpēc jauns izvēlnes punkts administrācijā parādās, kad tam ir atslēga un noklusējuma teksts `nav_{atslēga}`
 
 Opcija tiek izveidota pirmajā saglabāšanas reizē. Kamēr tās nav, tēma rāda apstiprinātos noklusējuma tekstus vai agrāk Customizer saglabātās vērtības. Atkārtota tēmas ielāde šo opciju nepārraksta. Docker konteinera restartēšana datus saglabā, jo datubāze ir atsevišķā sējumā.
 
-Loma `semigallia_content_manager` saņem `read`, `upload_files`, Hero un About spējas, kā arī biedru ieraksta spējas: `edit_semigallia_members`, `create_semigallia_members`, `publish_semigallia_members`, `delete_semigallia_members` un saistītās `edit_`, `read_` un `delete_` spējas saviem un citu biedriem. Parasto ierakstu `edit_posts` un `manage_options` šai lomai nav.
+Loma `semigallia_content_manager` saņem `read`, `upload_files`, Hero, About un navigācijas spējas (`semigallia_edit_navigation`), biedru ieraksta spējas (`edit_semigallia_members`, `create_semigallia_members`, `publish_semigallia_members`, `delete_semigallia_members` un saistītās) un pasākumu ieraksta spējas (`edit_semigallia_events`, `create_semigallia_events`, `publish_semigallia_events`, `delete_semigallia_events` un saistītās). Parasto ierakstu `edit_posts` un `manage_options` šai lomai nav.
 
 Administratoram tās pašas Semigallia spējas tiek pievienotas, ja to vēl nav. Citas lomas netiek mainītas. Spēju pievienošana ir atkārtojama un neko neizdzēš.
 
-Hero un About saglabāšana notiek ar `admin-post.php`, nonce un spējas pārbaudi. Biedru lauki saglabājas ar `save_post`, nonce un `edit_post` pārbaudi. Teksts tiek sanitizēts. Attēla ID tiek pieņemts tikai tad, ja pielikums ir attēls.
+Hero, About un navigācijas saglabāšana notiek ar `admin-post.php`, nonce un spējas pārbaudi. Biedru un pasākumu virsraksti tiek saglabāti tajā pašā opcijā no attiecīgā saraksta, ar atsevišķu nonce un `edit_semigallia_members` vai `edit_semigallia_events`. Virsraksta saglabāšana nemaina pogu tekstus, un pogu saglabāšana nemaina virsrakstu. Jaunai sadaļai pietiek ar noklusējuma atslēgu, ierakstu `semigallia_managed_fields()` un laukiem tās esošajā administrācijas lapā. Navigācijas saglabāšana nemaina saišu adreses. Kamēr navigācijas grupa nav saglabāta, paliek Customizer vērtība, ja tāda ir. Biedru un pasākumu pogu teksti tiek saglabāti tajā pašā opcijā no attiecīgā saraksta, arī ar `admin-post.php`, nonce un spējas pārbaudi (`edit_semigallia_members` vai `edit_semigallia_events`). Jauna datubāzes migrācija nav vajadzīga: kamēr grupa nav saglabāta, tēma rāda noklusējuma tekstu. Tukšs saglabāts lauks arī atgriežas pie noklusējuma, bet tukšs angļu lauks, ja latviešu teksts ir aizpildīts, rāda latviešu tekstu, tāpat kā Hero. Biedru lauki saglabājas ar `save_post`, nonce un `edit_post` pārbaudi. Teksts tiek sanitizēts. Attēla ID tiek pieņemts tikai tad, ja pielikums ir attēls.
 
 ### Kluba biedri
 
@@ -156,7 +202,17 @@ Amatu krāsa ir `--color-olive` (`#514A1F`). Tā nav bronza. Laimas slotiņa ir 
 
 Lokālie testa biedri ir Semigallia → **Testa biedri**, un šī lapa reģistrējas tikai tad, ja `WP_ENVIRONMENT_TYPE` ir `local`. Izveide izmanto meta `_semigallia_fixture` un neaiztiek ierakstus bez šīs atzīmes. Atkārtota izveide jau esošos testa ierakstus nedublē un nepārraksta. Dzēšana izdzēš tikai šos ierakstus un ģenerētās testa fotogrāfijas ar meta `_semigallia_fixture_image`. Fotogrāfijas ir vienkārši krāsu portreti, nevis vēsturiski attēli.
 
-Pasākumi, Instagram un Kontakti šajā posmā vēl nav pievienoti.
+### Pasākumi
+
+Pasākums ir slēgts ierakstu tips `semigallia_event`. Tam nav publiskas adreses, arhīva vai REST piekļuves. Latviskais nosaukums ir ieraksta virsraksts. Pārējie lauki ir meta:
+
+- `_semigallia_event_name_en`
+- `_semigallia_event_place_lv`, `_semigallia_event_place_en`
+- `_semigallia_event_start`, `_semigallia_event_end` — `Y-m-d`; beigu datums var nebūt
+
+Publiskā sadaļa `#events` katrā pieprasījumā atlasa publicētos pasākumus, kuru beigu diena (vai sākuma diena, ja beigas nav norādītas) ir šodien vai vēlāk pēc `wp_date()`. Šobrīd notiekošie ir pirms nākamajiem, abas grupas sakārtotas pēc sākuma datuma. Statuss netiek kešots. Sākumā redzamas trīs kartītes. Poga izmanto tās pašas `.semigallia-toggle` klases kā biedru sadaļa, bet stāvokli glabā atsevišķi.
+
+Instagram un Kontakti šajā posmā vēl nav pievienoti.
 
 ### Pārbaude
 

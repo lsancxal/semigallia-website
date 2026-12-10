@@ -44,6 +44,16 @@
     object-fit: cover;
 }
 
+.semigallia-nav-item + .semigallia-nav-item {
+    margin-top: 1.25rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #dcdcde;
+}
+
+.semigallia-nav-item h2 {
+    margin-bottom: 0;
+}
+
 @media (max-width: 960px) {
     .semigallia-languages {
         grid-template-columns: 1fr;

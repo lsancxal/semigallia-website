@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Semigallia Core
- * Description: Club content management for Semigallia, including Hero, About, and club members.
- * Version: 0.3.0
+ * Description: Club content management for Semigallia, including Hero, About, club members, and events.
+ * Version: 0.4.0
  * Requires at least: 6.7
  * Requires PHP: 8.3
  * Author: Semigallia
@@ -18,3 +18,4 @@ define('SEMIGALLIA_CORE_FILE', __FILE__);
 require __DIR__ . '/includes/capabilities.php';
 require __DIR__ . '/includes/admin.php';
 require __DIR__ . '/includes/members.php';
+require __DIR__ . '/includes/events.php';

@@ -1,6 +1,8 @@
 .members {
     scroll-margin-top: 1rem;
     padding: 2.75rem 0 3.5rem;
+    background-color: var(--color-bg-alt);
+    background-image: var(--linen-grain);
 }
 
 .members__inner {
@@ -18,6 +20,7 @@
     line-height: 0.95;
     letter-spacing: -0.02em;
     text-align: center;
+    overflow-wrap: break-word;
 }
 
 .members__rule {
@@ -157,7 +160,7 @@
     flex: 0 1 auto;
 }
 
-.members__toggle {
+.semigallia-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -179,19 +182,20 @@
     cursor: pointer;
 }
 
-.members__toggle:hover,
-.members__toggle:focus-visible {
+.semigallia-toggle:hover,
+.semigallia-toggle:focus-visible {
     border-color: var(--color-bronze-hover);
     color: var(--color-bronze-hover);
 }
 
-.members__chevron {
+.semigallia-toggle__chevron {
     width: 0.9rem;
     height: 0.9rem;
     flex: 0 0 auto;
 }
 
-.members.is-expanded .members__chevron {
+.members.is-expanded .semigallia-toggle__chevron,
+.events.is-expanded .semigallia-toggle__chevron {
     transform: rotate(180deg);
 }
 
@@ -200,7 +204,7 @@
         display: none;
     }
 
-    .members__toggle {
+    .semigallia-toggle {
         min-height: 3.4rem;
         border-radius: 0.45rem;
         font-size: 1.08rem;
@@ -257,7 +261,7 @@
 }
 
 @media (min-width: 768px) and (max-width: 1099px) {
-    .members__toggle {
+    .semigallia-toggle {
         min-height: 2.9rem;
         padding: 0.65rem 1rem;
         font-size: 0.95rem;
@@ -265,7 +269,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .members.is-expanded .members__chevron {
+    .members.is-expanded .semigallia-toggle__chevron,
+    .events.is-expanded .semigallia-toggle__chevron {
         transform: rotate(180deg);
     }
 }

@@ -8,10 +8,10 @@ WSL 3.0.5.0 is installed and is the latest web release as of 9 December 2026. `%
 
 ## Current local site
 
-WordPress is installed. The Semigallia theme and the Semigallia Core plugin are activated. The header, navigation, language switcher, hero, About section, and Club Members section are implemented. The hero and About section are approved. Do not start the next section until the Club Members section is approved.
+WordPress is installed. The Semigallia theme and the Semigallia Core plugin are activated. The header, navigation, language switcher, hero, About section, Club Members section, and Events section are implemented. The hero and About section are approved. Do not start the next section until the Events section is approved.
 
-- Hero and About copy is edited in the WordPress admin under Semigallia → Hero sadaļa and Semigallia → Par Semigallia. Club members are edited under Semigallia → Kluba biedri. Header and navigation copy remains in Appearance → Customize. English text is still a placeholder.
-- The Semigallia satura pārvaldnieks role can edit that content, member records, and media, but not themes, plugins, users, or site settings. Do not commit an account password.
+- Hero and About copy is edited in the WordPress admin under Semigallia → Hero sadaļa and Semigallia → Par Semigallia. Club members are edited under Semigallia → Kluba biedri. Events are edited under Semigallia → Pasākumi. Each of those list pages includes Pogu teksti for that section’s expand and collapse labels. Navigation labels are edited under Semigallia → Navigācija. Section headings are edited on each section’s existing page: Hero and About already include Sadaļas virsraksts, and the member and event lists include it above Pogu teksti. A heading change does not change the navigation label. Header copy remains in Appearance → Customize. English text is still a placeholder.
+- The Semigallia satura pārvaldnieks role can edit that content, member records, event records, and media, but not themes, plugins, users, or site settings. Do not commit an account password.
 - Fictional local members are created only from Semigallia → Testa biedri while `WP_ENVIRONMENT_TYPE` is `local`. That page is not registered in other environments.
 - The official color palette is in `docs/design-specification.md`. Use those CSS variables only. Do not add new shades.
 - The language switcher uses `?lang=en`. Polylang is not installed yet.

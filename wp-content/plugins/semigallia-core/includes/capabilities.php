@@ -18,6 +18,7 @@ function semigallia_content_capabilities(): array
         'semigallia_manage_content',
         'semigallia_edit_hero',
         'semigallia_edit_about',
+        'semigallia_edit_navigation',
         'edit_semigallia_member',
         'read_semigallia_member',
         'delete_semigallia_member',
@@ -32,6 +33,20 @@ function semigallia_content_capabilities(): array
         'edit_private_semigallia_members',
         'edit_published_semigallia_members',
         'create_semigallia_members',
+        'edit_semigallia_event',
+        'read_semigallia_event',
+        'delete_semigallia_event',
+        'edit_semigallia_events',
+        'edit_others_semigallia_events',
+        'publish_semigallia_events',
+        'read_private_semigallia_events',
+        'delete_semigallia_events',
+        'delete_private_semigallia_events',
+        'delete_published_semigallia_events',
+        'delete_others_semigallia_events',
+        'edit_private_semigallia_events',
+        'edit_published_semigallia_events',
+        'create_semigallia_events',
     );
 }
 

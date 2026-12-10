@@ -74,6 +74,7 @@
     font-weight: 700;
     line-height: 0.96;
     letter-spacing: -0.025em;
+    overflow-wrap: break-word;
 }
 
 .hero__rule {

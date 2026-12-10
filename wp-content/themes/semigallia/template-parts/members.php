@@ -16,20 +16,11 @@ if ($members === array()) {
     return;
 }
 
-$language = semigallia_current_language();
-$copy = array(
-    'lv' => array(
-        'title' => 'Mūsu biedri',
-        'more' => 'Apskatīt visus biedrus',
-        'less' => 'Rādīt mazāk',
-    ),
-    'en' => array(
-        'title' => 'Our members',
-        'more' => 'View all members',
-        'less' => 'Show less',
-    ),
+$strings = array(
+    'title' => semigallia_content('members_title'),
+    'more' => semigallia_content('members_more'),
+    'less' => semigallia_content('members_less'),
 );
-$strings = $copy[$language] ?? $copy['lv'];
 $ornament = get_template_directory_uri() . '/assets/images/ornaments/laimas-slotina.svg';
 $count = count($members);
 ?>
@@ -86,14 +77,14 @@ $count = count($members);
                 <img class="members__ornament" src="<?php echo esc_url($ornament); ?>" alt="" width="280" height="76" aria-hidden="true">
                 <button
                     type="button"
-                    class="button members__toggle"
+                    class="button semigallia-toggle members__toggle"
                     aria-expanded="false"
                     aria-controls="members-list"
                     data-label-collapsed="<?php echo esc_attr($strings['more']); ?>"
                     data-label-expanded="<?php echo esc_attr($strings['less']); ?>"
                 >
                     <span class="members__toggle-label"><?php echo esc_html($strings['more']); ?></span>
-                    <svg class="members__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <svg class="semigallia-toggle__chevron members__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                         <path d="M3 6.5 8 11.5 13 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>

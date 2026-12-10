@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  */
 function semigallia_nav_keys(): array
 {
-    return array('home', 'about', 'members', 'instagram', 'contact');
+    return array('home', 'about', 'members', 'events', 'instagram', 'contact');
 }
 
 /**
@@ -41,6 +41,7 @@ function semigallia_seed_primary_menu(): void
         'home' => home_url('/'),
         'about' => home_url('/#par-mums'),
         'members' => home_url('/#biedri'),
+        'events' => home_url('/#events'),
         'instagram' => home_url('/#instagram'),
         'contact' => home_url('/#kontakti'),
     );
@@ -65,6 +66,73 @@ function semigallia_seed_primary_menu(): void
     update_option('semigallia_menu_seeded', 1);
 }
 add_action('init', 'semigallia_seed_primary_menu');
+
+/**
+ * Add the events item to an already seeded menu, directly after members.
+ *
+ * New installs receive the item from the seed. This runs once for existing menus.
+ */
+function semigallia_ensure_events_nav_item(): void
+{
+    if (get_option('semigallia_events_nav_added')) {
+        return;
+    }
+
+    $locations = get_theme_mod('nav_menu_locations', array());
+    $menu_id = isset($locations['primary']) ? (int) $locations['primary'] : 0;
+    if ($menu_id <= 0) {
+        return;
+    }
+
+    $items = wp_get_nav_menu_items($menu_id);
+    if (!is_array($items)) {
+        return;
+    }
+
+    foreach ($items as $item) {
+        if (in_array('semigallia-nav-events', (array) $item->classes, true)) {
+            update_option('semigallia_events_nav_added', 1, false);
+            return;
+        }
+    }
+
+    $members_order = 0;
+    foreach ($items as $item) {
+        if (in_array('semigallia-nav-members', (array) $item->classes, true)) {
+            $members_order = (int) $item->menu_order;
+            break;
+        }
+    }
+
+    foreach ($items as $item) {
+        if ((int) $item->menu_order > $members_order) {
+            wp_update_post(
+                array(
+                    'ID' => (int) $item->ID,
+                    'menu_order' => (int) $item->menu_order + 1,
+                )
+            );
+        }
+    }
+
+    $item_id = wp_update_nav_menu_item(
+        $menu_id,
+        0,
+        array(
+            'menu-item-title' => 'Pasākumi',
+            'menu-item-url' => home_url('/#events'),
+            'menu-item-status' => 'publish',
+            'menu-item-position' => $members_order + 1,
+        )
+    );
+    if (is_wp_error($item_id) || !$item_id) {
+        return;
+    }
+
+    update_post_meta($item_id, '_menu_item_classes', array('semigallia-nav-events'));
+    update_option('semigallia_events_nav_added', 1, false);
+}
+add_action('init', 'semigallia_ensure_events_nav_item', 20);
 
 /**
  * Show the label for the active language.

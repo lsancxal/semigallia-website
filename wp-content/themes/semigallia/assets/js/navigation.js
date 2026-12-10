@@ -24,7 +24,7 @@
 
     panel.querySelectorAll("a").forEach(function (link) {
         link.addEventListener("click", function () {
-            if (window.matchMedia("(max-width: 767px)").matches) {
+            if (window.matchMedia("(max-width: 1099px)").matches) {
                 setOpen(false);
             }
         });
