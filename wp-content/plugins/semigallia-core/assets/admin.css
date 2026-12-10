@@ -32,6 +32,11 @@
     background: #6d645c;
 }
 
+.semigallia-preview-frame--portrait {
+    width: 9rem;
+    aspect-ratio: 3 / 4;
+}
+
 .semigallia-preview-frame img {
     display: block;
     width: 100%;

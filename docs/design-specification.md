@@ -1,6 +1,6 @@
 # Semigallia krāsu palete
 
-Šī ir oficiālā mājaslapas krāsu palete. Visas krāsas ir definētas kā CSS mainīgie `:root` blokā failā `wp-content/themes/semigallia/assets/css/base.css`. Jaunas nokrāsas nepievieno. Tās pašas vērtības lieto datorā, planšetē un telefonā.
+Šī ir oficiālā mājaslapas krāsu palete. Visas krāsas ir definētas kā CSS mainīgie `:root` blokā failā `wp-content/themes/semigallia/assets/css/base.css`. Jaunas nokrāsas nepievieno, izņemot `--color-olive`, kas ir vajadzīgs biedru amatu nosaukumiem. Tās pašas vērtības lieto datorā, planšetē un telefonā.
 
 Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`. Tā sedzas virsū fona krāsai un to būtiski nemaina.
 
@@ -21,6 +21,7 @@ Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`.
 | Ornamenti | `--color-ornament` | `#C5A88B` |
 | Līnijas | `--color-border` | `#D8C4AB` |
 | Melns | `--color-black` | `#101010` |
+| Amatu nosaukumi | `--color-olive` | `#514A1F` |
 
 ## Kur tās ir tagad
 
@@ -29,6 +30,7 @@ Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`.
 - Pogas, aktīvās izvēlnes svītra un svītra zem Par Semigallia virsraksta lieto `--color-bronze`. Pogas hover un fokusa kontūra lieto `--color-bronze-hover`.
 - Pogas uzraksts ir `--color-text-light`.
 - Ornaments ir `--color-ornament`.
+- Biedru amatu nosaukumi lieto `--color-olive`. Tonis ir paņemts no biedru maketa, jo agrākajā paletē olīvzaļās krāsas nebija un bronzu šiem nosaukumiem lietot nedrīkst. Kontrasts uz `--color-bg` ir 7.7:1.
 - `--color-bronze-bright` un `--color-footer-bg` ir paletē, bet pašreizējās sadaļās vēl nav uzkrāsotas. Kājene vēl nav būvēta.
 
 ## Kontrasts (WCAG AA)

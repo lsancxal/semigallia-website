@@ -170,14 +170,22 @@
 
 @media (max-width: 767px) {
     .hero {
+        display: flex;
+        flex-direction: column;
         min-height: 0;
+        height: auto;
+        overflow: visible;
         background-color: var(--color-bg);
         background-image: var(--linen-grain);
     }
 
     .hero__photo {
         position: relative;
-        height: 28rem;
+        inset: auto;
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 2;
     }
 
     .hero__shade {
@@ -190,51 +198,57 @@
 
     .hero__layout {
         position: static;
-        display: block;
-        width: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        width: 90%;
         min-height: 0;
-        margin: 0;
-        padding: 0;
+        margin: 0 auto;
+        padding: 1.35rem 0 1.75rem;
     }
 
     .hero__copy {
-        position: absolute;
-        z-index: 1;
-        top: 0;
-        left: 0;
-        right: 0;
-        align-items: stretch;
-        width: auto;
+        position: static;
+        z-index: auto;
+        align-items: flex-start;
+        width: 100%;
         max-width: none;
-        padding: 4.2rem 6% 0;
+        padding: 0;
         color: var(--color-text);
-        box-sizing: border-box;
+        text-align: left;
     }
 
     .hero h1 {
-        width: 6.85em;
+        width: auto;
         max-width: 100%;
         color: var(--color-heading);
         font-size: 2.35rem;
         font-weight: 700;
+        text-align: left;
+    }
+
+    .hero__rule {
+        margin-right: auto;
     }
 
     .hero__intro {
-        max-width: 36rem;
+        max-width: none;
         color: var(--color-text);
         font-size: 1.08rem;
         font-weight: 400;
+        text-align: left;
     }
 
     .hero__actions {
-        position: relative;
-        z-index: 1;
+        position: static;
+        z-index: auto;
         flex-direction: column;
+        align-items: flex-start;
         width: 100%;
-        margin: 0;
-        padding: 1rem 1.1rem 0.25rem;
-        background-color: var(--color-bg);
-        background-image: var(--linen-grain);
+        margin: 1.15rem 0 0;
+        padding: 0;
+        background: none;
     }
 
     .button {

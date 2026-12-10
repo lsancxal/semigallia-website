@@ -92,6 +92,7 @@ function semigallia_enqueue_assets(): void
         'semigallia-header' => '/assets/css/header.css',
         'semigallia-hero' => '/assets/css/hero.css',
         'semigallia-about' => '/assets/css/about.css',
+        'semigallia-members' => '/assets/css/members.css',
     );
     $dependencies = array();
 
@@ -110,6 +111,14 @@ function semigallia_enqueue_assets(): void
         $theme_uri . '/assets/js/navigation.js',
         array(),
         (string) filemtime($theme_dir . '/assets/js/navigation.js'),
+        true
+    );
+
+    wp_enqueue_script(
+        'semigallia-members',
+        $theme_uri . '/assets/js/members.js',
+        array(),
+        (string) filemtime($theme_dir . '/assets/js/members.js'),
         true
     );
 }

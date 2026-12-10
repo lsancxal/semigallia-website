@@ -18,6 +18,20 @@ function semigallia_content_capabilities(): array
         'semigallia_manage_content',
         'semigallia_edit_hero',
         'semigallia_edit_about',
+        'edit_semigallia_member',
+        'read_semigallia_member',
+        'delete_semigallia_member',
+        'edit_semigallia_members',
+        'edit_others_semigallia_members',
+        'publish_semigallia_members',
+        'read_private_semigallia_members',
+        'delete_semigallia_members',
+        'delete_private_semigallia_members',
+        'delete_published_semigallia_members',
+        'delete_others_semigallia_members',
+        'edit_private_semigallia_members',
+        'edit_published_semigallia_members',
+        'create_semigallia_members',
     );
 }
 

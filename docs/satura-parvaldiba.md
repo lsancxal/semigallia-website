@@ -8,10 +8,11 @@
 2. Ievadiet savu lietotājvārdu un paroli.
 3. Kreisajā izvēlnē atveriet **Semigallia**.
 
-Redzēsiet divas lapas:
+Redzēsiet šīs lapas:
 
 - **Hero sadaļa** — lielais sākuma attēls ar virsrakstu un divām pogām.
 - **Par Semigallia** — teksts zem sākuma attēla.
+- **Kluba biedri** — biedru kartītes.
 
 ## Hero sadaļa
 
@@ -52,6 +53,38 @@ Varat mainīt virsrakstu un aprakstu latviešu un angļu valodā. Sakta, koka or
 Aprakstā tukša rinda sāk jaunu rindkopu. Garāks teksts sadalās vairākās rindās un sadaļa kļūst augstāka. Teksts netiek apgriezts.
 
 Nospiediet **Saglabāt sadaļu Par Semigallia**.
+
+## Kluba biedri
+
+Atveriet **Semigallia → Kluba biedri**. Sarakstā redzams mazs foto, vārds, amati latviski un statuss. Augšā ir meklēšana un filtri: visi, publicētie, melnraksti un miskaste.
+
+### Jauns biedrs
+
+1. Nospiediet **Pievienot biedru**.
+2. Lauka **Biedra vārds** vietā ierakstiet vārdu. Šis vārds ir vienāds abās valodās.
+3. Nospiediet **Izvēlēties fotogrāfiju**, izvēlieties portretu no bibliotēkas un nospiediet **Izmantot šo fotogrāfiju**.
+4. Kreisajā pusē ierakstiet latviešu amatus un aprakstu. Labajā pusē — angļu tekstu.
+5. Labajā malā statusā izvēlieties **Published** un nospiediet **Publish**.
+
+Vārds ir obligāts. Ja tas ir tukšs, ieraksts paliek melnraksts un publiskajā lapā neparādās.
+
+Var būt nulle, viens vai divi amati. Tukšu amatu lapā nerāda. Ja ir tikai viens amats, starp amatiem punktu neliek.
+
+Aprakstā tukša rinda sāk jaunu rindkopu. Teksts netiek saīsināts.
+
+Ja fotogrāfijas nav, kartītē paliek tukšs portreta laukums. Lai noņemtu fotogrāfiju, nospiediet **Noņemt fotogrāfiju** un saglabājiet. Fails paliek bibliotēkā.
+
+### Labošana, publicēšana un dzēšana
+
+Sarakstā nospiediet biedra vārdu.
+
+- **Update** saglabā izmaiņas.
+- Statusā **Draft** noņem biedru no publiskās lapas, bet ierakstu patur.
+- **Move to Trash** pārvieto uz miskasti. Miskastē var atjaunot ar **Restore**.
+
+Latviešu saglabāšana nepārraksta angļu laukus. Ja angļu amats vai apraksts ir tukšs, apmeklētājs redz latviešu tekstu. Vārds un fotogrāfija abās valodās ir viena.
+
+Publiskajā lapā biedri katru reizi, kad lapu atver no jauna, ir citā secībā. Valodas slēdzis lapu ielādē no jauna, tāpēc arī tad secība var mainīties. Melnraksti un miskaste lapā nav redzami.
 
 ## Latviešu un angļu valoda
 
@@ -100,17 +133,30 @@ Visi saglabātie dati ir vienā WordPress opcijā `semigallia_content`:
 
 Opcija tiek izveidota pirmajā saglabāšanas reizē. Kamēr tās nav, tēma rāda apstiprinātos noklusējuma tekstus vai agrāk Customizer saglabātās vērtības. Atkārtota tēmas ielāde šo opciju nepārraksta. Docker konteinera restartēšana datus saglabā, jo datubāze ir atsevišķā sējumā.
 
-Loma `semigallia_content_manager` saņem `read`, `upload_files` un trīs Semigallia spējas:
+Loma `semigallia_content_manager` saņem `read`, `upload_files`, Hero un About spējas, kā arī biedru ieraksta spējas: `edit_semigallia_members`, `create_semigallia_members`, `publish_semigallia_members`, `delete_semigallia_members` un saistītās `edit_`, `read_` un `delete_` spējas saviem un citu biedriem. Parasto ierakstu `edit_posts` un `manage_options` šai lomai nav.
 
-- `semigallia_manage_content`
-- `semigallia_edit_hero`
-- `semigallia_edit_about`
+Administratoram tās pašas Semigallia spējas tiek pievienotas, ja to vēl nav. Citas lomas netiek mainītas. Spēju pievienošana ir atkārtojama un neko neizdzēš.
 
-Administratoram šīs trīs spējas tiek pievienotas, ja to vēl nav. Citas lomas netiek mainītas. `manage_options` satura pārvaldniekam netiek piešķirts.
+Hero un About saglabāšana notiek ar `admin-post.php`, nonce un spējas pārbaudi. Biedru lauki saglabājas ar `save_post`, nonce un `edit_post` pārbaudi. Teksts tiek sanitizēts. Attēla ID tiek pieņemts tikai tad, ja pielikums ir attēls.
 
-Saglabāšana notiek ar `admin-post.php`, nonce un spējas pārbaudi serverī. Teksts tiek sanitizēts. Attēla ID tiek pieņemts tikai tad, ja pielikums ir attēls.
+### Kluba biedri
 
-Nākamās sadaļas — Kluba biedri, Pasākumi, Instagram un Kontakti — šajā posmā nav pievienotas izvēlnei. Tās var pievienot kā jaunas apakšlapas ar savām spējām, neliekot tukšas izvēlnes.
+Biedrs ir slēgts ierakstu tips `semigallia_member`. Tam nav publiskas adreses, arhīva vai REST piekļuves. Vārds ir ieraksta virsraksts. Pārējie lauki ir meta:
+
+- `_semigallia_photo_id`
+- `_semigallia_craft_1_lv`, `_semigallia_craft_1_en`
+- `_semigallia_craft_2_lv`, `_semigallia_craft_2_en`
+- `_semigallia_description_lv`, `_semigallia_description_en`
+
+Publiskā sadaļa `#biedri` vienā pieprasījumā nolasa publicētos biedrus ar `orderby=rand` un šo secību ieliek HTML. Atvēršana un aizvēršana, loga izmēra maiņa un valodas slēdzis bez pārlādes secību nemaina. Pašreizējais valodas slēdzis lapu pārlādē, tāpēc jaunā ielāde var sajaukt secību no jauna.
+
+Datorā un planšetē (no 768px) sākumā redzami seši biedri divās kolonnās. Telefonā (līdz 767px) redzami četri biedri vienā kolonnā. Poga ir tikai tad, ja publicēto biedru ir vairāk nekā šis limits. Ja publicētu biedru nav, sadaļa un izvēlnes saite **Biedri** netiek rādītas.
+
+Amatu krāsa ir `--color-olive` (`#514A1F`). Tā nav bronza. Laimas slotiņa ir tikai pogas abās pusēs.
+
+Lokālie testa biedri ir Semigallia → **Testa biedri**, un šī lapa reģistrējas tikai tad, ja `WP_ENVIRONMENT_TYPE` ir `local`. Izveide izmanto meta `_semigallia_fixture` un neaiztiek ierakstus bez šīs atzīmes. Atkārtota izveide jau esošos testa ierakstus nedublē un nepārraksta. Dzēšana izdzēš tikai šos ierakstus un ģenerētās testa fotogrāfijas ar meta `_semigallia_fixture_image`. Fotogrāfijas ir vienkārši krāsu portreti, nevis vēsturiski attēli.
+
+Pasākumi, Instagram un Kontakti šajā posmā vēl nav pievienoti.
 
 ### Pārbaude
 

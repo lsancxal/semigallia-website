@@ -7,13 +7,23 @@
 .about__layout {
     display: grid;
     grid-template-columns: 35% minmax(0, 47%) 18%;
-    align-items: center;
+    align-items: stretch;
     width: 100%;
 }
 
 .about__media {
+    position: relative;
     align-self: stretch;
     min-width: 0;
+    min-height: 0;
+}
+
+.about__frame {
+    display: contents;
+}
+
+.about__wool {
+    display: none;
 }
 
 .about__photo {
@@ -61,16 +71,19 @@
 }
 
 .about__symbol {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    height: 100%;
-    padding-right: 4.4vw;
+    align-self: stretch;
+    min-height: 0;
 }
 
 .about__mark {
+    position: absolute;
+    right: 4.4vw;
     display: block;
-    width: 100%;
+    width: calc(100% - 4.4vw);
     height: auto;
 }
 
@@ -152,8 +165,79 @@
         line-height: 1.45;
     }
 
+    .about__frame {
+        display: contents;
+    }
+
+    .about__wool {
+        display: none;
+    }
+
     .about__symbol {
         display: none;
+    }
+}
+
+@media (min-width: 768px) {
+    .about__frame {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        display: block;
+        width: 100%;
+        overflow: hidden;
+        container-type: size;
+        container-name: about-frame;
+    }
+
+    .about__photo {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        object-fit: cover;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .about__wool {
+        --about-tile: calc(100cqw * 1448 / 1086);
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        display: block;
+        background-image: url("../images/brooch-texture.webp");
+        background-repeat: repeat-y;
+        background-position: center top;
+        background-size: 100% auto;
+        filter: brightness(1.05) saturate(0.95);
+    }
+
+    .about__wool::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("../images/brooch-texture.webp");
+        background-repeat: repeat-y;
+        background-position: center calc(var(--about-tile) / -2);
+        background-size: inherit;
+        -webkit-mask-image: repeating-linear-gradient(
+            to bottom,
+            #000 0,
+            transparent 1.4rem,
+            transparent calc(var(--about-tile) - 1.4rem),
+            #000 var(--about-tile)
+        );
+        mask-image: repeating-linear-gradient(
+            to bottom,
+            #000 0,
+            transparent 1.4rem,
+            transparent calc(var(--about-tile) - 1.4rem),
+            #000 var(--about-tile)
+        );
     }
 }
 
@@ -164,15 +248,10 @@
     }
 
     .about__media {
-        display: flex;
         width: min(44vw, 21rem);
     }
 
-    .about__photo {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
+    .about__frame {
         -webkit-mask-image: linear-gradient(
             90deg,
             #000 0%,
@@ -191,17 +270,36 @@
         );
     }
 
+    .about__photo {
+        width: 100%;
+        max-height: calc(100cqw * 1024 / 1536);
+        object-position: center;
+    }
+
+    @container about-frame (min-height: calc(21rem * 1024 / 1536 + 1px)) {
+        .about__photo {
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+        }
+    }
+
+    .about__wool {
+        --about-tile: calc(100cqw * 1448 / 1086);
+        background-size: 100% auto;
+    }
+
     .about__copy {
         min-width: 0;
         padding: 1.5rem 0.5rem 1.5rem 0;
     }
 
     .about__symbol {
-        padding-right: 1.4rem;
+        width: calc(4.25rem + 1.4rem);
     }
 
     .about__mark {
         width: 4.25rem;
+        right: 1.4rem;
     }
 
     .about h2 {
@@ -214,36 +312,27 @@
     }
 }
 
-/* Desktop only. The photograph fills the copy height up to 32vw. 42% keeps
-   the brooch inside that crop of brooch-v2.png. The min-height matches the
-   short-text photograph (28% of the width at 3:2). Masks follow the rendered
-   image, so the lower and right edges fade after it has grown. */
 @media (min-width: 1100px) {
-    .about__media {
-        display: flex;
-        align-items: flex-start;
-        min-height: calc(100vw * 0.28 * 1024 / 1536);
+    .about__frame {
+        width: 80%;
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 60%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 60%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
     }
 
     .about__photo {
-        width: 80%;
-        height: 100%;
-        min-height: 0;
         max-height: 32vw;
-        object-fit: cover;
         object-position: 42% center;
-        -webkit-mask-image:
-            linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.45) 84%, transparent 94%),
-            linear-gradient(90deg, #000 0%, #000 60%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
-        -webkit-mask-composite: source-in;
-        mask-image:
-            linear-gradient(to bottom, #000 0%, #000 68%, rgba(0, 0, 0, 0.45) 84%, transparent 94%),
-            linear-gradient(90deg, #000 0%, #000 60%, rgba(0, 0, 0, 0.55) 78%, rgba(0, 0, 0, 0.16) 90%, transparent 100%);
-        mask-composite: intersect;
     }
 
-    .about__symbol {
-        align-self: center;
-        height: auto;
+    .about__wool {
+        --about-tile: calc(32vw * 1448 / 1024);
+        background-size: calc(32vw * 1086 / 1024) auto;
+    }
+
+    @container about-frame (min-height: 32vw) {
+        .about__photo {
+            -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+        }
     }
 }
