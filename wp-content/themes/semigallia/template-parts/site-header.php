@@ -72,7 +72,7 @@ $logo_src = get_template_directory_uri() . '/assets/images/logo.png?ver=' . file
                         lang="<?php echo esc_attr($code); ?>"
                         hreflang="<?php echo esc_attr($code); ?>"
                         <?php echo $language === $code ? 'aria-current="true"' : ''; ?>
-                    ><?php echo esc_html($label); ?></a>
+                    ><span class="language-switcher__label"><?php echo esc_html($label); ?></span></a>
                 <?php endforeach; ?>
             </nav>
         </div>
