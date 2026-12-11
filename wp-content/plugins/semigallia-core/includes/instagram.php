@@ -43,7 +43,7 @@ function semigallia_instagram_settings(): array
 {
     $stored = get_option('semigallia_content');
     $group = is_array($stored) && isset($stored['instagram']) && is_array($stored['instagram']) ? $stored['instagram'] : array();
-    $enabled = !array_key_exists('enabled', $group) || (string) $group['enabled'] !== '0';
+    $enabled = semigallia_section_enabled('instagram');
     $url = isset($group['url']) && is_string($group['url']) ? $group['url'] : '';
     if (!semigallia_instagram_valid_url($url)) {
         $url = semigallia_instagram_default_url();
@@ -68,29 +68,6 @@ function semigallia_instagram_enabled(): bool
 {
     return semigallia_instagram_settings()['enabled'];
 }
-
-/**
- * Hide the menu item while the section is switched off.
- *
- * @param WP_Post[] $items Menu items.
- * @return WP_Post[]
- */
-function semigallia_hide_instagram_menu_item(array $items): array
-{
-    if (semigallia_instagram_enabled()) {
-        return $items;
-    }
-
-    return array_values(
-        array_filter(
-            $items,
-            static function ($item): bool {
-                return !in_array('semigallia-nav-instagram', (array) $item->classes, true);
-            }
-        )
-    );
-}
-add_filter('wp_nav_menu_objects', 'semigallia_hide_instagram_menu_item');
 
 /**
  * Smash Balloon markup when a connected feed has posts.
@@ -174,16 +151,7 @@ function semigallia_render_instagram_page(): void
             <?php wp_nonce_field('semigallia_save_instagram', 'semigallia_instagram_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_instagram">
             <table class="form-table" role="presentation">
-                <tr>
-                    <th scope="row">Sadaļas redzamība</th>
-                    <td>
-                        <input type="hidden" name="instagram[enabled]" value="0">
-                        <label for="semigallia-instagram-enabled">
-                            <input type="checkbox" name="instagram[enabled]" id="semigallia-instagram-enabled" value="1" <?php checked($settings['enabled']); ?>>
-                            Rādīt Instagram sadaļu un tās izvēlnes saiti
-                        </label>
-                    </td>
-                </tr>
+                <?php semigallia_render_section_visibility_fields('instagram', 'Rādīt Instagram sadaļu un tās izvēlnes saiti'); ?>
                 <?php foreach (array('lv' => 'Sadaļas virsraksts (LV)', 'en' => 'Sadaļas virsraksts (EN)') as $language => $label) : ?>
                     <tr>
                         <th scope="row"><label for="semigallia-instagram-title-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
@@ -251,7 +219,7 @@ function semigallia_save_instagram(): void
     semigallia_save_content_group(
         'instagram',
         array(
-            'enabled' => isset($posted['enabled']) && (string) $posted['enabled'] === '1' ? '1' : '0',
+            'enabled' => semigallia_posted_section_enabled($posted),
             'title' => semigallia_posted_pair($posted, 'title', false),
             'intro' => semigallia_posted_pair($posted, 'intro', true),
             'button' => semigallia_posted_pair($posted, 'button', false),

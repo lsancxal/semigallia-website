@@ -320,6 +320,7 @@ function semigallia_render_contacts_page(): void
             <?php wp_nonce_field('semigallia_save_contacts', 'semigallia_contacts_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_contacts">
             <table class="form-table" role="presentation">
+                <?php semigallia_render_section_visibility_fields('contacts', 'Rādīt Kontakti sadaļu un tās izvēlnes saiti'); ?>
                 <?php foreach (array('lv' => 'Sadaļas virsraksts (LV)', 'en' => 'Sadaļas virsraksts (EN)') as $language => $label) : ?>
                     <tr>
                         <th scope="row"><label for="semigallia-contacts-title-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
@@ -433,6 +434,7 @@ function semigallia_save_contacts(): void
                 'facebook' => $facebook,
                 'instagram' => $instagram,
                 'phone' => $phone,
+                'enabled' => semigallia_posted_section_enabled($posted),
             ),
             $flags
         )

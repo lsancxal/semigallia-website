@@ -14,6 +14,22 @@
         let motionTimer = 0;
         let motions = [];
 
+        function loadCardImage(card) {
+            const image = card.querySelector("img[data-src]");
+            if (!image || image.getAttribute("src")) {
+                return;
+            }
+            image.decoding = "async";
+            image.loading = "lazy";
+            if (image.dataset.srcset) {
+                image.srcset = image.dataset.srcset;
+            }
+            if (image.dataset.sizes) {
+                image.sizes = image.dataset.sizes;
+            }
+            image.src = image.dataset.src;
+        }
+
         function shownCount() {
             return expanded ? cards.length : Math.min(cards.length, config.initialCount());
         }
@@ -43,6 +59,9 @@
                 card.style.opacity = "";
                 card.style.height = "";
                 card.removeAttribute("aria-hidden");
+                if (index < shown) {
+                    loadCardImage(card);
+                }
             });
         }
 
@@ -143,6 +162,9 @@
             }
 
             const extras = extraCards();
+            if (nextExpanded) {
+                extras.forEach(loadCardImage);
+            }
             const canAnimate = grid && extras.length > 0 && !reduce.matches && typeof grid.animate === "function";
             if (!canAnimate) {
                 finish(id);

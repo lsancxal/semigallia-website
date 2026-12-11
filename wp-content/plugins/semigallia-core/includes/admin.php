@@ -66,8 +66,165 @@ function semigallia_admin_menu(): void
         'semigallia-contacts',
         'semigallia_render_contacts_page'
     );
+
+    add_submenu_page(
+        'semigallia',
+        'Kļūdu lapas',
+        'Kļūdu lapas',
+        'manage_options',
+        'semigallia-errors',
+        'semigallia_render_error_pages_page'
+    );
+
+    add_submenu_page(
+        'semigallia',
+        'Mājaslapas iestatījumi',
+        'Mājaslapas iestatījumi',
+        'manage_options',
+        'semigallia-settings',
+        'semigallia_render_site_settings_page'
+    );
+
+    add_action('admin_menu', 'semigallia_sort_admin_submenu', PHP_INT_MAX);
 }
 add_action('admin_menu', 'semigallia_admin_menu');
+
+/**
+ * Latvian collation, or null when it cannot tell L and Ļ apart.
+ *
+ * @return Collator|null
+ */
+function semigallia_latvian_collator()
+{
+    static $resolved = false;
+    static $collator = null;
+
+    if ($resolved) {
+        return $collator;
+    }
+
+    $resolved = true;
+    if (!class_exists('Collator')) {
+        return null;
+    }
+
+    $candidate = Collator::create('lv_LV');
+    if (!$candidate instanceof Collator) {
+        return null;
+    }
+
+    $candidate->setStrength(Collator::SECONDARY);
+    $probe = $candidate->compare('Lūka', 'Ļoti');
+    if ($probe === false || $probe >= 0) {
+        return null;
+    }
+
+    $collator = $candidate;
+
+    return $collator;
+}
+
+/**
+ * Deterministic Latvian alphabet key used when intl collation is unavailable.
+ */
+function semigallia_latvian_sort_key(string $label): string
+{
+    $letters = array(
+        'a', 'ā', 'b', 'c', 'č', 'd', 'e', 'ē', 'f', 'g', 'ģ', 'h', 'i', 'ī',
+        'j', 'k', 'ķ', 'l', 'ļ', 'm', 'n', 'ņ', 'o', 'p', 'q', 'r', 's', 'š',
+        't', 'u', 'ū', 'v', 'w', 'x', 'y', 'z', 'ž',
+    );
+    $codes = array();
+    foreach ($letters as $index => $letter) {
+        $codes[$letter] = sprintf('%02d', $index);
+    }
+
+    $label = mb_strtolower(wp_strip_all_tags($label), 'UTF-8');
+    $characters = preg_split('//u', $label, -1, PREG_SPLIT_NO_EMPTY);
+    if (!is_array($characters)) {
+        return $label;
+    }
+
+    $key = '';
+    foreach ($characters as $character) {
+        if (isset($codes[$character])) {
+            $key .= $codes[$character];
+            continue;
+        }
+        if ($character === ' ') {
+            $key .= '  ';
+            continue;
+        }
+        if (preg_match('/^[0-9]$/', $character) === 1) {
+            $key .= '.' . $character;
+            continue;
+        }
+        $key .= '~' . $character;
+    }
+
+    return $key;
+}
+
+/**
+ * Compare two visible menu labels in Latvian alphabetical order.
+ */
+function semigallia_latvian_compare(string $left, string $right): int
+{
+    $collator = semigallia_latvian_collator();
+    if (is_object($collator)) {
+        $result = $collator->compare($left, $right);
+        if ($result !== false) {
+            return $result;
+        }
+    }
+
+    return strcmp(semigallia_latvian_sort_key($left), semigallia_latvian_sort_key($right));
+}
+
+/**
+ * Sort the Semigallia submenu after every item has been registered.
+ *
+ * Only this submenu is reordered. Item contents and the top-level menu stay as registered.
+ */
+function semigallia_sort_admin_submenu(): void
+{
+    global $submenu;
+
+    if (!isset($submenu['semigallia']) || !is_array($submenu['semigallia'])) {
+        return;
+    }
+
+    $indexed = array();
+    $position = 0;
+    foreach ($submenu['semigallia'] as $item) {
+        $indexed[] = array(
+            'item' => $item,
+            'position' => $position,
+        );
+        $position++;
+    }
+
+    usort(
+        $indexed,
+        static function (array $left, array $right): int {
+            $left_label = isset($left['item'][0]) ? wp_strip_all_tags((string) $left['item'][0]) : '';
+            $right_label = isset($right['item'][0]) ? wp_strip_all_tags((string) $right['item'][0]) : '';
+            $compared = semigallia_latvian_compare($left_label, $right_label);
+            if ($compared !== 0) {
+                return $compared;
+            }
+
+            return $left['position'] <=> $right['position'];
+        }
+    );
+
+    $submenu['semigallia'] = array_map(
+        static function (array $entry) {
+            return $entry['item'];
+        },
+        $indexed
+    );
+}
 
 /**
  * Media Library and the small admin script, only on Semigallia screens.
@@ -76,7 +233,7 @@ add_action('admin_menu', 'semigallia_admin_menu');
  */
 function semigallia_admin_assets(string $hook_suffix): void
 {
-    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-about', 'semigallia_page_semigallia-navigation', 'semigallia_page_semigallia-instagram', 'semigallia_page_semigallia-contacts'), true)) {
+    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-about', 'semigallia_page_semigallia-navigation', 'semigallia_page_semigallia-instagram', 'semigallia_page_semigallia-contacts', 'semigallia_page_semigallia-errors', 'semigallia_page_semigallia-settings'), true)) {
         return;
     }
 
@@ -222,6 +379,9 @@ function semigallia_render_hero_page(): void
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_hero', 'semigallia_hero_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_hero">
+            <table class="form-table" role="presentation">
+                <?php semigallia_render_section_visibility_fields('hero', 'Rādīt Hero sadaļu'); ?>
+            </table>
 
             <div class="semigallia-languages">
                 <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
@@ -341,6 +501,9 @@ function semigallia_render_about_page(): void
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_about', 'semigallia_about_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_about">
+            <table class="form-table" role="presentation">
+                <?php semigallia_render_section_visibility_fields('about', 'Rādīt Par Semigallia sadaļu un tās izvēlnes saiti'); ?>
+            </table>
 
             <div class="semigallia-languages">
                 <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
@@ -452,8 +615,18 @@ function semigallia_save_hero(): void
             'image_id' => $image_id,
             'focal_x' => max(0, min(100, $focal_x)),
             'focal_y' => max(0, min(100, $focal_y)),
+            'enabled' => semigallia_posted_section_enabled($posted),
         )
     );
+
+    if ($image_id && function_exists('semigallia_optimize_attachment')) {
+        delete_post_meta($image_id, '_semigallia_variants');
+        try {
+            semigallia_optimize_attachment($image_id);
+        } catch (Throwable $error) {
+            update_post_meta($image_id, '_semigallia_variants', SEMIGALLIA_IMAGE_VARIANT_VERSION);
+        }
+    }
 
     wp_safe_redirect(
         add_query_arg(
@@ -483,6 +656,7 @@ function semigallia_save_about(): void
         array(
             'title' => semigallia_posted_pair($posted, 'title', false),
             'text' => semigallia_posted_pair($posted, 'text', true),
+            'enabled' => semigallia_posted_section_enabled($posted),
         )
     );
 
@@ -626,6 +800,10 @@ function semigallia_render_button_label_section(): void
         if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'saved') {
             echo '<div class="notice notice-success is-dismissible"><p>Izmaiņas ir saglabātas.</p></div>';
         }
+        $visibility_sentence = $group === 'events'
+            ? 'Rādīt Pasākumi sadaļu un tās izvēlnes saiti'
+            : 'Rādīt Mūsu biedri sadaļu un tās izvēlnes saiti';
+        semigallia_render_section_visibility_form($group, $config, $visibility_sentence);
         semigallia_render_section_heading($group, $config);
         semigallia_render_button_labels($group, $config);
         return;

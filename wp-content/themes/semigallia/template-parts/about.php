@@ -7,6 +7,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('about')) {
+    return;
+}
+
 $ornament_src = get_template_directory_uri() . '/assets/images/ornaments/austras-koks-v2.svg';
 ?>
 <section class="about" id="par-mums">

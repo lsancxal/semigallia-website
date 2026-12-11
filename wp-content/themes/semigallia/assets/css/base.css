@@ -228,6 +228,23 @@ a {
     margin-inline: 0;
 }
 
+.site-footer {
+    background-color: var(--color-bg);
+    background-image: var(--linen-grain);
+    background-repeat: repeat;
+    border-top: 1px solid var(--color-border);
+    padding: 1.35rem 1.25rem 1.5rem;
+}
+
+.site-legal {
+    margin: 0;
+    color: var(--color-olive);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
 @media (max-width: 767px) {
     .section-heading--start {
         text-align: center;

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="lv">
+<!--
+  Standalone Latvian maintenance page. It does not use WordPress, PHP, or JavaScript.
+  Future hosting configuration, not applied on the production site from here:
+  ErrorDocument 503 /wp-content/themes/semigallia/503.html
+  Requests that already include lang=en can use the English file instead, without a redirect:
+  /wp-content/themes/semigallia/503-en.html
+-->
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>503 — Semigallia</title>
+    <link rel="icon" href="/wp-content/themes/semigallia/assets/images/favicon/favicon.ico" sizes="any">
+    <link rel="icon" href="/wp-content/themes/semigallia/assets/images/favicon/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="/wp-content/themes/semigallia/assets/images/favicon/apple-touch-icon.png" sizes="180x180">
+    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/base.css">
+    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/error.css">
+</head>
+<body class="error-page error-page--503">
+<main class="error-page__main" id="main">
+    <div class="error-page__stage">
+        <div class="error-page__content">
+            <picture>
+                <source srcset="/wp-content/themes/semigallia/assets/images/logo-320.webp" type="image/webp">
+                <img class="error-page__logo" src="/wp-content/themes/semigallia/assets/images/logo-320.png" alt="" width="320" height="320">
+            </picture>
+            <p class="error-page__brand">SEMIGALLIA</p>
+            <p class="error-page__code">503</p>
+            <span class="error-page__rule" aria-hidden="true"></span>
+            <h1 class="error-page__title">Šobrīd esam darbnīcā</h1>
+            <p class="error-page__text">Mājaslapa īslaicīgi nav pieejama. Aicinām atgriezties nedaudz vēlāk!</p>
+            <a class="button button--outline" href="https://www.instagram.com/rk_semigallia/" target="_blank" rel="noopener noreferrer">
+                <svg class="error-page__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <circle cx="17.2" cy="6.8" r="1" fill="currentColor"/>
+                </svg>
+                <span>Apmeklēt mūsu Instagram</span>
+            </a>
+        </div>
+    </div>
+</main>
+<footer>
+    <p class="site-legal">© 2026 Semigallia</p>
+</footer>
+</body>
+</html>

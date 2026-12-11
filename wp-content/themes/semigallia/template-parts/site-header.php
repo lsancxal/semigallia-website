@@ -8,7 +8,6 @@ if (!defined('ABSPATH')) {
 }
 
 $language = semigallia_current_language();
-$logo_src = get_template_directory_uri() . '/assets/images/logo.png?ver=' . filemtime(get_template_directory() . '/assets/images/logo.png');
 ?>
 <header class="site-header">
     <div class="site-header__inner">
@@ -17,22 +16,17 @@ $logo_src = get_template_directory_uri() . '/assets/images/logo.png?ver=' . file
                 <?php
                 echo wp_get_attachment_image(
                     (int) get_theme_mod('custom_logo'),
-                    'full',
+                    'medium',
                     false,
                     array(
                         'class' => 'brand__logo',
                         'alt' => '',
+                        'decoding' => 'async',
                     )
                 );
                 ?>
             <?php else : ?>
-                <img
-                    class="brand__logo"
-                    src="<?php echo esc_url($logo_src); ?>"
-                    alt=""
-                    width="640"
-                    height="640"
-                >
+                <?php echo semigallia_logo_markup('brand__logo'); ?>
             <?php endif; ?>
             <span class="brand__text">
                 <span class="brand__name"><?php bloginfo('name'); ?></span>

@@ -7,6 +7,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('members')) {
+    return;
+}
+
 if (!function_exists('semigallia_members_for_front')) {
     return;
 }
@@ -29,18 +33,19 @@ $count = count($members);
         <h2 class="section-heading"><?php echo esc_html($strings['title']); ?></h2>
         <span class="section-rule section-rule--roomy" aria-hidden="true"></span>
         <div class="members__grid" id="members-list">
-            <?php foreach ($members as $member) : ?>
+            <?php foreach ($members as $index => $member) : ?>
                 <?php
                 $name = get_the_title($member);
                 $photo_id = semigallia_member_photo_id($member->ID);
                 $crafts = semigallia_member_crafts($member->ID);
                 $description = semigallia_member_text($member->ID, 'description');
+                $defer_photo = $index >= 3;
                 ?>
                 <article class="member-card">
                     <div class="member-card__photo">
                         <?php if ($photo_id) : ?>
                             <?php
-                            echo wp_get_attachment_image(
+                            $photo = wp_get_attachment_image(
                                 $photo_id,
                                 'semigallia-member',
                                 false,
@@ -48,9 +53,14 @@ $count = count($members);
                                     'class' => 'member-card__image',
                                     'alt' => $name,
                                     'loading' => 'lazy',
+                                    'decoding' => 'async',
                                     'sizes' => '(max-width: 767px) 90vw, (max-width: 1099px) calc((90vw - 1.25rem) / 2), 360px',
                                 )
                             );
+                            if ($defer_photo) {
+                                $photo = preg_replace('/\s(srcset|src|sizes)="([^"]*)"/', ' data-$1="$2"', $photo) ?? $photo;
+                            }
+                            echo $photo;
                             ?>
                         <?php else : ?>
                             <span class="member-card__placeholder" aria-hidden="true"></span>

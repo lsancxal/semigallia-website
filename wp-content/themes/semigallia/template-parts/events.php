@@ -7,6 +7,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('events')) {
+    return;
+}
+
 if (!function_exists('semigallia_events_for_front')) {
     return;
 }

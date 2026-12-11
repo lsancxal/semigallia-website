@@ -57,6 +57,7 @@ services:
       - ./wp-content/themes/semigallia:/var/www/html/wp-content/themes/semigallia
       - ./wp-content/plugins/semigallia-core:/var/www/html/wp-content/plugins/semigallia-core
       - ./docker/php/uploads.ini:/usr/local/etc/php/conf.d/uploads.ini:ro
+      - ./docker/apache/favicon.conf:/etc/apache2/conf-enabled/favicon.conf:ro
     healthcheck:
       test: ["CMD-SHELL", "php -r 'exit(@file_get_contents(\"http://127.0.0.1/\") === false ? 1 : 0);'"]
       interval: 15s

@@ -7,6 +7,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('contacts')) {
+    return;
+}
+
 $title = semigallia_content('contacts_title');
 $intro = semigallia_content('contacts_intro');
 $items = function_exists('semigallia_contacts_items') ? semigallia_contacts_items() : array();
@@ -26,6 +30,9 @@ $placeholder = get_template_directory_uri() . '/assets/images/hero.png';
                         array(
                             'class' => 'contacts__photo',
                             'alt' => $title,
+                            'loading' => 'lazy',
+                            'decoding' => 'async',
+                            'sizes' => '(max-width: 767px) 90vw, (max-width: 1099px) 42vw, 560px',
                         )
                     );
                     ?>

@@ -125,29 +125,6 @@ function semigallia_members_for_front(): array
 }
 
 /**
- * Hide the members menu item while the public section is absent.
- *
- * @param WP_Post[] $items Menu items.
- * @return WP_Post[]
- */
-function semigallia_hide_members_menu_item(array $items): array
-{
-    if (semigallia_members_for_front() !== array()) {
-        return $items;
-    }
-
-    return array_values(
-        array_filter(
-            $items,
-            static function ($item): bool {
-                return !in_array('semigallia-nav-members', (array) $item->classes, true);
-            }
-        )
-    );
-}
-add_filter('wp_nav_menu_objects', 'semigallia_hide_members_menu_item');
-
-/**
  * One stored member field. English falls back to Latvian.
  */
 function semigallia_member_text(int $post_id, string $field): string

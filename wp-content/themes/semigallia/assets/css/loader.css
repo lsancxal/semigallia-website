@@ -1,0 +1,87 @@
+/*
+ * Full-screen loading state. Hidden until the early script marks a slow load.
+ * The background matches the Instagram section.
+ */
+
+.semigallia-loader {
+    display: none;
+}
+
+html.is-loader-visible .semigallia-loader {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1.15rem, 3vw, 1.7rem);
+    margin: 0;
+    padding: 1.5rem;
+    overflow: hidden;
+    background-color: var(--color-olive-section);
+    background-image: var(--linen-dark);
+    background-repeat: repeat;
+    color: var(--color-bronze);
+    opacity: 1;
+    transition: opacity 0.4s ease;
+}
+
+html.is-loader-visible,
+html.is-loader-visible body {
+    overflow: hidden;
+}
+
+html.is-loader-visible .semigallia-loader.is-closing {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.semigallia-loader__mark {
+    position: relative;
+    width: clamp(8.5rem, 34vw, 12.5rem);
+    aspect-ratio: 1;
+    flex: 0 0 auto;
+}
+
+.semigallia-loader__arc {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: semigallia-loader-spin 1.8s linear infinite;
+}
+
+.semigallia-loader__logo {
+    position: absolute;
+    top: 16%;
+    left: 16%;
+    width: 68%;
+    height: 68%;
+    object-fit: contain;
+}
+
+.semigallia-loader__name {
+    margin: 0;
+    color: var(--color-bronze);
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 5vw, 2.6rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: 0.12em;
+    text-align: center;
+}
+
+@keyframes semigallia-loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.is-loader-visible .semigallia-loader,
+    .semigallia-loader__arc {
+        animation: none;
+        transition: none;
+    }
+}

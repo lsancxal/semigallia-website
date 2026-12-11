@@ -7,6 +7,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('hero')) {
+    return;
+}
+
 $hero_image_id = semigallia_hero_image_id();
 $hero_focal = semigallia_hero_focal();
 ?>
@@ -16,7 +20,7 @@ $hero_focal = semigallia_hero_focal();
             <?php
             echo wp_get_attachment_image(
                 $hero_image_id,
-                'full',
+                'semigallia-hero-1920',
                 false,
                 array(
                     'class' => 'hero__image',
@@ -24,6 +28,7 @@ $hero_focal = semigallia_hero_focal();
                     'loading' => 'eager',
                     'fetchpriority' => 'high',
                     'decoding' => 'async',
+                    'sizes' => '100vw',
                     'style' => sprintf('object-position: %1$d%% %2$d%%;', $hero_focal[0], $hero_focal[1]),
                 )
             );
