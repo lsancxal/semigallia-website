@@ -142,7 +142,7 @@
 
     .instagram__feed,
     .instagram__grid {
-        width: min(900px, 100%) !important;
+        width: min(90%, var(--desktop-content-width)) !important;
         margin-inline: auto;
     }
 
@@ -167,15 +167,15 @@
     }
 
     .instagram__sign--jumis {
-        left: calc((100% - min(900px, 100%)) / 4);
-        width: min(13.95rem, calc((100% - min(900px, 100%)) * 0.351));
+        left: calc((100% - min(90%, var(--desktop-content-width))) / 4);
+        width: min(13.95rem, calc((100% - min(90%, var(--desktop-content-width))) * 0.351));
         -webkit-mask-image: url("../images/ornaments/jumis.svg");
         mask-image: url("../images/ornaments/jumis.svg");
     }
 
     .instagram__sign--usins {
-        left: calc(100% - (100% - min(900px, 100%)) / 4);
-        width: min(9.207rem, calc((100% - min(900px, 100%)) * 0.23166));
+        left: calc(100% - (100% - min(90%, var(--desktop-content-width))) / 4);
+        width: min(9.207rem, calc((100% - min(90%, var(--desktop-content-width))) * 0.23166));
         -webkit-mask-image: url("../images/ornaments/usins.svg");
         mask-image: url("../images/ornaments/usins.svg");
     }

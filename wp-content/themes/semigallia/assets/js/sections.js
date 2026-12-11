@@ -8,16 +8,17 @@
         const toggle = section.querySelector(config.toggle);
         const label = section.querySelector(config.label);
         const more = section.querySelector(config.more);
+        const grid = config.animate ? section.querySelector(config.grid) : null;
         let expanded = false;
+        let motionId = 0;
+        let motionTimer = 0;
+        let motions = [];
 
-        function render() {
-            const total = cards.length;
-            const limit = config.initialCount();
-            const shown = expanded ? total : Math.min(total, limit);
+        function shownCount() {
+            return expanded ? cards.length : Math.min(cards.length, config.initialCount());
+        }
 
-            cards.forEach(function (card, index) {
-                card.hidden = index >= shown;
-            });
+        function updateChrome() {
             section.classList.add("is-paged");
             section.classList.toggle("is-expanded", expanded);
 
@@ -30,32 +31,201 @@
                     : toggle.dataset.labelCollapsed;
             }
             if (more) {
-                more.hidden = total <= limit;
+                more.hidden = cards.length <= config.initialCount();
             }
+        }
+
+        function resetCards() {
+            const shown = shownCount();
+            cards.forEach(function (card, index) {
+                card.hidden = index >= shown;
+                card.inert = false;
+                card.style.opacity = "";
+                card.style.height = "";
+                card.removeAttribute("aria-hidden");
+            });
+        }
+
+        function clearGrid() {
+            if (!grid) {
+                return;
+            }
+            grid.style.height = "";
+            grid.style.overflow = "";
+            grid.style.alignContent = "";
+        }
+
+        function stopMotions() {
+            motions.forEach(function (animation) {
+                animation.cancel();
+            });
+            motions = [];
+        }
+
+        function clearTimer() {
+            window.clearTimeout(motionTimer);
+            motionTimer = 0;
+        }
+
+        function render() {
+            motionId += 1;
+            clearTimer();
+            stopMotions();
+            clearGrid();
+            resetCards();
+            updateChrome();
+        }
+
+        function restoreSectionScroll() {
+            const heading = section.querySelector("h2");
+            if (heading) {
+                heading.setAttribute("tabindex", "-1");
+                heading.focus({ preventScroll: true });
+            }
+            section.scrollIntoView({
+                block: "start",
+                behavior: reduce.matches ? "auto" : "smooth"
+            });
+        }
+
+        function finish(id) {
+            if (id !== motionId) {
+                return;
+            }
+            clearTimer();
+            motionId += 1;
+            resetCards();
+            clearGrid();
+            stopMotions();
+        }
+
+        function holdFrame() {
+            if (!grid || motions.length === 0) {
+                return;
+            }
+            const limit = config.initialCount();
+            grid.style.height = grid.getBoundingClientRect().height + "px";
+            grid.style.overflow = "hidden";
+            grid.style.alignContent = "start";
+            cards.forEach(function (card, index) {
+                if (index >= limit && !card.hidden) {
+                    card.style.opacity = getComputedStyle(card).opacity;
+                }
+            });
+            stopMotions();
+        }
+
+        function extraCards() {
+            const limit = config.initialCount();
+            return cards.filter(function (card, index) {
+                return index >= limit;
+            });
+        }
+
+        function lockInitialCards() {
+            const limit = config.initialCount();
+            cards.forEach(function (card, index) {
+                if (index < limit && !card.hidden) {
+                    card.style.height = card.getBoundingClientRect().height + "px";
+                }
+            });
+        }
+
+        function play(nextExpanded) {
+            holdFrame();
+            clearTimer();
+            const id = ++motionId;
+            expanded = nextExpanded;
+            updateChrome();
+
+            if (!nextExpanded) {
+                restoreSectionScroll();
+            }
+
+            const extras = extraCards();
+            const canAnimate = grid && extras.length > 0 && !reduce.matches && typeof grid.animate === "function";
+            if (!canAnimate) {
+                finish(id);
+                return;
+            }
+
+            lockInitialCards();
+            const from = grid.getBoundingClientRect().height;
+            grid.style.overflow = "hidden";
+            grid.style.alignContent = "start";
+            grid.style.height = from + "px";
+
+            extras.forEach(function (card) {
+                if (card.hidden) {
+                    card.style.opacity = "0";
+                } else if (card.style.opacity === "") {
+                    card.style.opacity = "1";
+                }
+                card.hidden = false;
+                card.inert = true;
+                card.setAttribute("aria-hidden", "true");
+            });
+
+            grid.style.height = "auto";
+            if (!nextExpanded) {
+                extras.forEach(function (card) {
+                    card.hidden = true;
+                });
+            }
+            const target = grid.getBoundingClientRect().height;
+            if (!nextExpanded) {
+                extras.forEach(function (card) {
+                    card.hidden = false;
+                });
+            }
+            grid.style.height = from + "px";
+            void grid.offsetHeight;
+
+            const heightMs = nextExpanded ? 450 : 350;
+            const fadeMs = nextExpanded ? 350 : 300;
+            const heightAnimation = grid.animate(
+                [
+                    { height: from + "px" },
+                    { height: target + "px" }
+                ],
+                { duration: heightMs, easing: "ease-in-out", fill: "forwards" }
+            );
+            motions.push(heightAnimation);
+            extras.forEach(function (card) {
+                motions.push(card.animate(
+                    [
+                        { opacity: Number(card.style.opacity) },
+                        { opacity: nextExpanded ? 1 : 0 }
+                    ],
+                    { duration: fadeMs, easing: "ease-in-out", fill: "forwards" }
+                ));
+            });
+
+            heightAnimation.onfinish = function () {
+                finish(id);
+            };
+            motionTimer = window.setTimeout(function () {
+                finish(id);
+            }, heightMs + 80);
         }
 
         if (toggle) {
             toggle.addEventListener("click", function () {
-                const wasExpanded = expanded;
-                expanded = !expanded;
-                render();
-                if (wasExpanded) {
-                    const heading = section.querySelector("h2");
-                    if (heading) {
-                        heading.setAttribute("tabindex", "-1");
-                        heading.focus({ preventScroll: true });
-                    }
-                    section.scrollIntoView({
-                        block: "start",
-                        behavior: reduce.matches ? "auto" : "smooth"
-                    });
-                }
+                play(!expanded);
             });
         }
 
         if (config.watchViewport) {
             desktop.addEventListener("change", render);
             tablet.addEventListener("change", render);
+        }
+
+        if (config.animate) {
+            reduce.addEventListener("change", function () {
+                if (reduce.matches) {
+                    render();
+                }
+            });
         }
 
         render();
@@ -68,10 +238,11 @@
             toggle: ".members__toggle",
             label: ".members__toggle-label",
             more: ".members__more",
+            grid: ".members__grid",
+            animate: true,
             watchViewport: true,
             initialCount: function () {
-                const columns = desktop.matches ? 3 : (tablet.matches ? 2 : 1);
-                return columns * 2;
+                return desktop.matches ? 3 : 2;
             }
         });
     }
@@ -83,6 +254,8 @@
             toggle: ".semigallia-toggle",
             label: ".semigallia-toggle__label",
             more: ".events__more",
+            grid: ".events__list",
+            animate: true,
             watchViewport: false,
             initialCount: function () {
                 return 3;

@@ -246,8 +246,7 @@
     }
 
     .events__list {
-        width: 100%;
-        max-width: 900px;
+        width: min(100%, var(--desktop-content-width));
         margin-inline: auto;
     }
 }

@@ -106,6 +106,7 @@
     --font-serif: "Cormorant Garamond", "Palatino Linotype", Palatino, serif;
     --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
     --page-width: 72rem;
+    --desktop-content-width: calc(360px * 3 + 1.25rem * 2);
     --header-gap: 1.5rem;
     --linen-grain: url("../images/linen-grain.png");
     --linen-dark: url("../images/linen-texture-dark.webp");

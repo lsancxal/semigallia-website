@@ -48,7 +48,7 @@ $count = count($members);
                                     'class' => 'member-card__image',
                                     'alt' => $name,
                                     'loading' => 'lazy',
-                                    'sizes' => '(max-width: 767px) 90vw, (max-width: 1099px) 42vw, 28vw',
+                                    'sizes' => '(max-width: 767px) 90vw, (max-width: 1099px) calc((90vw - 1.25rem) / 2), 360px',
                                 )
                             );
                             ?>
