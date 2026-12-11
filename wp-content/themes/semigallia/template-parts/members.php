@@ -26,8 +26,8 @@ $count = count($members);
 ?>
 <section class="members" id="biedri" data-count="<?php echo esc_attr((string) $count); ?>">
     <div class="members__inner">
-        <h2><?php echo esc_html($strings['title']); ?></h2>
-        <span class="members__rule" aria-hidden="true"></span>
+        <h2 class="section-heading"><?php echo esc_html($strings['title']); ?></h2>
+        <span class="section-rule section-rule--roomy" aria-hidden="true"></span>
         <div class="members__grid" id="members-list">
             <?php foreach ($members as $member) : ?>
                 <?php

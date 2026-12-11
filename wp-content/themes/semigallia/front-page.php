@@ -1,6 +1,6 @@
 <?php
 /**
- * Front page: header, hero, about, club members, and events.
+ * Front page: header, hero, about, club members, events, Instagram, and contacts.
  */
 
 if (!defined('ABSPATH')) {
@@ -14,6 +14,8 @@ get_header();
     <?php get_template_part('template-parts/about'); ?>
     <?php get_template_part('template-parts/members'); ?>
     <?php get_template_part('template-parts/events'); ?>
+    <?php get_template_part('template-parts/instagram'); ?>
+    <?php get_template_part('template-parts/contacts'); ?>
 </main>
 <?php
 get_footer();

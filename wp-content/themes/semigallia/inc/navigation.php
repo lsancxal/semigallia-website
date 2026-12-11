@@ -135,6 +135,73 @@ function semigallia_ensure_events_nav_item(): void
 add_action('init', 'semigallia_ensure_events_nav_item', 20);
 
 /**
+ * Add the Instagram item to an already seeded menu, directly after events.
+ *
+ * New installs receive the item from the seed. This runs once for existing menus.
+ */
+function semigallia_ensure_instagram_nav_item(): void
+{
+    if (get_option('semigallia_instagram_nav_added')) {
+        return;
+    }
+
+    $locations = get_theme_mod('nav_menu_locations', array());
+    $menu_id = isset($locations['primary']) ? (int) $locations['primary'] : 0;
+    if ($menu_id <= 0) {
+        return;
+    }
+
+    $items = wp_get_nav_menu_items($menu_id);
+    if (!is_array($items)) {
+        return;
+    }
+
+    foreach ($items as $item) {
+        if (in_array('semigallia-nav-instagram', (array) $item->classes, true)) {
+            update_option('semigallia_instagram_nav_added', 1, false);
+            return;
+        }
+    }
+
+    $events_order = 0;
+    foreach ($items as $item) {
+        if (in_array('semigallia-nav-events', (array) $item->classes, true)) {
+            $events_order = (int) $item->menu_order;
+            break;
+        }
+    }
+
+    foreach ($items as $item) {
+        if ((int) $item->menu_order > $events_order) {
+            wp_update_post(
+                array(
+                    'ID' => (int) $item->ID,
+                    'menu_order' => (int) $item->menu_order + 1,
+                )
+            );
+        }
+    }
+
+    $item_id = wp_update_nav_menu_item(
+        $menu_id,
+        0,
+        array(
+            'menu-item-title' => 'Instagram',
+            'menu-item-url' => home_url('/#instagram'),
+            'menu-item-status' => 'publish',
+            'menu-item-position' => $events_order + 1,
+        )
+    );
+    if (is_wp_error($item_id) || !$item_id) {
+        return;
+    }
+
+    update_post_meta($item_id, '_menu_item_classes', array('semigallia-nav-instagram'));
+    update_option('semigallia_instagram_nav_added', 1, false);
+}
+add_action('init', 'semigallia_ensure_instagram_nav_item', 21);
+
+/**
  * Show the label for the active language.
  *
  * @param string   $title Menu item title.

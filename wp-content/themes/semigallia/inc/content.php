@@ -138,13 +138,6 @@ function semigallia_content_defaults(): array
             'lv' => 'Mūs vieno interese par vēsturi, senajiem amatiem un vēlme izzināt mūsu senču dzīvesveidu. Pētām 13. gadsimta Zemgales materiālo kultūru, atjaunojam tērpus, izstrādājumus un ikdienas prasmes, kā arī piedalāmies vēstures izglītošanas pasākumos.',
             'en' => 'We are united by an interest in history, ancient crafts, and a wish to understand how our ancestors lived. We study the material culture of 13th-century Semigallia, reconstruct clothing, objects, and everyday skills, and take part in history education events.',
         ),
-        'about_alt' => array(
-            'label' => __('About image description', 'semigallia'),
-            'type' => 'text',
-            'section' => 'about',
-            'lv' => 'Bronzas ripas sakta ar adatu uz brūnas vilnas auduma.',
-            'en' => 'A bronze penannular brooch with a pin, resting on brown wool.',
-        ),
         'members_title' => array(
             'label' => __('Members heading', 'semigallia'),
             'type' => 'text',
@@ -180,6 +173,36 @@ function semigallia_content_defaults(): array
             'type' => 'text',
             'lv' => 'Rādīt mazāk',
             'en' => 'Show less',
+        ),
+        'instagram_title' => array(
+            'label' => __('Instagram heading', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Instagram',
+            'en' => 'Instagram',
+        ),
+        'instagram_intro' => array(
+            'label' => __('Instagram introduction', 'semigallia'),
+            'type' => 'textarea',
+            'lv' => 'Ieskaties mūsu ikdienā, pasākumos un amatniecībā.',
+            'en' => 'Take a look at our everyday life, events and craftsmanship.',
+        ),
+        'instagram_button' => array(
+            'label' => __('Instagram button', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Seko mums Instagram',
+            'en' => 'Follow us on Instagram',
+        ),
+        'contacts_title' => array(
+            'label' => __('Contacts heading', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Kontakti',
+            'en' => 'Contact',
+        ),
+        'contacts_intro' => array(
+            'label' => __('Contacts introduction', 'semigallia'),
+            'type' => 'textarea',
+            'lv' => 'Vēlies pievienoties mūsu pulkam, sadarboties vai uzzināt vairāk par mums?',
+            'en' => 'Would you like to join us, collaborate or learn more about us?',
         ),
     );
 }
@@ -227,6 +250,11 @@ function semigallia_managed_fields(): array
         'events_title' => array('events', 'title'),
         'events_more' => array('events', 'more'),
         'events_less' => array('events', 'less'),
+        'instagram_title' => array('instagram', 'title'),
+        'instagram_intro' => array('instagram', 'intro'),
+        'instagram_button' => array('instagram', 'button'),
+        'contacts_title' => array('contacts', 'title'),
+        'contacts_intro' => array('contacts', 'intro'),
     );
 
     if (function_exists('semigallia_nav_keys')) {

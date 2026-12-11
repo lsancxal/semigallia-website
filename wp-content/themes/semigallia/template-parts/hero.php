@@ -11,7 +11,7 @@ $hero_image_id = semigallia_hero_image_id();
 $hero_focal = semigallia_hero_focal();
 ?>
 <section class="hero">
-    <div class="hero__photo<?php echo $hero_image_id ? ' has-image' : ''; ?>"<?php echo $hero_image_id ? '' : ' role="img" aria-label="' . esc_attr(semigallia_content('hero_alt')) . '"'; ?>>
+    <div class="hero__photo"<?php echo $hero_image_id ? '' : ' role="img" aria-label="' . esc_attr(semigallia_content('hero_alt')) . '"'; ?>>
         <?php if ($hero_image_id) : ?>
             <?php
             echo wp_get_attachment_image(
@@ -21,6 +21,9 @@ $hero_focal = semigallia_hero_focal();
                 array(
                     'class' => 'hero__image',
                     'alt' => semigallia_content('hero_alt'),
+                    'loading' => 'eager',
+                    'fetchpriority' => 'high',
+                    'decoding' => 'async',
                     'style' => sprintf('object-position: %1$d%% %2$d%%;', $hero_focal[0], $hero_focal[1]),
                 )
             );

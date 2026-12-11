@@ -37,6 +37,10 @@
     aspect-ratio: 3 / 4;
 }
 
+.semigallia-preview-frame--contact {
+    aspect-ratio: 4 / 3;
+}
+
 .semigallia-preview-frame img {
     display: block;
     width: 100%;

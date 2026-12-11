@@ -176,7 +176,7 @@
         min-height: 0;
         height: auto;
         overflow: visible;
-        background-color: var(--color-bg);
+        background-color: var(--color-bg-alt);
         background-image: var(--linen-grain);
     }
 

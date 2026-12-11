@@ -39,11 +39,9 @@ $today = semigallia_event_today();
     <div class="events__inner">
         <header class="events__header">
             <div class="events__title">
-                <span class="events__sign events__sign--jumis" aria-hidden="true"></span>
-                <h2><?php echo esc_html($strings['title']); ?></h2>
-                <span class="events__sign events__sign--usins" aria-hidden="true"></span>
+                <h2 class="section-heading section-heading--compact"><?php echo esc_html($strings['title']); ?></h2>
             </div>
-            <span class="events__rule" aria-hidden="true"></span>
+            <span class="section-rule" aria-hidden="true"></span>
         </header>
         <p class="events__intro"><?php echo esc_html($strings['intro']); ?></p>
         <?php if ($count === 0) : ?>

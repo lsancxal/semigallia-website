@@ -81,11 +81,20 @@ function semigallia_body_class(array $classes): array
 add_filter('body_class', 'semigallia_body_class');
 
 /**
- * Front-end assets.
+ * Cache-bust a theme file from its modification time.
+ */
+function semigallia_asset_version(string $relative_path): string
+{
+    $modified = filemtime(get_template_directory() . $relative_path);
+
+    return $modified ? (string) $modified : '0.1.0';
+}
+
+/**
+ * Front-end styles and scripts. Each section keeps its own stylesheet.
  */
 function semigallia_enqueue_assets(): void
 {
-    $theme_dir = get_template_directory();
     $theme_uri = get_template_directory_uri();
     $styles = array(
         'semigallia-base' => '/assets/css/base.css',
@@ -94,41 +103,60 @@ function semigallia_enqueue_assets(): void
         'semigallia-about' => '/assets/css/about.css',
         'semigallia-members' => '/assets/css/members.css',
         'semigallia-events' => '/assets/css/events.css',
+        'semigallia-instagram' => '/assets/css/instagram.css',
+        'semigallia-contacts' => '/assets/css/contacts.css',
     );
-    $dependencies = array();
+    $previous = array();
 
     foreach ($styles as $handle => $path) {
-        wp_enqueue_style(
-            $handle,
-            $theme_uri . $path,
-            $dependencies,
-            (string) filemtime($theme_dir . $path)
-        );
-        $dependencies = array($handle);
+        wp_enqueue_style($handle, $theme_uri . $path, $previous, semigallia_asset_version($path));
+        $previous = array($handle);
     }
 
-    wp_enqueue_script(
-        'semigallia-navigation',
-        $theme_uri . '/assets/js/navigation.js',
-        array(),
-        (string) filemtime($theme_dir . '/assets/js/navigation.js'),
-        true
+    $scripts = array(
+        'semigallia-navigation' => '/assets/js/navigation.js',
+        'semigallia-sections' => '/assets/js/sections.js',
     );
 
-    wp_enqueue_script(
-        'semigallia-members',
-        $theme_uri . '/assets/js/members.js',
-        array(),
-        (string) filemtime($theme_dir . '/assets/js/members.js'),
-        true
-    );
-
-    wp_enqueue_script(
-        'semigallia-events',
-        $theme_uri . '/assets/js/events.js',
-        array(),
-        (string) filemtime($theme_dir . '/assets/js/events.js'),
-        true
-    );
+    foreach ($scripts as $handle => $path) {
+        wp_enqueue_script(
+            $handle,
+            $theme_uri . $path,
+            array(),
+            semigallia_asset_version($path),
+            array(
+                'in_footer' => true,
+                'strategy' => 'defer',
+            )
+        );
+    }
 }
 add_action('wp_enqueue_scripts', 'semigallia_enqueue_assets');
+
+/**
+ * The landing page does not use the block editor styles.
+ */
+function semigallia_trim_front_assets(): void
+{
+    if (!is_front_page()) {
+        return;
+    }
+
+    wp_dequeue_style('wp-block-library');
+    wp_dequeue_style('wp-block-library-theme');
+    wp_dequeue_style('classic-theme-styles');
+    wp_dequeue_style('global-styles');
+}
+add_action('wp_enqueue_scripts', 'semigallia_trim_front_assets', 100);
+
+/**
+ * The club site does not use emoji images.
+ */
+function semigallia_disable_emojis(): void
+{
+    remove_action('wp_head', 'print_emoji_detection_script', 7);
+    remove_action('wp_print_styles', 'print_emoji_styles');
+    remove_action('admin_print_scripts', 'print_emoji_detection_script');
+    remove_action('admin_print_styles', 'print_emoji_styles');
+}
+add_action('init', 'semigallia_disable_emojis');

@@ -1,0 +1,98 @@
+.contacts {
+    scroll-margin-top: 1rem;
+    padding: 3.2rem 0 3.4rem;
+    background-color: var(--color-bg);
+    background-image: var(--linen-grain);
+}
+
+.contacts__inner {
+    width: 90%;
+    min-width: 0;
+    margin: 0 auto;
+}
+
+.contacts__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    min-width: 0;
+}
+
+.contacts__media,
+.contacts__content {
+    min-width: 0;
+}
+
+.contacts__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.75rem;
+}
+
+.contacts__intro {
+    margin: 1.15rem 0 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+}
+
+.contacts__list {
+    display: grid;
+    gap: 0.9rem;
+    margin: 1.35rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.contacts__link {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.contacts__link:hover,
+.contacts__link:focus-visible {
+    color: var(--color-bronze-hover);
+}
+
+.contacts__icon {
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: 0 0 auto;
+    color: var(--color-bronze);
+}
+
+.contacts__link:hover .contacts__icon,
+.contacts__link:focus-visible .contacts__icon {
+    color: var(--color-bronze-hover);
+}
+
+.contacts__value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+    .contacts__intro {
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 768px) {
+    .contacts__layout {
+        grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+        align-items: center;
+        gap: clamp(1.25rem, 3vw, 3.25rem);
+    }
+}

@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Semigallia Core
- * Description: Club content management for Semigallia, including Hero, About, club members, and events.
+ * Description: Club content management for Semigallia, including Hero, About, club members, events, and contacts.
  * Version: 0.4.0
  * Requires at least: 6.7
  * Requires PHP: 8.3
@@ -19,3 +19,5 @@ require __DIR__ . '/includes/capabilities.php';
 require __DIR__ . '/includes/admin.php';
 require __DIR__ . '/includes/members.php';
 require __DIR__ . '/includes/events.php';
+require __DIR__ . '/includes/instagram.php';
+require __DIR__ . '/includes/contacts.php';

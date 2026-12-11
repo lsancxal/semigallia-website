@@ -48,6 +48,24 @@ function semigallia_admin_menu(): void
         'semigallia-navigation',
         'semigallia_render_navigation_page'
     );
+
+    add_submenu_page(
+        'semigallia',
+        'Instagram',
+        'Instagram',
+        'semigallia_edit_instagram',
+        'semigallia-instagram',
+        'semigallia_render_instagram_page'
+    );
+
+    add_submenu_page(
+        'semigallia',
+        'Kontakti',
+        'Kontakti',
+        'semigallia_edit_contacts',
+        'semigallia-contacts',
+        'semigallia_render_contacts_page'
+    );
 }
 add_action('admin_menu', 'semigallia_admin_menu');
 
@@ -58,7 +76,7 @@ add_action('admin_menu', 'semigallia_admin_menu');
  */
 function semigallia_admin_assets(string $hook_suffix): void
 {
-    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-about', 'semigallia_page_semigallia-navigation'), true)) {
+    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-about', 'semigallia_page_semigallia-navigation', 'semigallia_page_semigallia-instagram', 'semigallia_page_semigallia-contacts'), true)) {
         return;
     }
 
@@ -66,10 +84,10 @@ function semigallia_admin_assets(string $hook_suffix): void
         'semigallia-admin',
         plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
         array(),
-        '0.4.1'
+        '0.4.2'
     );
 
-    if ($hook_suffix !== 'toplevel_page_semigallia') {
+    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-contacts'), true)) {
         return;
     }
 
@@ -78,7 +96,7 @@ function semigallia_admin_assets(string $hook_suffix): void
         'semigallia-admin',
         plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
         array('jquery'),
-        '0.2.0',
+        '0.2.1',
         true
     );
 }
@@ -318,7 +336,7 @@ function semigallia_render_about_page(): void
     ?>
     <div class="wrap semigallia-admin">
         <h1>Par Semigallia</h1>
-        <p>Šeit varat mainīt sadaļas virsrakstu un aprakstu. Sakta, ornaments, krāsas un izkārtojums paliek nemainīgi. Tukša rinda aprakstā sāk jaunu rindkopu.</p>
+        <p>Šeit varat mainīt sadaļas virsrakstu un aprakstu. Tukša rinda aprakstā sāk jaunu rindkopu.</p>
         <?php semigallia_admin_notices(); ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_about', 'semigallia_about_nonce'); ?>

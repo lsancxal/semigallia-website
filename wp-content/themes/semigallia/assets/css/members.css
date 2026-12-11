@@ -11,26 +11,6 @@
     margin: 0 auto;
 }
 
-.members h2 {
-    margin: 0;
-    color: var(--color-heading);
-    font-family: var(--font-serif);
-    font-size: clamp(2.35rem, 3vw, 3.15rem);
-    font-weight: 700;
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    text-align: center;
-    overflow-wrap: break-word;
-}
-
-.members__rule {
-    display: block;
-    width: 3.15rem;
-    height: 3px;
-    margin: 0.7rem auto 1.75rem;
-    background: var(--color-bronze);
-}
-
 .members__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -179,6 +159,7 @@
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
+    text-decoration: none;
     cursor: pointer;
 }
 

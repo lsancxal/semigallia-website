@@ -1,8 +1,8 @@
 # Semigallia krāsu palete
 
-Šī ir oficiālā mājaslapas krāsu palete. Visas krāsas ir definētas kā CSS mainīgie `:root` blokā failā `wp-content/themes/semigallia/assets/css/base.css`. Jaunas nokrāsas nepievieno, izņemot `--color-olive`, kas ir vajadzīgs biedru amatu nosaukumiem. Tās pašas vērtības lieto datorā, planšetē un telefonā.
+Šī ir oficiālā mājaslapas krāsu palete. Visas krāsas ir definētas kā CSS mainīgie `:root` blokā failā `wp-content/themes/semigallia/assets/css/base.css`. Jaunas nokrāsas nepievieno, izņemot `--color-olive` biedru amatu nosaukumiem un `--color-olive-section` Instagram sadaļas fonam. Tās pašas vērtības lieto datorā, planšetē un telefonā.
 
-Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`. Tā sedzas virsū fona krāsai un to būtiski nemaina.
+Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`. Tā sedzas virsū fona krāsai un to būtiski nemaina. Instagram sadaļa lieto atsevišķu tumšo lina tekstūru `assets/images/linen-texture-dark.webp`.
 
 ## Krāsas
 
@@ -22,6 +22,7 @@ Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`.
 | Līnijas | `--color-border` | `#D8C4AB` |
 | Melns | `--color-black` | `#101010` |
 | Amatu nosaukumi | `--color-olive` | `#514A1F` |
+| Instagram sadaļas fons | `--color-olive-section` | `#373A22` |
 
 ## Kur tās ir tagad
 
@@ -31,6 +32,7 @@ Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`.
 - Pogas uzraksts ir `--color-text-light`.
 - Ornaments ir `--color-ornament`.
 - Biedru amatu nosaukumi lieto `--color-olive`. Tonis ir paņemts no biedru maketa, jo agrākajā paletē olīvzaļās krāsas nebija un bronzu šiem nosaukumiem lietot nedrīkst. Kontrasts uz `--color-bg` ir 7.7:1.
+- Instagram sadaļa lieto `--color-olive-section` un tumšo lina tekstūru `linen-texture-dark.webp`. Tā ir maketa `instagram-responsive.webp` tumšā olīvzaļā fona krāsa. Virsraksts un apakšvirsraksts uz tās ir `--color-text-light`.
 - `--color-bronze-bright` un `--color-footer-bg` ir paletē, bet pašreizējās sadaļās vēl nav uzkrāsotas. Kājene vēl nav būvēta.
 
 ## Kontrasts (WCAG AA)

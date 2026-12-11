@@ -15,6 +15,8 @@ Redzēsiet šīs lapas:
 - **Navigācija** — izvēlnes nosaukumi.
 - **Kluba biedri** — biedru kartītes.
 - **Pasākumi** — publisko pasākumu kartītes.
+- **Instagram** — Instagram sadaļas teksti un plūsmas identifikators.
+- **Kontakti** — kontaktu sadaļas teksti, fotogrāfija un kontaktinformācija.
 
 ## Hero sadaļa
 
@@ -145,6 +147,14 @@ Satura pārvaldnieks nevar:
 - mainīt WordPress sistēmas iestatījumus,
 - mainīt krāsas, burtus vai sadaļu izkārtojumu.
 
+## Instagram
+
+Atveriet **Semigallia → Instagram**.
+
+Varat ieslēgt vai izslēgt sadaļu, mainīt virsrakstu, apakšvirsrakstu un pogas tekstu latviešu un angļu valodā, norādīt profila adresi un Smash Balloon plūsmas numuru. Kontu pieslēdz vietnes administrators Smash Balloon iestatījumos. Ierakstu skaits arī jāiestata tur, parasti uz 6. Paroles un piekļuves atslēgas šajā lapā neievada.
+
+Ja sadaļa ir izslēgta, tā pazūd no lapas un no izvēlnes. Izvēlnes nosaukums joprojām ir atsevišķi zem **Navigācija**.
+
 ## Jaunas satura pārvaldnieka konta izveide
 
 Šo dara vietnes administrators, nevis satura pārvaldnieks.
@@ -175,6 +185,10 @@ Visi saglabātie dati ir vienā WordPress opcijā `semigallia_content`:
 - `members.more.lv`, `members.more.en`, `members.less.lv`, `members.less.en` — biedru izvēršanas un sakļaušanas pogas
 - `events.title.lv`, `events.title.en` — pasākumu sadaļas virsraksts
 - `events.more.lv`, `events.more.en`, `events.less.lv`, `events.less.en` — pasākumu izvēršanas un sakļaušanas pogas
+- `instagram.enabled` — `1` vai `0`; kamēr grupa nav saglabāta, sadaļa ir redzama
+- `instagram.title.lv`, `instagram.title.en`, `instagram.intro.lv`, `instagram.intro.en`, `instagram.button.lv`, `instagram.button.en`
+- `instagram.url` — tikai `https://www.instagram.com/` vai `https://instagram.com/` adrese
+- `instagram.feed_id` — Smash Balloon plūsmas numurs, noklusējums `1`
 - `navigation.home`, `navigation.about`, `navigation.members`, `navigation.events`, `navigation.instagram`, `navigation.contact` — katram `lv` un `en`. Saraksts nāk no `semigallia_nav_keys()`, tāpēc jauns izvēlnes punkts administrācijā parādās, kad tam ir atslēga un noklusējuma teksts `nav_{atslēga}`
 
 Opcija tiek izveidota pirmajā saglabāšanas reizē. Kamēr tās nav, tēma rāda apstiprinātos noklusējuma tekstus vai agrāk Customizer saglabātās vērtības. Atkārtota tēmas ielāde šo opciju nepārraksta. Docker konteinera restartēšana datus saglabā, jo datubāze ir atsevišķā sējumā.
@@ -212,7 +226,11 @@ Pasākums ir slēgts ierakstu tips `semigallia_event`. Tam nav publiskas adreses
 
 Publiskā sadaļa `#events` katrā pieprasījumā atlasa publicētos pasākumus, kuru beigu diena (vai sākuma diena, ja beigas nav norādītas) ir šodien vai vēlāk pēc `wp_date()`. Šobrīd notiekošie ir pirms nākamajiem, abas grupas sakārtotas pēc sākuma datuma. Statuss netiek kešots. Sākumā redzamas trīs kartītes. Poga izmanto tās pašas `.semigallia-toggle` klases kā biedru sadaļa, bet stāvokli glabā atsevišķi.
 
-Instagram un Kontakti šajā posmā vēl nav pievienoti.
+Instagram sadaļa ir aiz pasākumiem. Kontaktu sadaļa `#kontakti` ir aiz Instagram. Spraudņa uzstādīšana, konta pieslēgšana un pārcelšana uz hostingu ir aprakstīta `docs/instagram.md`.
+
+### Kontakti
+
+Atveriet **Semigallia → Kontakti**. Virsraksts un apraksts ir atsevišķi latviešu un angļu valodā. Fotogrāfija, e-pasts, Facebook, Instagram un tālrunis ir kopīgi. Katram kontaktam ir savs slēdzis. Izslēgts slēdzis kontaktu paslēpj, bet ievadīto vērtību nedzēš. Publiskajā lapā kontakts redzams tikai tad, ja slēdzis ir ieslēgts un lauks nav tukšs. Navigācijas nosaukums joprojām ir **Semigallia → Navigācija**.
 
 ### Pārbaude
 
