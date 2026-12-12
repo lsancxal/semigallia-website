@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 ?>
-<footer class="site-footer">
+<footer class="site-footer <?php echo esc_attr(semigallia_footer_background()); ?>">
     <p class="site-legal">© <?php echo esc_html(wp_date('Y')); ?> Semigallia</p>
 </footer>
 <script>

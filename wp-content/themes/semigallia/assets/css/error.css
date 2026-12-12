@@ -144,14 +144,12 @@ body.error-page {
     text-decoration: none;
 }
 
-.error-page .button--primary {
-    background: var(--color-bronze);
-    color: var(--color-text-light);
-}
-
+.error-page .button--primary,
 .error-page .button--primary:hover,
-.error-page .button--primary:focus-visible {
-    background: var(--color-bronze-hover);
+.error-page .button--primary:focus-visible,
+.error-page .button--primary:active {
+    background: var(--color-bronze-accessible);
+    color: var(--color-on-bronze);
 }
 
 .error-page .button--outline {

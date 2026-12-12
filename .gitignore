@@ -9,6 +9,10 @@ backups/*
 *.sql
 *.sql.gz
 
+# Generated front-page stylesheets. The source files stay in assets/css.
+wp-content/themes/semigallia/assets/css/build/
+wp-content/themes/semigallia/assets/images/linen-grain.webp.checked
+
 # WordPress core, uploads, and generated config live in Docker volumes
 wp-config.php
 wp-content/uploads/

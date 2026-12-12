@@ -1,9 +1,6 @@
 .instagram {
     scroll-margin-top: 1rem;
     padding: 3.2rem 0 3.4rem;
-    background-color: var(--color-olive-section);
-    background-image: var(--linen-dark);
-    background-repeat: repeat;
     overflow: hidden;
 }
 

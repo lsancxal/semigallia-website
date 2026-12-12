@@ -1,8 +1,6 @@
 .contacts {
     scroll-margin-top: 1rem;
     padding: 3.2rem 0 3.4rem;
-    background-color: var(--color-bg);
-    background-image: var(--linen-grain);
 }
 
 .contacts__inner {

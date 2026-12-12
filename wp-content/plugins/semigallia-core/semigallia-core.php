@@ -25,3 +25,4 @@ require __DIR__ . '/includes/sections.php';
 require __DIR__ . '/includes/contacts.php';
 require __DIR__ . '/includes/error-pages.php';
 require __DIR__ . '/includes/settings.php';
+require __DIR__ . '/includes/seo.php';

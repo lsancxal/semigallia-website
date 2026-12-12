@@ -20,7 +20,7 @@ $strings = array(
 $feed_html = semigallia_instagram_feed_html();
 $placeholders = $feed_html === '' ? semigallia_instagram_placeholders() : array();
 ?>
-<section class="instagram" id="instagram">
+<section class="instagram bg-instagram" id="instagram">
     <div class="instagram__inner">
         <h2 class="section-heading section-heading--light"><?php echo esc_html($strings['title']); ?></h2>
         <span class="section-rule" aria-hidden="true"></span>

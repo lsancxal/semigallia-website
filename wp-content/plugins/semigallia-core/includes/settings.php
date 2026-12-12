@@ -137,6 +137,10 @@ function semigallia_serve_maintenance_page(): void
 
     status_header(503);
     nocache_headers();
+    header('Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private');
+    if (function_exists('semigallia_vary_language_cache')) {
+        semigallia_vary_language_cache();
+    }
     header('Retry-After: ' . HOUR_IN_SECONDS);
     header('Content-Type: text/html; charset=UTF-8');
     header('X-Robots-Tag: noindex, nofollow');

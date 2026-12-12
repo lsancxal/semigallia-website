@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="lv">
 <!--
-  Standalone Latvian maintenance page. It does not use WordPress, PHP, or JavaScript.
+  Standalone maintenance page. It does not use WordPress, PHP, or JavaScript.
   Future hosting configuration, not applied on the production site from here:
   ErrorDocument 503 /wp-content/themes/semigallia/503.html
-  Requests that already include lang=en can use the English file instead, without a redirect:
-  /wp-content/themes/semigallia/503-en.html
+  Choose the file without a redirect. A valid lang query value wins, then the
+  semigallia_lang cookie (en or lv), then 503.html.
+  Use 503-en.html when the resolved language is English.
+  Send Cache-Control: private, no-store and Vary: Cookie.
 -->
 <head>
     <meta charset="utf-8">
@@ -15,17 +17,14 @@
     <link rel="icon" href="/wp-content/themes/semigallia/assets/images/favicon/favicon.ico" sizes="any">
     <link rel="icon" href="/wp-content/themes/semigallia/assets/images/favicon/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/wp-content/themes/semigallia/assets/images/favicon/apple-touch-icon.png" sizes="180x180">
-    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/base.css">
-    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/error.css">
+    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/base.css?ver=1797083255">
+    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/error.css?ver=1797027521">
 </head>
 <body class="error-page error-page--503">
 <main class="error-page__main" id="main">
     <div class="error-page__stage">
         <div class="error-page__content">
-            <picture>
-                <source srcset="/wp-content/themes/semigallia/assets/images/logo-320.webp" type="image/webp">
-                <img class="error-page__logo" src="/wp-content/themes/semigallia/assets/images/logo-320.png" alt="" width="320" height="320">
-            </picture>
+            <picture><source type="image/webp" srcset="/wp-content/themes/semigallia/assets/images/logo-80.webp?ver=1797083314 80w, /wp-content/themes/semigallia/assets/images/logo-160.webp?ver=1797083315 160w, /wp-content/themes/semigallia/assets/images/logo-320.webp?ver=1797029593 320w" sizes="7.25rem"><img class="error-page__logo" src="/wp-content/themes/semigallia/assets/images/logo-320.png?ver=1797029593" alt="" width="320" height="320" decoding="async"></picture>
             <p class="error-page__brand">SEMIGALLIA</p>
             <p class="error-page__code">503</p>
             <span class="error-page__rule" aria-hidden="true"></span>

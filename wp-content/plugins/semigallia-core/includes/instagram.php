@@ -78,21 +78,28 @@ function semigallia_instagram_enabled(): bool
  */
 function semigallia_instagram_feed_html(): string
 {
+    static $cached = null;
+    if (is_string($cached)) {
+        return $cached;
+    }
+
     if (!shortcode_exists('instagram-feed')) {
-        return '';
+        $cached = '';
+
+        return $cached;
     }
 
     $feed_id = semigallia_instagram_settings()['feed_id'];
     $html = do_shortcode('[instagram-feed feed="' . $feed_id . '"]');
-    if (!is_string($html) || !str_contains($html, 'sbi_item')) {
-        return '';
+    if (!is_string($html) || !str_contains($html, 'sbi_item') || str_contains($html, 'sbi_mod_error')) {
+        $cached = '';
+
+        return $cached;
     }
 
-    if (str_contains($html, 'sbi_mod_error')) {
-        return '';
-    }
+    $cached = $html;
 
-    return $html;
+    return $cached;
 }
 
 /**
@@ -110,13 +117,13 @@ function semigallia_instagram_placeholders(): array
     $theme_images = array(
         'hero.png',
         'brooch-v2.png',
-        'brooch-texture.webp',
+        'brooch-texture.png',
     );
     $index = 0;
     while (count($items) < 6) {
         $file = $theme_images[$index % count($theme_images)];
         $items[] = array(
-            'src' => get_template_directory_uri() . '/assets/images/' . $file,
+            'src' => semigallia_theme_photo_uri($file),
             'alt' => 'Semigallia',
         );
         $index++;
@@ -142,6 +149,7 @@ function semigallia_render_instagram_page(): void
         <?php if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'url') : ?>
             <div class="notice notice-error"><p>Profila adresei jābūt Instagram vietnes adresei, kas sākas ar https://www.instagram.com/.</p></div>
         <?php endif; ?>
+        <?php semigallia_render_section_visibility_form('instagram'); ?>
         <?php if (!$plugin_active) : ?>
             <div class="notice notice-warning"><p>Smash Balloon Social Photo Feed spraudnis nav aktīvs. Publiskajā lapā sadaļas teksts un poga paliek, bet Instagram ieraksti netiek ielādēti.</p></div>
         <?php else : ?>
@@ -151,7 +159,6 @@ function semigallia_render_instagram_page(): void
             <?php wp_nonce_field('semigallia_save_instagram', 'semigallia_instagram_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_instagram">
             <table class="form-table" role="presentation">
-                <?php semigallia_render_section_visibility_fields('instagram', 'Rādīt Instagram sadaļu un tās izvēlnes saiti'); ?>
                 <?php foreach (array('lv' => 'Sadaļas virsraksts (LV)', 'en' => 'Sadaļas virsraksts (EN)') as $language => $label) : ?>
                     <tr>
                         <th scope="row"><label for="semigallia-instagram-title-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
@@ -218,13 +225,15 @@ function semigallia_save_instagram(): void
 
     semigallia_save_content_group(
         'instagram',
-        array(
-            'enabled' => semigallia_posted_section_enabled($posted),
-            'title' => semigallia_posted_pair($posted, 'title', false),
-            'intro' => semigallia_posted_pair($posted, 'intro', true),
-            'button' => semigallia_posted_pair($posted, 'button', false),
-            'url' => $url === '' ? semigallia_instagram_default_url() : $url,
-            'feed_id' => (string) $feed_id,
+        semigallia_with_stored_enabled(
+            'instagram',
+            array(
+                'title' => semigallia_posted_pair($posted, 'title', false),
+                'intro' => semigallia_posted_pair($posted, 'intro', true),
+                'button' => semigallia_posted_pair($posted, 'button', false),
+                'url' => $url === '' ? semigallia_instagram_default_url() : $url,
+                'feed_id' => (string) $feed_id,
+            )
         )
     );
 

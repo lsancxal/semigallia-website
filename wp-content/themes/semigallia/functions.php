@@ -10,48 +10,45 @@ if (!defined('ABSPATH')) {
 require get_template_directory() . '/inc/content.php';
 require get_template_directory() . '/inc/customizer.php';
 require get_template_directory() . '/inc/navigation.php';
+require get_template_directory() . '/inc/surfaces.php';
+require get_template_directory() . '/inc/performance.php';
 
 /**
  * Small logo used in the header, loader, and error pages. logo.png stays unchanged.
  *
- * @return array{webp: string, png: string, width: int, height: int}
+ * @return array{srcset: string, png: string, width: int, height: int, sizes: string}
  */
-function semigallia_logo_sources(): array
+function semigallia_logo_sources(string $class = 'brand__logo', bool $root_relative = false): array
 {
     $png = get_theme_file_path('/assets/images/logo-320.png');
-    $webp = get_theme_file_path('/assets/images/logo-320.webp');
     if (is_string($png) && is_readable($png)) {
-        $version = (string) filemtime($png);
-        $sources = array(
-            'webp' => '',
-            'png' => get_theme_file_uri('/assets/images/logo-320.png') . '?ver=' . $version,
+        return array(
+            'srcset' => implode(', ', semigallia_logo_srcset_parts($root_relative)),
+            'png' => semigallia_versioned_theme_url('/assets/images/logo-320.png', $root_relative),
             'width' => 320,
             'height' => 320,
+            'sizes' => semigallia_logo_sizes($class),
         );
-        if (is_string($webp) && is_readable($webp) && filesize($webp) < filesize($png)) {
-            $sources['webp'] = get_theme_file_uri('/assets/images/logo-320.webp') . '?ver=' . (string) filemtime($webp);
-        }
-
-        return $sources;
     }
 
     $original = get_theme_file_path('/assets/images/logo.png');
     $version = is_string($original) && is_readable($original) ? (string) filemtime($original) : '';
 
     return array(
-        'webp' => '',
+        'srcset' => '',
         'png' => get_theme_file_uri('/assets/images/logo.png') . ($version !== '' ? '?ver=' . $version : ''),
         'width' => 640,
         'height' => 640,
+        'sizes' => semigallia_logo_sizes($class),
     );
 }
 
 /**
- * Logo markup with a WebP source when that file is smaller than the PNG.
+ * Logo markup. WebP candidates cover the header, loader, and error-page sizes.
  */
-function semigallia_logo_markup(string $class): string
+function semigallia_logo_markup(string $class, bool $root_relative = false): string
 {
-    $sources = semigallia_logo_sources();
+    $sources = semigallia_logo_sources($class, $root_relative);
     $image = sprintf(
         '<img class="%1$s" src="%2$s" alt="" width="%3$d" height="%4$d" decoding="async">',
         esc_attr($class),
@@ -59,11 +56,11 @@ function semigallia_logo_markup(string $class): string
         $sources['width'],
         $sources['height']
     );
-    if ($sources['webp'] === '') {
+    if ($sources['srcset'] === '') {
         return $image;
     }
 
-    return '<picture><source srcset="' . esc_url($sources['webp']) . '" type="image/webp">' . $image . '</picture>';
+    return '<picture><source type="image/webp" srcset="' . esc_attr($sources['srcset']) . '" sizes="' . esc_attr($sources['sizes']) . '">' . $image . '</picture>';
 }
 
 add_action('after_setup_theme', 'semigallia_setup');
@@ -151,6 +148,12 @@ function semigallia_asset_version(string $relative_path): string
 function semigallia_enqueue_assets(): void
 {
     $theme_uri = get_template_directory_uri();
+    if (is_front_page() && semigallia_enqueue_front_bundles()) {
+        semigallia_enqueue_front_scripts($theme_uri);
+
+        return;
+    }
+
     $styles = array(
         'semigallia-base' => '/assets/css/base.css',
         'semigallia-header' => '/assets/css/header.css',
@@ -161,10 +164,22 @@ function semigallia_enqueue_assets(): void
         'semigallia-instagram' => '/assets/css/instagram.css',
         'semigallia-contacts' => '/assets/css/contacts.css',
     );
+    wp_register_style(
+        'semigallia-toggle',
+        $theme_uri . '/assets/css/toggle.css',
+        array('semigallia-hero'),
+        semigallia_asset_version('/assets/css/toggle.css')
+    );
+
     $previous = array();
+    $toggle_styles = array('semigallia-members', 'semigallia-events', 'semigallia-instagram');
 
     foreach ($styles as $handle => $path) {
-        wp_enqueue_style($handle, $theme_uri . $path, $previous, semigallia_asset_version($path));
+        $dependencies = $previous;
+        if (in_array($handle, $toggle_styles, true)) {
+            $dependencies[] = 'semigallia-toggle';
+        }
+        wp_enqueue_style($handle, $theme_uri . $path, $dependencies, semigallia_asset_version($path));
         $previous = array($handle);
     }
 
@@ -175,6 +190,15 @@ function semigallia_enqueue_assets(): void
         semigallia_asset_version('/assets/css/loader.css')
     );
 
+    semigallia_enqueue_front_scripts($theme_uri);
+}
+add_action('wp_enqueue_scripts', 'semigallia_enqueue_assets');
+
+/**
+ * Navigation and section behaviour. Neither script uses jQuery.
+ */
+function semigallia_enqueue_front_scripts(string $theme_uri): void
+{
     $scripts = array(
         'semigallia-navigation' => '/assets/js/navigation.js',
         'semigallia-sections' => '/assets/js/sections.js',
@@ -193,7 +217,6 @@ function semigallia_enqueue_assets(): void
         );
     }
 }
-add_action('wp_enqueue_scripts', 'semigallia_enqueue_assets');
 
 /**
  * Skip styles and scripts for homepage sections that are switched off.
@@ -248,6 +271,9 @@ function semigallia_dequeue_hidden_section_assets(): void
     if (!$members_visible && !semigallia_section_enabled('events')) {
         wp_dequeue_script('semigallia-sections');
     }
+    if (!$members_visible && !semigallia_section_enabled('events') && !semigallia_section_enabled('instagram')) {
+        wp_dequeue_style('semigallia-toggle');
+    }
 }
 add_action('wp_enqueue_scripts', 'semigallia_dequeue_hidden_section_assets', 999);
 
@@ -298,6 +324,9 @@ function semigallia_error_page_assets(): void
         'semigallia-instagram',
         'semigallia-contacts',
         'semigallia-loader',
+        'semigallia-toggle',
+        'semigallia-critical',
+        'semigallia-deferred',
     );
 
     foreach ($styles as $handle) {
@@ -312,6 +341,15 @@ function semigallia_error_page_assets(): void
     wp_dequeue_style('global-styles');
     wp_dequeue_style('sbi_styles');
     wp_dequeue_style('sbi-tokens-local');
+
+    if (!wp_style_is('semigallia-base', 'enqueued')) {
+        wp_enqueue_style(
+            'semigallia-base',
+            get_template_directory_uri() . '/assets/css/base.css',
+            array(),
+            semigallia_asset_version('/assets/css/base.css')
+        );
+    }
 
     wp_enqueue_style(
         'semigallia-error',
@@ -332,7 +370,7 @@ function semigallia_unknown_request_404(): void
         return;
     }
 
-    if (is_favicon() || is_robots() || is_feed() || is_trackback() || is_singular() || is_archive() || is_search() || is_paged()) {
+    if (is_favicon() || is_robots() || is_sitemap() || get_query_var('sitemap-stylesheet') || is_feed() || is_trackback() || is_singular() || is_archive() || is_search() || is_paged()) {
         return;
     }
 
@@ -513,9 +551,10 @@ function semigallia_loader_head(): void
         return;
     }
 
-    $logo = semigallia_logo_sources();
-    if ($logo['webp'] !== '') {
-        echo '<link rel="preload" as="image" href="' . esc_url($logo['webp']) . '" type="image/webp">' . "\n";
+    $logo = semigallia_logo_sources('brand__logo');
+    if ($logo['srcset'] !== '') {
+        $fallback = strtok($logo['srcset'], ' ');
+        echo '<link rel="preload" as="image" href="' . esc_url(is_string($fallback) ? $fallback : $logo['png']) . '" imagesrcset="' . esc_attr($logo['srcset']) . '" imagesizes="' . esc_attr($logo['sizes']) . '" type="image/webp">' . "\n";
     } else {
         echo '<link rel="preload" as="image" href="' . esc_url($logo['png']) . '">' . "\n";
     }

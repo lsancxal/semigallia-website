@@ -369,13 +369,8 @@ function semigallia_error_page_503_markup(array $content, string $language = 'lv
     $link_attrs = semigallia_error_page_link_attrs($content['button_url']);
     $year = esc_html(wp_date('Y'));
     $logo = '<img class="error-page__logo" src="/wp-content/themes/semigallia/assets/images/logo.png" alt="" width="640" height="640">';
-    $logo_png = get_theme_file_path('/assets/images/logo-320.png');
-    $logo_webp = get_theme_file_path('/assets/images/logo-320.webp');
-    if (is_string($logo_png) && is_readable($logo_png)) {
-        $logo = '<img class="error-page__logo" src="/wp-content/themes/semigallia/assets/images/logo-320.png" alt="" width="320" height="320">';
-        if (is_string($logo_webp) && is_readable($logo_webp)) {
-            $logo = '<picture><source srcset="/wp-content/themes/semigallia/assets/images/logo-320.webp" type="image/webp">' . $logo . '</picture>';
-        }
+    if (function_exists('semigallia_logo_markup')) {
+        $logo = semigallia_logo_markup('error-page__logo', true);
     }
 
     return '<!DOCTYPE html>
@@ -384,8 +379,10 @@ function semigallia_error_page_503_markup(array $content, string $language = 'lv
   Standalone maintenance page. It does not use WordPress, PHP, or JavaScript.
   Future hosting configuration, not applied on the production site from here:
   ErrorDocument 503 /wp-content/themes/semigallia/503.html
-  Requests that already include lang=en can use the English file instead, without a redirect:
-  /wp-content/themes/semigallia/503-en.html
+  Choose the file without a redirect. A valid lang query value wins, then the
+  semigallia_lang cookie (en or lv), then 503.html.
+  Use 503-en.html when the resolved language is English.
+  Send Cache-Control: private, no-store and Vary: Cookie.
 -->
 <head>
     <meta charset="utf-8">
@@ -395,8 +392,8 @@ function semigallia_error_page_503_markup(array $content, string $language = 'lv
     <link rel="icon" href="/wp-content/themes/semigallia/assets/images/favicon/favicon.ico" sizes="any">
     <link rel="icon" href="/wp-content/themes/semigallia/assets/images/favicon/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/wp-content/themes/semigallia/assets/images/favicon/apple-touch-icon.png" sizes="180x180">
-    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/base.css">
-    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/error.css">
+    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/base.css?ver=' . (string) (int) (@filemtime(get_theme_file_path('/assets/css/base.css')) ?: 1) . '">
+    <link rel="stylesheet" href="/wp-content/themes/semigallia/assets/css/error.css?ver=' . (string) (int) (@filemtime(get_theme_file_path('/assets/css/error.css')) ?: 1) . '">
 </head>
 <body class="error-page error-page--503">
 <main class="error-page__main" id="main">
@@ -569,7 +566,7 @@ function semigallia_render_error_pages_page(): void
             ?>
             <h2><?php echo esc_html($heading); ?></h2>
             <?php if ($page === '503') : ?>
-                <p class="description">Saglabājot izmaiņas, tiek atjauninātas abas atsevišķās 503 lapas, kas darbojas bez WordPress. Latviešu lapa ir 503.html, angļu lapa ir 503-en.html. Servera kļūdu lapa var palikt latviešu fails, bet pieprasījumiem ar lang=en jāizmanto angļu fails, bez novirzīšanas.</p>
+                <p class="description">Saglabājot izmaiņas, tiek atjauninātas abas atsevišķās 503 lapas, kas darbojas bez WordPress. Latviešu lapa ir 503.html, angļu lapa ir 503-en.html. Kad WordPress nav pieejams, serverim jāizvēlas fails bez novirzīšanas: vispirms derīgs lang parametrs, pēc tam sīkdatne semigallia_lang, un noklusējumā latviešu fails. Atbildei jābūt Cache-Control: private, no-store un Vary: Cookie.</p>
             <?php endif; ?>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <?php wp_nonce_field('semigallia_save_error_page', 'semigallia_error_page_nonce'); ?>

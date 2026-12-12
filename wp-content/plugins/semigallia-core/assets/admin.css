@@ -2,6 +2,10 @@
     display: none !important;
 }
 
+body.post-type-semigallia_event #titlediv {
+    display: none;
+}
+
 .semigallia-languages {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -39,6 +43,21 @@
 
 .semigallia-preview-frame--contact {
     aspect-ratio: 4 / 3;
+}
+
+.semigallia-preview-frame--social {
+    aspect-ratio: 1200 / 630;
+}
+
+.semigallia-seo-share {
+    margin-top: 1.5rem;
+    padding: 0.5rem 1rem 1rem;
+    border: 1px solid #dcdcde;
+    background: #fff;
+}
+
+.semigallia-seo-share h2 {
+    margin-top: 0.75rem;
 }
 
 .semigallia-preview-frame img {

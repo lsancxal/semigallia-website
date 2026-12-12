@@ -28,7 +28,7 @@ $strings = array(
 $ornament = get_template_directory_uri() . '/assets/images/ornaments/laimas-slotina.svg';
 $count = count($members);
 ?>
-<section class="members" id="biedri" data-count="<?php echo esc_attr((string) $count); ?>">
+<section class="members <?php echo esc_attr(semigallia_section_background('members')); ?>" id="biedri" data-count="<?php echo esc_attr((string) $count); ?>">
     <div class="members__inner">
         <h2 class="section-heading"><?php echo esc_html($strings['title']); ?></h2>
         <span class="section-rule section-rule--roomy" aria-hidden="true"></span>

@@ -133,14 +133,12 @@
     text-decoration: none;
 }
 
-.button--primary {
-    background: var(--color-bronze);
-    color: var(--color-text-light);
-}
-
+.button--primary,
 .button--primary:hover,
-.button--primary:focus-visible {
-    background: var(--color-bronze-hover);
+.button--primary:focus-visible,
+.button--primary:active {
+    background: var(--color-bronze-accessible);
+    color: var(--color-on-bronze);
 }
 
 .button--secondary {

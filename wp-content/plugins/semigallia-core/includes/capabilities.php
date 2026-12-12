@@ -21,6 +21,7 @@ function semigallia_content_capabilities(): array
         'semigallia_edit_navigation',
         'semigallia_edit_instagram',
         'semigallia_edit_contacts',
+        'semigallia_edit_seo',
         'edit_semigallia_member',
         'read_semigallia_member',
         'delete_semigallia_member',

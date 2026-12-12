@@ -9,6 +9,10 @@ if (!defined('ABSPATH')) {
 
 status_header(404);
 nocache_headers();
+header('Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private');
+if (function_exists('semigallia_vary_language_cache')) {
+    semigallia_vary_language_cache();
+}
 
 $year = wp_date('Y');
 $language = function_exists('semigallia_current_language') ? semigallia_current_language() : 'lv';

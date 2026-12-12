@@ -141,8 +141,8 @@
 }
 
 .language-switcher__link.is-current {
-    background: var(--color-bronze);
-    color: var(--color-text-light);
+    background: var(--color-bronze-accessible);
+    color: var(--color-on-bronze);
 }
 
 .nav-toggle {

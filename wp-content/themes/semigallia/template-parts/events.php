@@ -33,13 +33,13 @@ $strings = $copy[$language] ?? $copy['lv'];
 $strings['title'] = semigallia_content('events_title');
 $strings['more'] = semigallia_content('events_more');
 $strings['less'] = semigallia_content('events_less');
-$ornaments = get_template_directory_uri() . '/assets/images/ornaments/';
+$wheat_src = get_template_directory_uri() . '/assets/images/ornaments/wheat.svg?ver=' . semigallia_asset_version('/assets/images/ornaments/wheat.svg');
 $count = count($events);
 $today = semigallia_event_today();
 ?>
-<section class="events" id="events" data-count="<?php echo esc_attr((string) $count); ?>">
-    <img class="events__wheat events__wheat--start" src="<?php echo esc_url($ornaments . 'wheat.svg'); ?>" alt="" width="471" height="462" aria-hidden="true">
-    <img class="events__wheat events__wheat--end" src="<?php echo esc_url($ornaments . 'wheat.svg'); ?>" alt="" width="471" height="462" aria-hidden="true">
+<section class="events <?php echo esc_attr(semigallia_section_background('events')); ?>" id="events" data-count="<?php echo esc_attr((string) $count); ?>">
+    <img class="events__wheat events__wheat--start" src="<?php echo esc_url($wheat_src); ?>" alt="" width="471" height="462" aria-hidden="true">
+    <img class="events__wheat events__wheat--end" src="<?php echo esc_url($wheat_src); ?>" alt="" width="471" height="462" aria-hidden="true">
     <div class="events__inner">
         <header class="events__header">
             <div class="events__title">

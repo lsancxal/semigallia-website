@@ -304,6 +304,7 @@ function semigallia_render_contacts_page(): void
         <h1>Kontakti</h1>
         <p>Šeit varat mainīt kontaktu sadaļas virsrakstu un aprakstu abās valodās. Fotogrāfija un kontaktinformācija ir kopīga. Izslēgts slēdzis paslēpj kontaktu, bet saglabāto vērtību nedzēš.</p>
         <?php semigallia_admin_notices(); ?>
+        <?php semigallia_render_section_visibility_form('contacts'); ?>
         <?php if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'email') : ?>
             <div class="notice notice-error"><p>E-pasta adrese nav derīga. Pārējās izmaiņas ir saglabātas, bet e-pasts nav nomainīts.</p></div>
         <?php endif; ?>
@@ -320,7 +321,6 @@ function semigallia_render_contacts_page(): void
             <?php wp_nonce_field('semigallia_save_contacts', 'semigallia_contacts_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_contacts">
             <table class="form-table" role="presentation">
-                <?php semigallia_render_section_visibility_fields('contacts', 'Rādīt Kontakti sadaļu un tās izvēlnes saiti'); ?>
                 <?php foreach (array('lv' => 'Sadaļas virsraksts (LV)', 'en' => 'Sadaļas virsraksts (EN)') as $language => $label) : ?>
                     <tr>
                         <th scope="row"><label for="semigallia-contacts-title-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
@@ -425,18 +425,20 @@ function semigallia_save_contacts(): void
 
     semigallia_save_content_group(
         'contacts',
-        array_merge(
-            array(
-                'title' => semigallia_posted_pair($posted, 'title', false),
-                'intro' => semigallia_posted_pair($posted, 'intro', true),
-                'image_id' => $image_id,
-                'email' => $email,
-                'facebook' => $facebook,
-                'instagram' => $instagram,
-                'phone' => $phone,
-                'enabled' => semigallia_posted_section_enabled($posted),
-            ),
-            $flags
+        semigallia_with_stored_enabled(
+            'contacts',
+            array_merge(
+                array(
+                    'title' => semigallia_posted_pair($posted, 'title', false),
+                    'intro' => semigallia_posted_pair($posted, 'intro', true),
+                    'image_id' => $image_id,
+                    'email' => $email,
+                    'facebook' => $facebook,
+                    'instagram' => $instagram,
+                    'phone' => $phone,
+                ),
+                $flags
+            )
         )
     );
 

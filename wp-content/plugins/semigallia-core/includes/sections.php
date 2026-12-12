@@ -56,7 +56,65 @@ function semigallia_posted_section_enabled(array $posted): string
 }
 
 /**
- * The same visibility row used by every section form.
+ * Administration screens that share one visibility form and save action.
+ *
+ * @return array<string, array{capability: string, sentence: string, redirect: array<string, string>}>
+ */
+function semigallia_section_visibility_screens(): array
+{
+    return array(
+        'hero' => array(
+            'capability' => 'semigallia_edit_hero',
+            'sentence' => 'Rādīt Hero sadaļu',
+            'redirect' => array('page' => 'semigallia'),
+        ),
+        'about' => array(
+            'capability' => 'semigallia_edit_about',
+            'sentence' => 'Rādīt Par Semigallia sadaļu un tās izvēlnes saiti',
+            'redirect' => array('page' => 'semigallia-about'),
+        ),
+        'members' => array(
+            'capability' => 'edit_semigallia_members',
+            'sentence' => 'Rādīt Mūsu biedri sadaļu un tās izvēlnes saiti',
+            'redirect' => array('post_type' => SEMIGALLIA_MEMBER_TYPE),
+        ),
+        'events' => array(
+            'capability' => 'edit_semigallia_events',
+            'sentence' => 'Rādīt Pasākumi sadaļu un tās izvēlnes saiti',
+            'redirect' => array('post_type' => SEMIGALLIA_EVENT_TYPE),
+        ),
+        'instagram' => array(
+            'capability' => 'semigallia_edit_instagram',
+            'sentence' => 'Rādīt Instagram sadaļu un tās izvēlnes saiti',
+            'redirect' => array('page' => 'semigallia-instagram'),
+        ),
+        'contacts' => array(
+            'capability' => 'semigallia_edit_contacts',
+            'sentence' => 'Rādīt Kontakti sadaļu un tās izvēlnes saiti',
+            'redirect' => array('page' => 'semigallia-contacts'),
+        ),
+    );
+}
+
+/**
+ * Keep a section's saved visibility when another form rewrites that group.
+ *
+ * @param array<string, mixed> $group
+ * @return array<string, mixed>
+ */
+function semigallia_with_stored_enabled(string $section, array $group): array
+{
+    $stored = get_option('semigallia_content');
+    $previous = is_array($stored) && isset($stored[$section]) && is_array($stored[$section]) ? $stored[$section] : array();
+    if (array_key_exists('enabled', $previous)) {
+        $group['enabled'] = (string) $previous['enabled'] === '0' ? '0' : '1';
+    }
+
+    return $group;
+}
+
+/**
+ * The visibility checkbox used by the shared form.
  */
 function semigallia_render_section_visibility_fields(string $section, string $sentence): void
 {
@@ -76,22 +134,21 @@ function semigallia_render_section_visibility_fields(string $section, string $se
 }
 
 /**
- * Visibility form for the member and event list screens.
- *
- * @param array{capability: string, post_type: string} $config
+ * Standalone visibility form. It is not nested inside a section's content form.
  */
-function semigallia_render_section_visibility_form(string $group, array $config, string $sentence): void
+function semigallia_render_section_visibility_form(string $section): void
 {
-    if (!current_user_can($config['capability'])) {
+    $screens = semigallia_section_visibility_screens();
+    if (!isset($screens[$section]) || !current_user_can($screens[$section]['capability'])) {
         return;
     }
     ?>
-    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-        <?php wp_nonce_field('semigallia_save_' . $group . '_visibility', 'semigallia_visibility_nonce'); ?>
+    <form class="semigallia-visibility" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        <?php wp_nonce_field('semigallia_save_' . $section . '_visibility', 'semigallia_visibility_nonce'); ?>
         <input type="hidden" name="action" value="semigallia_save_section_visibility">
-        <input type="hidden" name="semigallia_visibility_group" value="<?php echo esc_attr($group); ?>">
+        <input type="hidden" name="semigallia_visibility_group" value="<?php echo esc_attr($section); ?>">
         <table class="form-table" role="presentation">
-            <?php semigallia_render_section_visibility_fields($group, $sentence); ?>
+            <?php semigallia_render_section_visibility_fields($section, $screens[$section]['sentence']); ?>
         </table>
         <?php submit_button('Saglabāt redzamību'); ?>
     </form>
@@ -103,13 +160,13 @@ function semigallia_render_section_visibility_form(string $group, array $config,
  */
 function semigallia_save_section_visibility(): void
 {
-    $groups = semigallia_button_label_groups();
+    $screens = semigallia_section_visibility_screens();
     $group = isset($_POST['semigallia_visibility_group']) ? sanitize_key(wp_unslash($_POST['semigallia_visibility_group'])) : '';
-    if (!isset($groups[$group])) {
+    if (!isset($screens[$group])) {
         wp_die(esc_html('Nezināma sadaļa.'), esc_html('Pieeja liegta'), array('response' => 403));
     }
 
-    semigallia_require_cap($groups[$group]['capability']);
+    semigallia_require_cap($screens[$group]['capability']);
     check_admin_referer('semigallia_save_' . $group . '_visibility', 'semigallia_visibility_nonce');
 
     $posted = isset($_POST[$group]) && is_array($_POST[$group]) ? wp_unslash($_POST[$group]) : array();
@@ -120,15 +177,11 @@ function semigallia_save_section_visibility(): void
         )
     );
 
-    wp_safe_redirect(
-        add_query_arg(
-            array(
-                'post_type' => $groups[$group]['post_type'],
-                'semigallia_notice' => 'saved',
-            ),
-            admin_url('edit.php')
-        )
-    );
+    $redirect = $screens[$group]['redirect'];
+    $redirect['semigallia_notice'] = 'saved';
+    $base = isset($redirect['post_type']) ? admin_url('edit.php') : admin_url('admin.php');
+
+    wp_safe_redirect(add_query_arg($redirect, $base));
     exit;
 }
 add_action('admin_post_semigallia_save_section_visibility', 'semigallia_save_section_visibility');

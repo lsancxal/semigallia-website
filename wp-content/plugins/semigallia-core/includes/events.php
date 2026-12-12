@@ -59,22 +59,6 @@ function semigallia_register_event_type(): void
 add_action('init', 'semigallia_register_event_type');
 
 /**
- * Prompt for the Latvian event name in the title field.
- *
- * @param string  $text Placeholder.
- * @param WP_Post $post Post being edited.
- */
-function semigallia_event_title_placeholder(string $text, $post): string
-{
-    if ($post instanceof WP_Post && $post->post_type === SEMIGALLIA_EVENT_TYPE) {
-        return 'Pasākuma nosaukums (LV)';
-    }
-
-    return $text;
-}
-add_filter('enter_title_here', 'semigallia_event_title_placeholder', 10, 2);
-
-/**
  * Full month name in the active site language, in uppercase.
  */
 function semigallia_event_month_name(int $month, string $language): string
@@ -360,10 +344,14 @@ function semigallia_event_meta_box($post): void
     $end = semigallia_format_admin_date(semigallia_event_meta_date($post->ID, '_semigallia_event_end'));
     ?>
     <div class="semigallia-admin" data-semigallia-event-dates>
-        <p>Pasākuma nosaukums latviski ir virsraksta lauks. Abi nosaukumi un abas norises vietas ir obligāti, lai pasākumu publicētu. Pagātnes datumus var saglabāt.</p>
+        <p>Abi nosaukumi un abas norises vietas ir obligāti, lai pasākumu publicētu. Nosaukums latviešu valodā ir pasākuma virsraksts. Pagātnes datumus var saglabāt.</p>
         <div class="semigallia-languages">
             <div class="semigallia-language">
                 <h2>Latviešu</h2>
+                <p>
+                    <label for="semigallia-event-name-lv"><strong>Pasākuma nosaukums (LV)</strong></label><br>
+                    <input type="text" class="widefat" id="semigallia-event-name-lv" name="post_title" value="<?php echo esc_attr($post->post_status === 'auto-draft' ? '' : $post->post_title); ?>" autocomplete="off">
+                </p>
                 <p>
                     <label for="semigallia-event-place-lv"><strong>Norises vieta (LV)</strong></label><br>
                     <input type="text" class="widefat" id="semigallia-event-place-lv" name="semigallia_event_place_lv" value="<?php echo esc_attr(is_string($place_lv) ? $place_lv : ''); ?>">
@@ -683,13 +671,13 @@ function semigallia_event_admin_assets(string $hook_suffix): void
         'semigallia-admin',
         plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
         array(),
-        '0.4.0'
+        '0.4.3'
     );
     wp_enqueue_script(
         'semigallia-event-admin',
         plugins_url('assets/event-admin.js', SEMIGALLIA_CORE_FILE),
         array(),
-        '0.4.0',
+        '0.4.1',
         true
     );
 }

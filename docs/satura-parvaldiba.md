@@ -117,7 +117,7 @@ Nospiediet **Saglabāt pogu tekstus**. Poga, tās vieta un krāsa nemainās. Pas
 
 Atveriet **Semigallia → Pasākumi**. Sarakstā redzams nosaukums latviski, norises vieta, sākuma un beigu datums formātā DD:MM:GGGG, publicēšanas statuss un automātisks statuss: gaidāms, notiek šobrīd vai pagājis. Pagājušie pasākumi paliek sarakstā, bet sākumlapā vairs nerādās.
 
-Lai publicētu pasākumu, aizpildiet nosaukumu latviski (virsraksta lauks), nosaukumu angliski, abas norises vietas un sākuma datumu. Beigu datums nav obligāts: ja tas ir tukšs, pasākums ilgst vienu dienu. Datumu ievadiet kā `DD:MM:GGGG`, piemēram `12:06:2027`. Nederīgu datumu nevar saglabāt, un beigu datums nevar būt pirms sākuma datuma.
+Lai publicētu pasākumu, aizpildiet nosaukumu latviski, nosaukumu angliski, abas norises vietas un sākuma datumu. Nosaukums latviešu valodā ir pasākuma virsraksts. Beigu datums nav obligāts: ja tas ir tukšs, pasākums ilgst vienu dienu. Datumu ievadiet kā `DD:MM:GGGG`, piemēram `12:06:2027`. Nederīgu datumu nevar saglabāt, un beigu datums nevar būt pirms sākuma datuma.
 
 Sākumlapas sadaļa `#events` rāda ne vairāk kā trīs tuvākos publicētos pasākumus, kas vēl nav beigušies. Poga, kas atver pārējos, parādās tikai tad, ja tādu pasākumu ir vairāk. Ja aktuālu pasākumu nav, paliek virsraksts un paziņojums. Izvēlnes saite **Pasākumi** paliek arī tad.
 

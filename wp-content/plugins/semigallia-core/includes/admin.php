@@ -233,7 +233,7 @@ function semigallia_sort_admin_submenu(): void
  */
 function semigallia_admin_assets(string $hook_suffix): void
 {
-    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-about', 'semigallia_page_semigallia-navigation', 'semigallia_page_semigallia-instagram', 'semigallia_page_semigallia-contacts', 'semigallia_page_semigallia-errors', 'semigallia_page_semigallia-settings'), true)) {
+    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-about', 'semigallia_page_semigallia-navigation', 'semigallia_page_semigallia-instagram', 'semigallia_page_semigallia-contacts', 'semigallia_page_semigallia-errors', 'semigallia_page_semigallia-settings', 'semigallia_page_semigallia-seo'), true)) {
         return;
     }
 
@@ -241,10 +241,10 @@ function semigallia_admin_assets(string $hook_suffix): void
         'semigallia-admin',
         plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
         array(),
-        '0.4.2'
+        '0.4.5'
     );
 
-    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-contacts'), true)) {
+    if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-contacts', 'semigallia_page_semigallia-seo'), true)) {
         return;
     }
 
@@ -253,7 +253,7 @@ function semigallia_admin_assets(string $hook_suffix): void
         'semigallia-admin',
         plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
         array('jquery'),
-        '0.2.1',
+        '0.3.1',
         true
     );
 }
@@ -376,12 +376,10 @@ function semigallia_render_hero_page(): void
         <h1>Hero sadaļa</h1>
         <p>Šeit varat mainīt sākuma attēla tekstu latviešu un angļu valodā. Izskats, krāsas un pogu saites paliek nemainīgas.</p>
         <?php semigallia_admin_notices(); ?>
+        <?php semigallia_render_section_visibility_form('hero'); ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_hero', 'semigallia_hero_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_hero">
-            <table class="form-table" role="presentation">
-                <?php semigallia_render_section_visibility_fields('hero', 'Rādīt Hero sadaļu'); ?>
-            </table>
 
             <div class="semigallia-languages">
                 <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
@@ -498,12 +496,10 @@ function semigallia_render_about_page(): void
         <h1>Par Semigallia</h1>
         <p>Šeit varat mainīt sadaļas virsrakstu un aprakstu. Tukša rinda aprakstā sāk jaunu rindkopu.</p>
         <?php semigallia_admin_notices(); ?>
+        <?php semigallia_render_section_visibility_form('about'); ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_about', 'semigallia_about_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_about">
-            <table class="form-table" role="presentation">
-                <?php semigallia_render_section_visibility_fields('about', 'Rādīt Par Semigallia sadaļu un tās izvēlnes saiti'); ?>
-            </table>
 
             <div class="semigallia-languages">
                 <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
@@ -556,6 +552,11 @@ function semigallia_admin_notices(): void
 
     if ($notice === 'image') {
         echo '<div class="notice notice-error is-dismissible"><p>Izvēlētais fails nav derīgs attēls. Teksts ir saglabāts, bet attēls nav nomainīts.</p></div>';
+        return;
+    }
+
+    if ($notice === 'webp') {
+        echo '<div class="notice notice-warning is-dismissible"><p>Hero attēls ir saglabāts, bet WebP variantus neizdevās izveidot. Vietnē paliek iepriekšējais attēla formāts, un saites uz tukšiem failiem nav pievienotas.</p></div>';
     }
 }
 
@@ -606,25 +607,28 @@ function semigallia_save_hero(): void
 
     semigallia_save_content_group(
         'hero',
-        array(
-            'title' => semigallia_posted_pair($posted, 'title', false),
-            'text' => semigallia_posted_pair($posted, 'text', true),
-            'alt' => semigallia_posted_pair($posted, 'alt', false),
-            'primary_label' => semigallia_posted_pair($posted, 'primary_label', false),
-            'secondary_label' => semigallia_posted_pair($posted, 'secondary_label', false),
-            'image_id' => $image_id,
-            'focal_x' => max(0, min(100, $focal_x)),
-            'focal_y' => max(0, min(100, $focal_y)),
-            'enabled' => semigallia_posted_section_enabled($posted),
+        semigallia_with_stored_enabled(
+            'hero',
+            array(
+                'title' => semigallia_posted_pair($posted, 'title', false),
+                'text' => semigallia_posted_pair($posted, 'text', true),
+                'alt' => semigallia_posted_pair($posted, 'alt', false),
+                'primary_label' => semigallia_posted_pair($posted, 'primary_label', false),
+                'secondary_label' => semigallia_posted_pair($posted, 'secondary_label', false),
+                'image_id' => $image_id,
+                'focal_x' => max(0, min(100, $focal_x)),
+                'focal_y' => max(0, min(100, $focal_y)),
+            )
         )
     );
 
-    if ($image_id && function_exists('semigallia_optimize_attachment')) {
-        delete_post_meta($image_id, '_semigallia_variants');
+    $webp_failed = false;
+    if ($image_id && function_exists('semigallia_prepare_hero_image')) {
         try {
-            semigallia_optimize_attachment($image_id);
+            $webp_failed = !semigallia_prepare_hero_image($image_id);
         } catch (Throwable $error) {
-            update_post_meta($image_id, '_semigallia_variants', SEMIGALLIA_IMAGE_VARIANT_VERSION);
+            error_log('Semigallia WebP: ' . $error->getMessage());
+            $webp_failed = true;
         }
     }
 
@@ -632,7 +636,7 @@ function semigallia_save_hero(): void
         add_query_arg(
             array(
                 'page' => 'semigallia',
-                'semigallia_notice' => $image_error ? 'image' : 'saved',
+                'semigallia_notice' => $image_error ? 'image' : ($webp_failed ? 'webp' : 'saved'),
             ),
             admin_url('admin.php')
         )
@@ -653,10 +657,12 @@ function semigallia_save_about(): void
 
     semigallia_save_content_group(
         'about',
-        array(
-            'title' => semigallia_posted_pair($posted, 'title', false),
-            'text' => semigallia_posted_pair($posted, 'text', true),
-            'enabled' => semigallia_posted_section_enabled($posted),
+        semigallia_with_stored_enabled(
+            'about',
+            array(
+                'title' => semigallia_posted_pair($posted, 'title', false),
+                'text' => semigallia_posted_pair($posted, 'text', true),
+            )
         )
     );
 
@@ -800,10 +806,7 @@ function semigallia_render_button_label_section(): void
         if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'saved') {
             echo '<div class="notice notice-success is-dismissible"><p>Izmaiņas ir saglabātas.</p></div>';
         }
-        $visibility_sentence = $group === 'events'
-            ? 'Rādīt Pasākumi sadaļu un tās izvēlnes saiti'
-            : 'Rādīt Mūsu biedri sadaļu un tās izvēlnes saiti';
-        semigallia_render_section_visibility_form($group, $config, $visibility_sentence);
+        semigallia_render_section_visibility_form($group);
         semigallia_render_section_heading($group, $config);
         semigallia_render_button_labels($group, $config);
         return;

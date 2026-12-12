@@ -4,6 +4,16 @@
         return;
     }
 
+    const nativeTitle = document.getElementById("title");
+    const latvianName = document.getElementById("semigallia-event-name-lv");
+    if (nativeTitle && latvianName) {
+        nativeTitle.value = latvianName.value;
+        nativeTitle.removeAttribute("name");
+        latvianName.addEventListener("input", function () {
+            nativeTitle.value = latvianName.value;
+        });
+    }
+
     const errorBox = document.getElementById("semigallia-event-errors");
 
     function parseDate(value) {
@@ -78,7 +88,7 @@
             && (submitter.name === "publish" || (status && status.value === "publish"))
         );
         if (publishing) {
-            const title = document.getElementById("title");
+            const title = document.getElementById("semigallia-event-name-lv");
             const nameEn = document.getElementById("semigallia-event-name-en");
             const placeLv = document.getElementById("semigallia-event-place-lv");
             const placeEn = document.getElementById("semigallia-event-place-en");
