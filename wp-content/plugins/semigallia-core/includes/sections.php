@@ -39,7 +39,7 @@ function semigallia_section_enabled(string $section): bool
         return true;
     }
 
-    $stored = get_option('semigallia_content');
+    $stored = semigallia_content_option();
     $group = is_array($stored) && isset($stored[$section]) && is_array($stored[$section]) ? $stored[$section] : array();
 
     return !array_key_exists('enabled', $group) || (string) $group['enabled'] !== '0';
@@ -104,7 +104,7 @@ function semigallia_section_visibility_screens(): array
  */
 function semigallia_with_stored_enabled(string $section, array $group): array
 {
-    $stored = get_option('semigallia_content');
+    $stored = semigallia_content_option();
     $previous = is_array($stored) && isset($stored[$section]) && is_array($stored[$section]) ? $stored[$section] : array();
     if (array_key_exists('enabled', $previous)) {
         $group['enabled'] = (string) $previous['enabled'] === '0' ? '0' : '1';

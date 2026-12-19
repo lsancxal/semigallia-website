@@ -1,0 +1,113 @@
+<?xml version="1.0"?>
+<ruleset name="Semigallia">
+    <description>WordPress coding standards for the Semigallia theme and plugin.</description>
+
+    <file>wp-content/themes/semigallia</file>
+    <file>wp-content/plugins/semigallia-core</file>
+
+    <exclude-pattern>*/assets/css/build/*</exclude-pattern>
+    <exclude-pattern>*/assets/images/*</exclude-pattern>
+    <exclude-pattern>*/assets/fonts/*</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <config name="minimum_supported_wp_version" value="6.7"/>
+    <config name="testVersion" value="8.3-"/>
+
+    <rule ref="WordPress"/>
+    <rule ref="WordPress.WP.Capabilities">
+        <properties>
+            <property name="custom_capabilities" type="array">
+                <element value="semigallia_manage_content"/>
+                <element value="semigallia_edit_hero"/>
+                <element value="semigallia_edit_about"/>
+                <element value="semigallia_edit_navigation"/>
+                <element value="semigallia_edit_instagram"/>
+                <element value="semigallia_edit_contacts"/>
+                <element value="semigallia_edit_seo"/>
+                <element value="edit_semigallia_member"/>
+                <element value="read_semigallia_member"/>
+                <element value="delete_semigallia_member"/>
+                <element value="edit_semigallia_members"/>
+                <element value="edit_others_semigallia_members"/>
+                <element value="publish_semigallia_members"/>
+                <element value="read_private_semigallia_members"/>
+                <element value="delete_semigallia_members"/>
+                <element value="delete_private_semigallia_members"/>
+                <element value="delete_published_semigallia_members"/>
+                <element value="delete_others_semigallia_members"/>
+                <element value="edit_private_semigallia_members"/>
+                <element value="edit_published_semigallia_members"/>
+                <element value="create_semigallia_members"/>
+                <element value="edit_semigallia_event"/>
+                <element value="read_semigallia_event"/>
+                <element value="delete_semigallia_event"/>
+                <element value="edit_semigallia_events"/>
+                <element value="edit_others_semigallia_events"/>
+                <element value="publish_semigallia_events"/>
+                <element value="read_private_semigallia_events"/>
+                <element value="delete_semigallia_events"/>
+                <element value="delete_private_semigallia_events"/>
+                <element value="delete_published_semigallia_events"/>
+                <element value="delete_others_semigallia_events"/>
+                <element value="edit_private_semigallia_events"/>
+                <element value="edit_published_semigallia_events"/>
+                <element value="create_semigallia_events"/>
+            </property>
+        </properties>
+    </rule>
+    <rule ref="WordPress.Files.FileName">
+        <properties>
+            <property name="strict_class_file_names" value="false"/>
+        </properties>
+    </rule>
+
+    <!-- The theme and plugin already use four-space indentation and spaced parentheses. -->
+    <rule ref="Generic.WhiteSpace.DisallowSpaceIndent">
+        <severity>0</severity>
+    </rule>
+    <rule ref="Generic.WhiteSpace.ScopeIndent">
+        <properties>
+            <property name="indent" value="4"/>
+            <property name="tabIndent" value="false"/>
+        </properties>
+    </rule>
+    <rule ref="PEAR.Functions.FunctionCallSignature">
+        <severity>0</severity>
+    </rule>
+    <rule ref="WordPress.WhiteSpace.ControlStructureSpacing">
+        <severity>0</severity>
+    </rule>
+    <rule ref="Squiz.Functions.FunctionDeclarationArgumentSpacing">
+        <severity>0</severity>
+    </rule>
+    <rule ref="Generic.Functions.OpeningFunctionBraceKernighanRitchie">
+        <severity>0</severity>
+    </rule>
+    <rule ref="NormalizedArrays.Arrays.ArrayBraceSpacing">
+        <severity>0</severity>
+    </rule>
+    <rule ref="WordPress.Arrays.MultipleStatementAlignment">
+        <severity>0</severity>
+    </rule>
+    <rule ref="Generic.Formatting.MultipleStatementAlignment">
+        <severity>0</severity>
+    </rule>
+    <rule ref="WordPress.WhiteSpace.OperatorSpacing">
+        <severity>0</severity>
+    </rule>
+    <rule ref="WordPress.Arrays.ArrayKeySpacingRestrictions">
+        <severity>0</severity>
+    </rule>
+    <rule ref="WordPress.WhiteSpace.CastStructureSpacing">
+        <severity>0</severity>
+    </rule>
+    <rule ref="Generic.WhiteSpace.ArbitraryParenthesesSpacing">
+        <severity>0</severity>
+    </rule>
+    <rule ref="WordPress.Arrays.ArrayDeclarationSpacing">
+        <severity>0</severity>
+    </rule>
+</ruleset>

@@ -136,7 +136,7 @@ function semigallia_contacts_phone_href(string $phone): string
  */
 function semigallia_contacts_group(): array
 {
-    $stored = get_option('semigallia_content');
+    $stored = semigallia_content_option();
     if (!is_array($stored) || !isset($stored['contacts']) || !is_array($stored['contacts'])) {
         return array();
     }
@@ -262,7 +262,7 @@ function semigallia_contacts_accessible_label(string $type): string
         'instagram' => array('lv' => 'Instagram', 'en' => 'Instagram'),
         'phone' => array('lv' => 'Tālrunis', 'en' => 'Phone'),
     );
-    $language = function_exists('semigallia_current_language') ? semigallia_current_language() : 'lv';
+    $language = semigallia_current_language();
 
     return $labels[$type][$language] ?? $labels[$type]['lv'];
 }

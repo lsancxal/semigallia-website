@@ -20,6 +20,9 @@ wp-content/upgrade/
 wp-content/cache/
 wp-content/debug.log
 
+# Local PHP tooling
+/vendor/
+
 # OS and editor
 .DS_Store
 Thumbs.db

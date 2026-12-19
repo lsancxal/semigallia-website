@@ -115,7 +115,7 @@ function semigallia_error_page(string $page, ?string $language = null): array
 {
     $page = $page === '503' ? '503' : '404';
     if ($language === null) {
-        $language = function_exists('semigallia_current_language') ? semigallia_current_language() : 'lv';
+        $language = semigallia_current_language();
     }
     $language = $language === 'en' ? 'en' : 'lv';
     $defaults = semigallia_error_page_defaults($page, $language);
@@ -276,7 +276,7 @@ function semigallia_error_page_503_fallback_dir(): string
 function semigallia_error_page_503_file(?string $language = null): string
 {
     if ($language === null) {
-        $language = function_exists('semigallia_current_language') && semigallia_current_language() === 'en' ? 'en' : 'lv';
+        $language = semigallia_current_language() === 'en' ? 'en' : 'lv';
     }
     $language = $language === 'en' ? 'en' : 'lv';
     $names = semigallia_error_page_503_names();

@@ -25,8 +25,8 @@ WordPress is installed. The Semigallia theme and the Semigallia Core plugin are 
 - Do not modify the production site at https://semigallia.lv/ or its hosting account.
 - WordPress core and MariaDB data stay in Docker volumes. Commit the theme, the club plugin, and project configuration only.
 - Never commit `.env`, database dumps, or API keys.
-- The public landing page design is not started. Wait for the logo and an explicit request before implementing the visual design.
-- Keep member data in the `semigallia-core` plugin, not in the theme, when that feature is built.
+- The homepage sections already implemented stay as approved. Do not start another homepage section until Contacts is approved.
+- Keep member data in the `semigallia-core` plugin, not in the theme.
 - Latvian and English are required later. Do not install a language plugin until that choice is reviewed. The free Smash Balloon Social Photo Feed plugin (`instagram-feed`) is the approved Instagram source. It lives in the WordPress Docker volume, not in Git. See `docs/instagram.md`.
 - Place the temporary group photo at `wp-content/themes/semigallia/assets/images/hero.webp` when the file is available.
 - Run Docker Compose from WSL Ubuntu. The Docker CLI is not installed on Windows.

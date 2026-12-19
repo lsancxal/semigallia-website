@@ -16,13 +16,24 @@ if (!defined('ABSPATH')) {
 define('SEMIGALLIA_CORE_FILE', __FILE__);
 
 require __DIR__ . '/includes/capabilities.php';
+require __DIR__ . '/includes/language.php';
+require __DIR__ . '/includes/content.php';
 require __DIR__ . '/includes/images.php';
-require __DIR__ . '/includes/admin.php';
+require __DIR__ . '/includes/admin-menu.php';
+require __DIR__ . '/includes/admin-fields.php';
+require __DIR__ . '/includes/admin-hero.php';
+require __DIR__ . '/includes/admin-about.php';
+require __DIR__ . '/includes/admin-navigation.php';
+require __DIR__ . '/includes/admin-labels.php';
 require __DIR__ . '/includes/members.php';
+if (wp_get_environment_type() === 'local') {
+    require __DIR__ . '/includes/members-fixtures.php';
+}
 require __DIR__ . '/includes/events.php';
 require __DIR__ . '/includes/instagram.php';
 require __DIR__ . '/includes/sections.php';
 require __DIR__ . '/includes/contacts.php';
 require __DIR__ . '/includes/error-pages.php';
 require __DIR__ . '/includes/settings.php';
+require __DIR__ . '/includes/maintenance.php';
 require __DIR__ . '/includes/seo.php';

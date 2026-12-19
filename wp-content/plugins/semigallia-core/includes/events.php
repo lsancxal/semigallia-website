@@ -237,7 +237,7 @@ function semigallia_events_for_front(): array
  */
 function semigallia_event_name(int $post_id): string
 {
-    $language = function_exists('semigallia_current_language') ? semigallia_current_language() : 'lv';
+    $language = semigallia_current_language();
     $latvian = get_the_title($post_id);
     $english = get_post_meta($post_id, '_semigallia_event_name_en', true);
     $english = is_string($english) ? $english : '';
@@ -254,7 +254,7 @@ function semigallia_event_name(int $post_id): string
  */
 function semigallia_event_place(int $post_id): string
 {
-    $language = function_exists('semigallia_current_language') ? semigallia_current_language() : 'lv';
+    $language = semigallia_current_language();
     $latvian = get_post_meta($post_id, '_semigallia_event_place_lv', true);
     $english = get_post_meta($post_id, '_semigallia_event_place_en', true);
     $latvian = is_string($latvian) ? $latvian : '';

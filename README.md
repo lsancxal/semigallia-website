@@ -152,6 +152,22 @@ Local static files under `wp-content` use `Cache-Control: public, max-age=604800
 
 `development` and `staging` environments send `noindex` and disallow crawling. The local environment does not. Production must leave **Settings → Reading → Discourage search engines from indexing this site** unchecked.
 
+## Checks
+
+From Ubuntu, install the WordPress coding standards once, then run them against the theme and the club plugin. The ruleset keeps the project’s existing four-space indentation, spaced parentheses, and array alignment. The current theme and plugin still report existing findings, mostly Yoda conditions and incomplete doc comments, so `phpcs` exits with a non-zero status until those are cleaned up:
+
+```bash
+docker run --rm -v "$PWD":/app -w /app composer:2 install
+docker run --rm -v "$PWD":/app -w /app composer:2 php vendor/bin/phpcs
+```
+
+The focused tests need the running WordPress container:
+
+```bash
+docker compose cp tests/run.php wordpress:/tmp/semigallia-tests.php
+docker compose exec -T wordpress php /tmp/semigallia-tests.php
+```
+
 ## GitHub
 
 The repository is [lsancxal/semigallia-website](https://github.com/lsancxal/semigallia-website). The current branch is `main`.

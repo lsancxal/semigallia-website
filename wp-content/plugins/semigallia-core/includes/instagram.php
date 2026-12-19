@@ -41,7 +41,7 @@ function semigallia_instagram_valid_url(string $url): bool
  */
 function semigallia_instagram_settings(): array
 {
-    $stored = get_option('semigallia_content');
+    $stored = semigallia_content_option();
     $group = is_array($stored) && isset($stored['instagram']) && is_array($stored['instagram']) ? $stored['instagram'] : array();
     $enabled = semigallia_section_enabled('instagram');
     $url = isset($group['url']) && is_string($group['url']) ? $group['url'] : '';
@@ -123,7 +123,9 @@ function semigallia_instagram_placeholders(): array
     while (count($items) < 6) {
         $file = $theme_images[$index % count($theme_images)];
         $items[] = array(
-            'src' => semigallia_theme_photo_uri($file),
+            'src' => function_exists('semigallia_theme_photo_uri')
+                ? semigallia_theme_photo_uri($file)
+                : get_template_directory_uri() . '/assets/images/' . $file,
             'alt' => 'Semigallia',
         );
         $index++;

@@ -68,7 +68,7 @@ function semigallia_seo_admin_text(string $field, string $language): string
  */
 function semigallia_seo_text(string $field): string
 {
-    $language = function_exists('semigallia_current_language') && semigallia_current_language() === 'en' ? 'en' : 'lv';
+    $language = semigallia_current_language() === 'en' ? 'en' : 'lv';
     $value = trim(semigallia_seo_admin_text($field, $language));
     if ($value !== '') {
         return $value;
@@ -84,9 +84,7 @@ function semigallia_seo_text(string $field): string
  */
 function semigallia_seo_language_url(string $language): string
 {
-    $language = $language === 'en' ? 'en' : 'lv';
-
-    return add_query_arg('lang', $language, home_url('/'));
+    return semigallia_home_language_url($language);
 }
 
 /**
@@ -94,7 +92,7 @@ function semigallia_seo_language_url(string $language): string
  */
 function semigallia_seo_canonical_url(): string
 {
-    $language = function_exists('semigallia_current_language') && semigallia_current_language() === 'en' ? 'en' : 'lv';
+    $language = semigallia_current_language() === 'en' ? 'en' : 'lv';
 
     return semigallia_seo_language_url($language);
 }
@@ -121,7 +119,7 @@ function semigallia_seo_image_id(): int
 function semigallia_seo_image(): array
 {
     $image_id = semigallia_seo_image_id();
-    if ($image_id <= 0 && function_exists('semigallia_hero_image_id')) {
+    if ($image_id <= 0) {
         $image_id = semigallia_hero_image_id();
     }
 
@@ -205,7 +203,7 @@ function semigallia_seo_head(): void
     $title = semigallia_seo_text('title');
     $description = semigallia_seo_text('description');
     $canonical = semigallia_seo_canonical_url();
-    $language = function_exists('semigallia_current_language') && semigallia_current_language() === 'en' ? 'en' : 'lv';
+    $language = semigallia_current_language() === 'en' ? 'en' : 'lv';
     $locale = $language === 'en' ? 'en_US' : 'lv_LV';
     $alternate_locale = $language === 'en' ? 'lv_LV' : 'en_US';
     $image = semigallia_seo_image();
