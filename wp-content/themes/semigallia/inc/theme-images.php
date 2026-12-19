@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
  */
 function semigallia_theme_can_make_webp(): bool
 {
-    return function_exists('semigallia_can_make_webp') && semigallia_can_make_webp();
+    return semigallia_can_make_webp();
 }
 
 /**
@@ -74,7 +74,31 @@ function semigallia_write_logo_variants(): void
         }
     }
 }
-add_action('init', 'semigallia_write_logo_variants', 30);
+
+/**
+ * Theme photographs and logo variants are written in the administration area.
+ * A public page never starts this work.
+ */
+function semigallia_prepare_theme_images(): void
+{
+    semigallia_write_logo_variants();
+    semigallia_write_static_photo_variants();
+    semigallia_write_linen_grain();
+}
+
+/**
+ * Keep public requests away from theme image generation.
+ */
+function semigallia_prepare_theme_images_in_admin(): void
+{
+    if (!is_admin() || wp_doing_ajax()) {
+        return;
+    }
+
+    semigallia_prepare_theme_images();
+}
+add_action('admin_init', 'semigallia_prepare_theme_images_in_admin');
+add_action('after_switch_theme', 'semigallia_prepare_theme_images');
 
 /**
  * Theme photographs that are served as WebP. The source file is kept.
@@ -157,7 +181,6 @@ function semigallia_write_static_photo_variants(): void
         }
     }
 }
-add_action('init', 'semigallia_write_static_photo_variants', 30);
 
 /**
  * Repeating linen grain. The PNG source stays; WebP is used only when smaller.
@@ -198,7 +221,6 @@ function semigallia_write_linen_grain(): void
     }
     touch($checked);
 }
-add_action('init', 'semigallia_write_linen_grain', 30);
 
 /**
  * Public URL for a theme photograph. WebP is used when the variant exists.

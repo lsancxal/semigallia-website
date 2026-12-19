@@ -26,7 +26,7 @@ $language = semigallia_current_language();
                 );
                 ?>
             <?php else : ?>
-                <?php echo semigallia_logo_markup('brand__logo'); ?>
+                <?php echo wp_kses(semigallia_logo_markup('brand__logo'), semigallia_logo_allowed_html()); ?>
             <?php endif; ?>
             <span class="brand__text">
                 <span class="brand__name"><?php bloginfo('name'); ?></span>

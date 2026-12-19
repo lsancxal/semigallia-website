@@ -38,6 +38,31 @@ function semigallia_logo_sources(string $class = 'brand__logo', bool $root_relat
 }
 
 /**
+ * Tags used by the generated logo markup.
+ *
+ * @return array<string, array<string, bool>>
+ */
+function semigallia_logo_allowed_html(): array
+{
+    return array(
+        'picture' => array(),
+        'source' => array(
+            'type' => true,
+            'srcset' => true,
+            'sizes' => true,
+        ),
+        'img' => array(
+            'class' => true,
+            'src' => true,
+            'alt' => true,
+            'width' => true,
+            'height' => true,
+            'decoding' => true,
+        ),
+    );
+}
+
+/**
  * Logo markup. WebP candidates cover the header, loader, and error-page sizes.
  */
 function semigallia_logo_markup(string $class, bool $root_relative = false): string

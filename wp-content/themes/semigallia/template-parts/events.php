@@ -7,32 +7,20 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('events')) {
-    return;
-}
-
-if (!function_exists('semigallia_events_for_front')) {
+if (!semigallia_section_enabled('events')) {
     return;
 }
 
 $events = semigallia_events_for_front();
 $language = semigallia_current_language();
-$copy = array(
-    'lv' => array(
-        'intro' => 'Satiec mūs vēsturiskās rekonstrukcijas festivālos un amatniecības pasākumos.',
-        'empty' => 'Šobrīd nav ieplānotu publisku pasākumu. Informācija par gaidāmajiem pasākumiem tiks papildināta.',
-        'now' => 'Notiek šobrīd',
-    ),
-    'en' => array(
-        'intro' => 'Meet us at historical reenactment festivals and traditional craft events.',
-        'empty' => 'There are currently no scheduled public events. Information about upcoming events will be updated.',
-        'now' => 'Happening now',
-    ),
+$strings = array(
+    'title' => semigallia_content('events_title'),
+    'intro' => semigallia_content('events_intro'),
+    'empty' => semigallia_content('events_empty'),
+    'now' => semigallia_content('events_now'),
+    'more' => semigallia_content('events_more'),
+    'less' => semigallia_content('events_less'),
 );
-$strings = $copy[$language] ?? $copy['lv'];
-$strings['title'] = semigallia_content('events_title');
-$strings['more'] = semigallia_content('events_more');
-$strings['less'] = semigallia_content('events_less');
 $wheat_src = get_template_directory_uri() . '/assets/images/ornaments/wheat.svg?ver=' . semigallia_asset_version('/assets/images/ornaments/wheat.svg');
 $count = count($events);
 $today = semigallia_event_today();

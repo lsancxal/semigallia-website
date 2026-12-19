@@ -49,9 +49,7 @@ function semigallia_render_button_label_section(): void
             continue;
         }
 
-        if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'saved') {
-            echo '<div class="notice notice-success is-dismissible"><p>Izmaiņas ir saglabātas.</p></div>';
-        }
+        semigallia_admin_notices();
         semigallia_render_section_visibility_form($group);
         semigallia_render_section_heading($group, $config);
         semigallia_render_button_labels($group, $config);
@@ -70,26 +68,37 @@ function semigallia_render_section_heading(string $group, array $config): void
     ?>
     <div class="semigallia-section-heading">
         <h2>Sadaļas virsraksts</h2>
-        <p>Šis teksts redzams kā sadaļas virsraksts publiskajā lapā. Izvēlnes nosaukums, saite un izskats nemainās. Garāks virsraksts pāriet jaunā rindā. Ja lauku atstājat tukšu, paliek sākotnējais virsraksts.</p>
+        <p>Šis teksts redzams kā sadaļas virsraksts publiskajā lapā. Izvēlnes nosaukums, saite un izskats nemainās. Garāks virsraksts pāriet jaunā rindā. Ja lauku atstājat tukšu, paliek sākotnējais virsraksts.<?php echo $group === 'events' ? ' Pasākumu lapā var mainīt arī ievadu, tukšās sadaļas paziņojumu un statusu “Notiek šobrīd”.' : ''; ?></p>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_' . $group . '_heading', 'semigallia_heading_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_section_heading">
             <input type="hidden" name="semigallia_heading_group" value="<?php echo esc_attr($group); ?>">
-            <table class="form-table" role="presentation">
-                <?php foreach (array('lv' => 'Sadaļas virsraksts (LV)', 'en' => 'Sadaļas virsraksts (EN)') as $language => $label) : ?>
-                    <?php
-                    $input_id = 'semigallia-' . $group . '-title-' . $language;
-                    $value = semigallia_admin_value($group, 'title', $language, $config['title']);
-                    ?>
-                    <tr>
-                        <th scope="row"><label for="<?php echo esc_attr($input_id); ?>"><?php echo esc_html($label); ?></label></th>
-                        <td>
-                            <input type="text" name="<?php echo esc_attr($group); ?>[title][<?php echo esc_attr($language); ?>]" id="<?php echo esc_attr($input_id); ?>" value="<?php echo esc_attr($value); ?>" class="regular-text">
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </table>
-            <?php submit_button('Saglabāt virsrakstu'); ?>
+            <?php
+            $heading_fields = array(
+                'title' => array('Sadaļas virsraksts', 'text'),
+            );
+            if ($group === 'events') {
+                $heading_fields['intro'] = array('Ievads', 'textarea');
+                $heading_fields['empty'] = array('Paziņojums, ja pasākumu nav', 'textarea');
+                $heading_fields['now'] = array('Statuss “Notiek šobrīd”', 'text');
+            }
+            semigallia_render_language_fields(
+                $group,
+                $heading_fields,
+                static function (string $name, string $language) use ($group, $config): string {
+                    $keys = array(
+                        'title' => $config['title'],
+                        'intro' => 'events_intro',
+                        'empty' => 'events_empty',
+                        'now' => 'events_now',
+                    );
+
+                    return semigallia_admin_value($group, $name, $language, $keys[$name]);
+                },
+                'semigallia-' . $group
+            );
+            ?>
+            <?php submit_button($group === 'events' ? 'Saglabāt sadaļas tekstus' : 'Saglabāt virsrakstu'); ?>
         </form>
     </div>
     <?php
@@ -110,12 +119,15 @@ function semigallia_save_section_heading(): void
     check_admin_referer('semigallia_save_' . $group . '_heading', 'semigallia_heading_nonce');
 
     $posted = isset($_POST[$group]) && is_array($_POST[$group]) ? wp_unslash($_POST[$group]) : array();
-    semigallia_merge_content_group(
-        $group,
-        array(
-            'title' => semigallia_posted_pair($posted, 'title', false),
-        )
+    $fields = array(
+        'title' => semigallia_posted_pair($posted, 'title', false),
     );
+    if ($group === 'events') {
+        $fields['intro'] = semigallia_posted_pair($posted, 'intro', true);
+        $fields['empty'] = semigallia_posted_pair($posted, 'empty', true);
+        $fields['now'] = semigallia_posted_pair($posted, 'now', false);
+    }
+    semigallia_merge_content_group($group, $fields);
 
     wp_safe_redirect(
         add_query_arg(
@@ -137,12 +149,6 @@ add_action('admin_post_semigallia_save_section_heading', 'semigallia_save_sectio
  */
 function semigallia_render_button_labels(string $group, array $config): void
 {
-    $fields = array(
-        array('more', 'lv', 'Izvēršanas pogas teksts (LV)'),
-        array('more', 'en', 'Izvēršanas pogas teksts (EN)'),
-        array('less', 'lv', 'Sakļaušanas pogas teksts (LV)'),
-        array('less', 'en', 'Sakļaušanas pogas teksts (EN)'),
-    );
     ?>
     <div class="semigallia-button-labels">
         <h2>Pogu teksti</h2>
@@ -151,21 +157,21 @@ function semigallia_render_button_labels(string $group, array $config): void
             <?php wp_nonce_field('semigallia_save_' . $group . '_buttons', 'semigallia_buttons_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_button_labels">
             <input type="hidden" name="semigallia_button_group" value="<?php echo esc_attr($group); ?>">
-            <table class="form-table" role="presentation">
-                <?php foreach ($fields as $field) : ?>
-                    <?php
-                    $input_id = 'semigallia-' . $group . '-' . $field[0] . '-' . $field[1];
-                    $default_key = $field[0] === 'more' ? $config['more'] : $config['less'];
-                    $value = semigallia_admin_value($group, $field[0], $field[1], $default_key);
-                    ?>
-                    <tr>
-                        <th scope="row"><label for="<?php echo esc_attr($input_id); ?>"><?php echo esc_html($field[2]); ?></label></th>
-                        <td>
-                            <input type="text" name="<?php echo esc_attr($group); ?>[<?php echo esc_attr($field[0]); ?>][<?php echo esc_attr($field[1]); ?>]" id="<?php echo esc_attr($input_id); ?>" value="<?php echo esc_attr($value); ?>" class="regular-text">
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </table>
+            <?php
+            semigallia_render_language_fields(
+                $group,
+                array(
+                    'more' => array('Izvēršanas pogas teksts', 'text'),
+                    'less' => array('Sakļaušanas pogas teksts', 'text'),
+                ),
+                static function (string $name, string $language) use ($group, $config): string {
+                    $default_key = $name === 'more' ? $config['more'] : $config['less'];
+
+                    return semigallia_admin_value($group, $name, $language, $default_key);
+                },
+                'semigallia-' . $group
+            );
+            ?>
             <?php submit_button('Saglabāt pogu tekstus'); ?>
         </form>
     </div>

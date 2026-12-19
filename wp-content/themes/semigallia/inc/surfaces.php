@@ -70,16 +70,16 @@ function semigallia_rendered_front_sections(): array
  */
 function semigallia_section_will_render(string $section): bool
 {
-    if (!function_exists('semigallia_section_enabled') || !semigallia_section_enabled($section)) {
+    if (!semigallia_section_enabled($section)) {
         return false;
     }
 
     if ($section === 'members') {
-        return function_exists('semigallia_members_for_front') && semigallia_members_for_front() !== array();
+        return semigallia_members_for_front() !== array();
     }
 
     if ($section === 'instagram') {
-        return function_exists('semigallia_instagram_enabled') && semigallia_instagram_enabled();
+        return semigallia_instagram_enabled();
     }
 
     return true;
@@ -95,7 +95,7 @@ function semigallia_front_surfaces(): array
         return $plan;
     }
 
-    if (!is_front_page() || !function_exists('semigallia_section_enabled')) {
+    if (!is_front_page()) {
         $plan = array(
             'sections' => array(),
             'footer' => 'bg-linen',

@@ -34,9 +34,9 @@ function semigallia_requested_language(): ?string
         return null;
     }
 
-    $language = wp_unslash($_GET['lang']);
+    $language = sanitize_key(wp_unslash((string) $_GET['lang']));
 
-    return semigallia_supported_language(is_string($language) ? $language : '');
+    return semigallia_supported_language($language);
 }
 
 /**
@@ -49,9 +49,9 @@ function semigallia_persisted_language(): ?string
         return null;
     }
 
-    $language = wp_unslash($_COOKIE[$cookie]);
+    $language = sanitize_key(wp_unslash((string) $_COOKIE[$cookie]));
 
-    return semigallia_supported_language(is_string($language) ? $language : '');
+    return semigallia_supported_language($language);
 }
 
 /**

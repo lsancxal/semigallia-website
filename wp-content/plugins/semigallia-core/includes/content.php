@@ -15,7 +15,12 @@ if (!defined('ABSPATH')) {
  */
 function semigallia_content_defaults(): array
 {
-    return array(
+    static $defaults = null;
+    if (is_array($defaults)) {
+        return $defaults;
+    }
+
+    $defaults = array(
         'skip' => array(
             'label' => __('Skip link', 'semigallia'),
             'type' => 'text',
@@ -124,17 +129,21 @@ function semigallia_content_defaults(): array
             'lv' => 'Semigallia kluba biedri 13. gadsimta tērpos pie jūras. Kadrā ir visi deviņi cilvēki.',
             'en' => 'Semigallia club members in 13th-century dress by the sea. All nine people are in the frame.',
         ),
+        'hero_placeholder' => array(
+            'label' => __('Hero photo placeholder', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Attēla vieta',
+            'en' => 'Photo placeholder',
+        ),
         'about_title' => array(
             'label' => __('About title', 'semigallia'),
             'type' => 'text',
-            'section' => 'about',
             'lv' => 'Par Semigallia',
             'en' => 'About Semigallia',
         ),
         'about_text' => array(
             'label' => __('About text', 'semigallia'),
             'type' => 'textarea',
-            'section' => 'about',
             'lv' => 'Mūs vieno interese par vēsturi, senajiem amatiem un vēlme izzināt mūsu senču dzīvesveidu. Pētām 13. gadsimta Zemgales materiālo kultūru, atjaunojam tērpus, izstrādājumus un ikdienas prasmes, kā arī piedalāmies vēstures izglītošanas pasākumos.',
             'en' => 'We are united by an interest in history, ancient crafts, and a wish to understand how our ancestors lived. We study the material culture of 13th-century Semigallia, reconstruct clothing, objects, and everyday skills, and take part in history education events.',
         ),
@@ -174,6 +183,36 @@ function semigallia_content_defaults(): array
             'lv' => 'Rādīt mazāk',
             'en' => 'Show less',
         ),
+        'events_intro' => array(
+            'label' => __('Events introduction', 'semigallia'),
+            'type' => 'textarea',
+            'lv' => 'Satiec mūs vēsturiskās rekonstrukcijas festivālos un amatniecības pasākumos.',
+            'en' => 'Meet us at historical reenactment festivals and traditional craft events.',
+        ),
+        'events_empty' => array(
+            'label' => __('Events empty message', 'semigallia'),
+            'type' => 'textarea',
+            'lv' => 'Šobrīd nav ieplānotu publisku pasākumu. Informācija par gaidāmajiem pasākumiem tiks papildināta.',
+            'en' => 'There are currently no scheduled public events. Information about upcoming events will be updated.',
+        ),
+        'events_now' => array(
+            'label' => __('Events happening now', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Notiek šobrīd',
+            'en' => 'Happening now',
+        ),
+        'back_to_top' => array(
+            'label' => __('Back to top label', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Atgriezties lapas sākumā',
+            'en' => 'Back to top',
+        ),
+        'loader_status' => array(
+            'label' => __('Loader status', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Lapa ielādējas',
+            'en' => 'Loading page',
+        ),
         'instagram_title' => array(
             'label' => __('Instagram heading', 'semigallia'),
             'type' => 'text',
@@ -205,6 +244,8 @@ function semigallia_content_defaults(): array
             'en' => 'Would you like to join us, collaborate or learn more about us?',
         ),
     );
+
+    return $defaults;
 }
 
 /**
@@ -214,10 +255,18 @@ function semigallia_content_defaults(): array
  */
 function semigallia_managed_fields(): array
 {
+    static $fields = null;
+    static $includes_nav = false;
+    $nav_ready = function_exists('semigallia_nav_keys');
+    if (is_array($fields) && ($includes_nav || !$nav_ready)) {
+        return $fields;
+    }
+
     $fields = array(
         'hero_title' => array('hero', 'title'),
         'hero_text' => array('hero', 'text'),
         'hero_alt' => array('hero', 'alt'),
+        'hero_placeholder' => array('hero', 'placeholder'),
         'hero_primary_label' => array('hero', 'primary_label'),
         'hero_secondary_label' => array('hero', 'secondary_label'),
         'about_title' => array('about', 'title'),
@@ -226,8 +275,13 @@ function semigallia_managed_fields(): array
         'members_more' => array('members', 'more'),
         'members_less' => array('members', 'less'),
         'events_title' => array('events', 'title'),
+        'events_intro' => array('events', 'intro'),
+        'events_empty' => array('events', 'empty'),
+        'events_now' => array('events', 'now'),
         'events_more' => array('events', 'more'),
         'events_less' => array('events', 'less'),
+        'back_to_top' => array('site', 'back_to_top'),
+        'loader_status' => array('site', 'loader_status'),
         'instagram_title' => array('instagram', 'title'),
         'instagram_intro' => array('instagram', 'intro'),
         'instagram_button' => array('instagram', 'button'),
@@ -235,13 +289,23 @@ function semigallia_managed_fields(): array
         'contacts_intro' => array('contacts', 'intro'),
     );
 
-    if (function_exists('semigallia_nav_keys')) {
+    if ($nav_ready) {
         foreach (semigallia_nav_keys() as $key) {
             $fields['nav_' . $key] = array('navigation', $key);
         }
+        $includes_nav = true;
     }
 
     return $fields;
+}
+
+/**
+ * Drop request caches after stored content changes.
+ */
+function semigallia_reset_content_cache(): void
+{
+    semigallia_content_option(true);
+    semigallia_content('', true);
 }
 
 /**
@@ -265,14 +329,26 @@ function semigallia_stored_text(string $group, string $field, string $language):
  * Saved Semigallia settings win. Until the first save, Customizer values and the approved defaults are used.
  * An empty English value falls back to Latvian, then to the approved English default.
  */
-function semigallia_content(string $key): string
+function semigallia_content(string $key, bool $reset = false): string
 {
+    static $resolved = array();
+    if ($reset) {
+        $resolved = array();
+
+        return '';
+    }
+
     $defaults = semigallia_content_defaults();
     if (!isset($defaults[$key])) {
         return '';
     }
 
     $language = semigallia_current_language();
+    $cache_key = $key . '|' . $language;
+    if (isset($resolved[$cache_key])) {
+        return $resolved[$cache_key];
+    }
+
     $default = $defaults[$key][$language];
     $managed = semigallia_managed_fields();
 
@@ -282,12 +358,16 @@ function semigallia_content(string $key): string
         $field = $managed[$key][1];
         $stored = semigallia_stored_text($group, $field, $language);
         if (is_string($stored) && $stored !== '') {
+            $resolved[$cache_key] = $stored;
+
             return $stored;
         }
 
         if ($language === 'en') {
             $latvian = semigallia_stored_text($group, $field, 'lv');
             if (is_string($latvian) && $latvian !== '') {
+                $resolved[$cache_key] = $latvian;
+
                 return $latvian;
             }
         }
@@ -295,16 +375,21 @@ function semigallia_content(string $key): string
         if (!isset($stored_option[$group]) || !is_array($stored_option[$group])) {
             $customized = get_theme_mod('semigallia_' . $key . '_' . $language, '');
             if (is_string($customized) && $customized !== '') {
+                $resolved[$cache_key] = $customized;
+
                 return $customized;
             }
         }
+
+        $resolved[$cache_key] = $default;
 
         return $default;
     }
 
     $value = get_theme_mod('semigallia_' . $key . '_' . $language, $default);
+    $resolved[$cache_key] = is_string($value) ? $value : $default;
 
-    return is_string($value) ? $value : $default;
+    return $resolved[$cache_key];
 }
 
 /**
@@ -352,11 +437,22 @@ function semigallia_hero_focal(): array
  *
  * @return array<string, mixed>
  */
-function semigallia_content_option(): array
+function semigallia_content_option(bool $reset = false): array
 {
-    $stored = get_option('semigallia_content', array());
+    static $stored = null;
+    if ($reset) {
+        $stored = null;
 
-    return is_array($stored) ? $stored : array();
+        return array();
+    }
+    if (is_array($stored)) {
+        return $stored;
+    }
+
+    $option = get_option('semigallia_content', array());
+    $stored = is_array($option) ? $option : array();
+
+    return $stored;
 }
 
 /**
@@ -369,6 +465,7 @@ function semigallia_save_content_group(string $name, array $group): void
     $stored = semigallia_content_option();
     $stored[$name] = $group;
     update_option('semigallia_content', $stored, true);
+    semigallia_reset_content_cache();
 }
 
 /**
@@ -385,4 +482,5 @@ function semigallia_merge_content_group(string $name, array $fields): void
     }
     $stored[$name] = $current;
     update_option('semigallia_content', $stored, true);
+    semigallia_reset_content_cache();
 }

@@ -65,7 +65,7 @@ function semigallia_enqueue_assets(): void
         semigallia_asset_version('/assets/css/loader.css')
     );
 
-    if (!function_exists('semigallia_back_to_top_enabled') || semigallia_back_to_top_enabled()) {
+    if (semigallia_back_to_top_enabled()) {
         wp_enqueue_style(
             'semigallia-back-to-top',
             $theme_uri . '/assets/css/back-to-top.css',
@@ -88,7 +88,7 @@ function semigallia_enqueue_front_scripts(string $theme_uri): void
         'semigallia-sections' => '/assets/js/sections.js',
     );
 
-    if (is_front_page() && (!function_exists('semigallia_back_to_top_enabled') || semigallia_back_to_top_enabled())) {
+    if (is_front_page() && semigallia_back_to_top_enabled()) {
         $scripts['semigallia-back-to-top'] = '/assets/js/back-to-top.js';
     }
 
@@ -111,7 +111,7 @@ function semigallia_enqueue_front_scripts(string $theme_uri): void
  */
 function semigallia_dequeue_hidden_section_assets(): void
 {
-    if (!is_front_page() || !function_exists('semigallia_section_enabled')) {
+    if (!is_front_page()) {
         return;
     }
 
@@ -154,7 +154,6 @@ function semigallia_dequeue_hidden_section_assets(): void
     }
 
     $members_visible = semigallia_section_enabled('members')
-        && function_exists('semigallia_members_for_front')
         && semigallia_members_for_front() !== array();
     if (!$members_visible && !semigallia_section_enabled('events')) {
         wp_dequeue_script('semigallia-sections');

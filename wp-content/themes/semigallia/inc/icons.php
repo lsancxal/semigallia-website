@@ -20,7 +20,6 @@ function semigallia_favicon_files(): array
         '32' => 'favicon-32.png',
         '48' => 'favicon-48.png',
         '180' => 'apple-touch-icon.png',
-        '512' => 'site-icon.png',
     );
 }
 

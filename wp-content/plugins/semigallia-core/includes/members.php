@@ -188,18 +188,18 @@ function semigallia_member_meta_box($post): void
         'craft_2' => 'Otrais amats',
     );
     ?>
-    <div class="semigallia-admin">
+    <div class="semigallia-admin" data-semigallia-media data-semigallia-media-title="Izvēlieties biedra fotogrāfiju" data-semigallia-media-button="Izmantot šo fotogrāfiju">
         <p>Vārds tiek ievadīts laukā virs šī bloka. Fotogrāfija ir viena abās valodās. Amati un apraksts var atšķirties.</p>
         <p>
             <label for="semigallia-member-photo"><strong>Fotogrāfija</strong></label>
         </p>
-        <input type="hidden" id="semigallia-member-photo" name="semigallia_photo_id" value="<?php echo esc_attr((string) $photo_id); ?>">
+        <input type="hidden" id="semigallia-member-photo" name="semigallia_photo_id" value="<?php echo esc_attr((string) $photo_id); ?>" data-semigallia-media-input>
         <p>
-            <button type="button" class="button semigallia-member-select">Izvēlēties fotogrāfiju</button>
-            <button type="button" class="button semigallia-member-remove" <?php echo $photo_id ? '' : 'hidden'; ?>>Noņemt fotogrāfiju</button>
+            <button type="button" class="button semigallia-member-select" data-semigallia-media-select>Izvēlēties fotogrāfiju</button>
+            <button type="button" class="button semigallia-member-remove" data-semigallia-media-remove <?php echo $photo_id ? '' : 'hidden'; ?>>Noņemt fotogrāfiju</button>
         </p>
         <div class="semigallia-preview-frame semigallia-preview-frame--portrait">
-            <img id="semigallia-member-preview" alt="" <?php echo $preview ? 'src="' . esc_url($preview) . '"' : 'hidden'; ?>>
+            <img id="semigallia-member-preview" alt="" <?php echo $preview ? 'src="' . esc_url($preview) . '"' : 'hidden'; ?> data-semigallia-media-preview>
         </div>
         <div class="semigallia-languages">
             <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
@@ -274,6 +274,9 @@ function semigallia_save_member(int $post_id, $post): void
         set_transient('semigallia_member_notice_' . get_current_user_id(), 'image', 30);
     }
     update_post_meta($post_id, '_semigallia_photo_id', $photo_id);
+    if ($photo_id) {
+        semigallia_optimize_saved_image($photo_id);
+    }
 
     foreach (array('lv', 'en') as $language) {
         foreach (array('craft_1', 'craft_2') as $field) {
@@ -384,14 +387,14 @@ function semigallia_member_admin_assets(string $hook_suffix): void
         'semigallia-admin',
         plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
         array(),
-        '0.3.0'
+        semigallia_plugin_asset_version('assets/admin.css')
     );
     wp_enqueue_media();
     wp_enqueue_script(
-        'semigallia-member-admin',
-        plugins_url('assets/member-admin.js', SEMIGALLIA_CORE_FILE),
+        'semigallia-admin',
+        plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
         array(),
-        '0.3.0',
+        semigallia_plugin_asset_version('assets/admin.js'),
         true
     );
 }

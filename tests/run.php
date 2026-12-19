@@ -1,6 +1,6 @@
 <?php
 /**
- * Focused checks for language selection, event dates, and settings sanitization.
+ * Focused checks for language selection, event dates, content defaults, and sanitization.
  *
  * Run inside the WordPress container:
  * php /tmp/semigallia-tests/run.php
@@ -84,6 +84,31 @@ semigallia_assert_same('30', $semigallia_settings['loader_preview_duration'], 'u
 semigallia_assert_same(true, $semigallia_settings['back_to_top'], 'back to top accepts the explicit on value');
 semigallia_assert_same('yes', $semigallia_settings['kept'], 'unrelated stored keys stay unchanged');
 semigallia_assert_same(false, array_key_exists('unknown', $semigallia_settings), 'unknown posted keys are ignored');
+
+$semigallia_parsed = semigallia_parse_event_date('12:06:2027');
+semigallia_assert_same(true, $semigallia_parsed['ok'], 'a calendar date in DD:MM:YYYY is accepted');
+semigallia_assert_same('2027-06-12', $semigallia_parsed['value'], 'an accepted date is stored as YYYY-MM-DD');
+semigallia_assert_same('format', semigallia_parse_event_date('2027-06-12')['error'], 'an ISO date is rejected');
+semigallia_assert_same('calendar', semigallia_parse_event_date('31:02:2027')['error'], 'an impossible calendar date is rejected');
+
+semigallia_assert_same(true, semigallia_contacts_valid_email(''), 'an empty contact e-mail is allowed');
+semigallia_assert_same(true, semigallia_contacts_valid_email('club@example.com'), 'a normal contact e-mail is accepted');
+semigallia_assert_same(false, semigallia_contacts_valid_email('not-an-email'), 'an invalid contact e-mail is rejected');
+semigallia_assert_same(true, semigallia_contacts_valid_facebook('https://www.facebook.com/semigallia'), 'an https Facebook profile is accepted');
+semigallia_assert_same(false, semigallia_contacts_valid_facebook('http://www.facebook.com/semigallia'), 'an http Facebook profile is rejected');
+semigallia_assert_same(true, semigallia_contacts_valid_phone('+371 2000 0000'), 'a telephone number with spaces is accepted');
+semigallia_assert_same(false, semigallia_contacts_valid_phone('call-me'), 'a telephone value without enough digits is rejected');
+
+semigallia_assert_same('/', semigallia_sanitize_error_page_url('/'), 'an internal error-page path is kept');
+semigallia_assert_same('', semigallia_sanitize_error_page_url('javascript:alert(1)'), 'a javascript error-page address is rejected');
+semigallia_assert_same('Attēla vieta', semigallia_content_default('hero_placeholder', 'lv'), 'the hero placeholder has a Latvian default');
+semigallia_assert_same('Happening now', semigallia_content_default('events_now', 'en'), 'the current-event status has an English default');
+semigallia_assert_same('Back to top', semigallia_content_default('back_to_top', 'en'), 'the back-to-top label has an English default');
+semigallia_assert_same('Lapa ielādējas', semigallia_content_default('loader_status', 'lv'), 'the loader status has a Latvian default');
+
+$_GET['lang'] = 'en';
+semigallia_assert_same(true, str_contains(semigallia_seo_language_url('en'), 'lang=en'), 'the English homepage address keeps the language query');
+semigallia_assert_same(true, str_contains(semigallia_seo_language_url('lv'), 'lang=lv'), 'the Latvian homepage address keeps the language query');
 
 if ($semigallia_failures > 0) {
     fwrite(STDERR, $semigallia_failures . " check(s) failed.\n");

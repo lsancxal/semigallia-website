@@ -30,8 +30,18 @@ function semigallia_loader_preview_durations(): array
  *
  * @return array{maintenance: bool, loader_preview: bool, loader_preview_duration: string, back_to_top: bool}
  */
-function semigallia_site_settings(): array
+function semigallia_site_settings(bool $reset = false): array
 {
+    static $settings = null;
+    if ($reset) {
+        $settings = null;
+
+        return array();
+    }
+    if (is_array($settings)) {
+        return $settings;
+    }
+
     $stored = get_option('semigallia_site_settings', array());
     if (!is_array($stored)) {
         $stored = array();
@@ -42,12 +52,14 @@ function semigallia_site_settings(): array
         $duration = '30';
     }
 
-    return array(
+    $settings = array(
         'maintenance' => !empty($stored['maintenance']),
         'loader_preview' => !empty($stored['loader_preview']),
         'loader_preview_duration' => $duration,
         'back_to_top' => !array_key_exists('back_to_top', $stored) || !empty($stored['back_to_top']),
     );
+
+    return $settings;
 }
 
 /**
@@ -150,6 +162,21 @@ function semigallia_render_site_settings_page(): void
                     </td>
                 </tr>
             </table>
+            <?php
+            semigallia_render_language_fields(
+                'site',
+                array(
+                    'back_to_top' => array('Pogas “Atgriezties lapas sākumā” nosaukums', 'text'),
+                    'loader_status' => array('Ielādes paziņojums', 'text'),
+                ),
+                static function (string $name, string $language): string {
+                    $key = $name === 'back_to_top' ? 'back_to_top' : 'loader_status';
+
+                    return semigallia_admin_value('site', $name, $language, $key);
+                },
+                'semigallia-site'
+            );
+            ?>
             <?php submit_button('Saglabāt iestatījumus'); ?>
         </form>
         <script>
@@ -210,17 +237,17 @@ function semigallia_save_site_settings(): void
 
     $stored = semigallia_sanitize_site_settings($posted, $stored);
     update_option('semigallia_site_settings', $stored, true);
-    wp_cache_flush();
+    semigallia_site_settings(true);
 
-    wp_safe_redirect(
-        add_query_arg(
-            array(
-                'page' => 'semigallia-settings',
-                'semigallia_notice' => 'saved',
-            ),
-            admin_url('admin.php')
+    $labels = isset($_POST['site']) && is_array($_POST['site']) ? wp_unslash($_POST['site']) : array();
+    semigallia_merge_content_group(
+        'site',
+        array(
+            'back_to_top' => semigallia_posted_pair($labels, 'back_to_top', false),
+            'loader_status' => semigallia_posted_pair($labels, 'loader_status', false),
         )
     );
-    exit;
+
+    semigallia_admin_redirect('semigallia-settings', 'saved');
 }
 add_action('admin_post_semigallia_save_site_settings', 'semigallia_save_site_settings');

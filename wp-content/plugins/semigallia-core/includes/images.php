@@ -194,6 +194,22 @@ function semigallia_max_image_width(): int
 add_filter('max_srcset_image_width', 'semigallia_max_image_width');
 
 /**
+ * Optimize one saved photograph. A failed conversion does not block the save.
+ */
+function semigallia_optimize_saved_image(int $attachment_id): void
+{
+    if ($attachment_id <= 0) {
+        return;
+    }
+
+    try {
+        semigallia_optimize_attachment($attachment_id);
+    } catch (Throwable $error) {
+        update_post_meta($attachment_id, '_semigallia_variants', SEMIGALLIA_IMAGE_VARIANT_VERSION);
+    }
+}
+
+/**
  * Create missing variants for one attachment. Existing matching files are left alone.
  */
 function semigallia_optimize_attachment(int $attachment_id): bool
@@ -445,6 +461,13 @@ function semigallia_ensure_hero_mobile_sizes(): void
         return;
     }
 
-    semigallia_prepare_hero_image($hero_id);
+    $stamp = $hero_id . ':' . SEMIGALLIA_IMAGE_VARIANT_VERSION;
+    if (get_option('semigallia_hero_sizes_ready') === $stamp && semigallia_hero_variants_ready($hero_id)) {
+        return;
+    }
+
+    if (semigallia_prepare_hero_image($hero_id)) {
+        update_option('semigallia_hero_sizes_ready', $stamp, false);
+    }
 }
 add_action('admin_init', 'semigallia_ensure_hero_mobile_sizes');

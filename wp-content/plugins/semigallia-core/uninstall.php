@@ -20,6 +20,8 @@ $semigallia_options = array(
     'semigallia_menu_seeded',
     'semigallia_events_nav_added',
     'semigallia_instagram_nav_added',
+    'semigallia_caps_version',
+    'semigallia_hero_sizes_ready',
 );
 
 foreach ($semigallia_options as $semigallia_option) {

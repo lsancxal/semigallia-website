@@ -19,24 +19,12 @@ function semigallia_customize_register(WP_Customize_Manager $wp_customize): void
             'priority' => 30,
         )
     );
-    $wp_customize->add_section(
-        'semigallia_about',
-        array(
-            'title' => __('Semigallia about', 'semigallia'),
-            'priority' => 31,
-        )
-    );
-
     $managed = array_keys(semigallia_managed_fields());
 
     foreach (semigallia_content_defaults() as $key => $field) {
         if (in_array($key, $managed, true)) {
             continue;
         }
-
-        $section = isset($field['section']) && $field['section'] === 'about'
-            ? 'semigallia_about'
-            : 'semigallia_hero';
 
         foreach (array('lv', 'en') as $language) {
             $setting_id = 'semigallia_' . $key . '_' . $language;
@@ -55,7 +43,7 @@ function semigallia_customize_register(WP_Customize_Manager $wp_customize): void
                 $setting_id,
                 array(
                     'label' => $field['label'] . ' (' . strtoupper($language) . ')',
-                    'section' => $section,
+                    'section' => 'semigallia_hero',
                     'type' => $field['type'] === 'textarea' ? 'textarea' : 'text',
                 )
             );

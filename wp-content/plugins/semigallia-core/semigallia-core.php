@@ -30,10 +30,15 @@ if (wp_get_environment_type() === 'local') {
     require __DIR__ . '/includes/members-fixtures.php';
 }
 require __DIR__ . '/includes/events.php';
+require __DIR__ . '/includes/admin-events.php';
 require __DIR__ . '/includes/instagram.php';
 require __DIR__ . '/includes/sections.php';
 require __DIR__ . '/includes/contacts.php';
 require __DIR__ . '/includes/error-pages.php';
+require __DIR__ . '/includes/error-pages-503.php';
+require __DIR__ . '/includes/admin-error-pages.php';
 require __DIR__ . '/includes/settings.php';
 require __DIR__ . '/includes/maintenance.php';
 require __DIR__ . '/includes/seo.php';
+require __DIR__ . '/includes/seo-crawl.php';
+require __DIR__ . '/includes/admin-seo.php';

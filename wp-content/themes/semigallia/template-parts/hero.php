@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('hero')) {
+if (!semigallia_section_enabled('hero')) {
     return;
 }
 
@@ -34,7 +34,7 @@ $hero_focal = semigallia_hero_focal();
             );
             ?>
         <?php else : ?>
-            <span class="hero__placeholder"><?php echo esc_html(semigallia_current_language() === 'en' ? 'Photo placeholder' : 'Attēla vieta'); ?></span>
+            <span class="hero__placeholder"><?php echo esc_html(semigallia_content('hero_placeholder')); ?></span>
         <?php endif; ?>
     </div>
     <div class="hero__shade" aria-hidden="true"></div>
@@ -42,7 +42,7 @@ $hero_focal = semigallia_hero_focal();
         <div class="hero__copy">
             <h1 id="hero-title"><?php echo esc_html(semigallia_content('hero_title')); ?></h1>
             <span class="hero__rule" aria-hidden="true"></span>
-            <div class="hero__intro"><?php echo semigallia_formatted_content('hero_text'); ?></div>
+            <div class="hero__intro"><?php echo wp_kses_post(semigallia_formatted_content('hero_text')); ?></div>
         </div>
         <div class="hero__actions">
                 <a class="button button--primary" href="<?php echo esc_url(semigallia_link('hero_primary_url')); ?>">

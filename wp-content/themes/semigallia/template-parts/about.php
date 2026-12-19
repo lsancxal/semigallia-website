@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('about')) {
+if (!semigallia_section_enabled('about')) {
     return;
 }
 
@@ -26,7 +26,7 @@ $ornament_src = get_template_directory_uri() . '/assets/images/ornaments/austras
                 height="310"
                 aria-hidden="true"
             >
-            <div class="about__text"><?php echo semigallia_formatted_content('about_text'); ?></div>
+            <div class="about__text"><?php echo wp_kses_post(semigallia_formatted_content('about_text')); ?></div>
             <img
                 class="about__mark about__mark--end"
                 src="<?php echo esc_url($ornament_src); ?>"

@@ -7,17 +7,15 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('contacts')) {
+if (!semigallia_section_enabled('contacts')) {
     return;
 }
 
 $title = semigallia_content('contacts_title');
 $intro = semigallia_content('contacts_intro');
-$items = function_exists('semigallia_contacts_items') ? semigallia_contacts_items() : array();
-$image_id = function_exists('semigallia_contacts_image_id') ? semigallia_contacts_image_id() : 0;
-$placeholder = function_exists('semigallia_theme_photo_uri')
-    ? semigallia_theme_photo_uri('hero.png')
-    : get_template_directory_uri() . '/assets/images/hero.png';
+$items = semigallia_contacts_items();
+$image_id = semigallia_contacts_image_id();
+$placeholder = semigallia_theme_photo_uri('hero.png');
 ?>
 <section class="contacts <?php echo esc_attr(semigallia_section_background('contacts')); ?>" id="kontakti">
     <div class="contacts__inner">
@@ -53,7 +51,7 @@ $placeholder = function_exists('semigallia_theme_photo_uri')
                         <?php foreach ($items as $item) : ?>
                             <li>
                                 <a class="contacts__link" href="<?php echo esc_url($item['href']); ?>"<?php echo $item['external'] ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>>
-                                    <?php echo semigallia_contacts_icon($item['type']); ?>
+                                    <?php echo wp_kses(semigallia_contacts_icon($item['type']), semigallia_contacts_icon_allowed_html()); ?>
                                     <span class="screen-reader-text"><?php echo esc_html(semigallia_contacts_accessible_label($item['type'])); ?>: </span>
                                     <span class="contacts__value"><?php echo esc_html($item['text']); ?></span>
                                 </a>

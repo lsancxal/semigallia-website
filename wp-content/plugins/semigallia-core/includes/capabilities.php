@@ -60,6 +60,12 @@ function semigallia_content_capabilities(): array
  */
 function semigallia_register_content_role(): void
 {
+    $version = '1';
+    $role = get_role('semigallia_content_manager');
+    if (get_option('semigallia_caps_version') === $version && $role instanceof WP_Role) {
+        return;
+    }
+
     $content_caps = array(
         'read' => true,
         'upload_files' => true,
@@ -68,7 +74,6 @@ function semigallia_register_content_role(): void
         $content_caps[$capability] = true;
     }
 
-    $role = get_role('semigallia_content_manager');
     if (!$role instanceof WP_Role) {
         add_role('semigallia_content_manager', 'Semigallia satura pārvaldnieks', $content_caps);
         $role = get_role('semigallia_content_manager');
@@ -90,5 +95,7 @@ function semigallia_register_content_role(): void
             }
         }
     }
+
+    update_option('semigallia_caps_version', $version, true);
 }
 add_action('init', 'semigallia_register_content_role');

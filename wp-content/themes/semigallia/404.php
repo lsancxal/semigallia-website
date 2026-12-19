@@ -10,23 +10,12 @@ if (!defined('ABSPATH')) {
 status_header(404);
 nocache_headers();
 header('Cache-Control: no-cache, must-revalidate, max-age=0, no-store, private');
-if (function_exists('semigallia_vary_language_cache')) {
-    semigallia_vary_language_cache();
-}
+semigallia_vary_language_cache();
 
-$year = wp_date('Y');
-$language = function_exists('semigallia_current_language') ? semigallia_current_language() : 'lv';
-if (function_exists('semigallia_error_page')) {
-    $error_page = semigallia_error_page('404', $language);
-} else {
-    $error_page = array(
-        'title' => $language === 'en' ? 'It seems you\'ve lost your way in the forests of Zemgale...' : 'Šķiet, esi nomaldījies Zemgales mežos...',
-        'description' => $language === 'en' ? 'The page you are looking for could not be found or is no longer available.' : 'Meklētā lapa nav atrasta vai vairs nav pieejama.',
-        'button_label' => $language === 'en' ? 'Return to homepage' : 'Atgriezties sākumlapā',
-        'button_url' => $language === 'en' ? add_query_arg('lang', 'en', home_url('/')) : home_url('/'),
-    );
-}
-$external_link = function_exists('semigallia_error_page_url_is_external') && semigallia_error_page_url_is_external($error_page['button_url']);
+$semigallia_year = wp_date('Y');
+$language = semigallia_current_language();
+$error_page = semigallia_error_page('404', $language);
+$external_link = semigallia_error_page_url_is_external($error_page['button_url']);
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo esc_attr($language); ?>">
@@ -41,7 +30,7 @@ $external_link = function_exists('semigallia_error_page_url_is_external') && sem
     <div class="error-page__stage">
         <div class="error-page__content">
             <div class="error-page__identity">
-                <?php echo semigallia_logo_markup('error-page__logo'); ?>
+                <?php echo wp_kses(semigallia_logo_markup('error-page__logo'), semigallia_logo_allowed_html()); ?>
                 <p class="error-page__brand">SEMIGALLIA</p>
             </div>
             <p class="error-page__code">404</p>
@@ -55,7 +44,7 @@ $external_link = function_exists('semigallia_error_page_url_is_external') && sem
     </div>
 </main>
 <footer>
-    <p class="site-legal">© <?php echo esc_html($year); ?> Semigallia</p>
+    <p class="site-legal">© <?php echo esc_html($semigallia_year); ?> Semigallia</p>
 </footer>
 <script>
 (function () {

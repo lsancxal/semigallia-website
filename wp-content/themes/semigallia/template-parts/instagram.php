@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-if (!function_exists('semigallia_instagram_enabled') || !semigallia_instagram_enabled()) {
+if (!semigallia_instagram_enabled()) {
     return;
 }
 

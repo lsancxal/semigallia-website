@@ -104,8 +104,9 @@ function semigallia_unknown_request_404(): void
         return;
     }
 
-    $path = wp_parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-    $path = is_string($path) ? trim($path, '/') : '';
+    $request_uri = isset($_SERVER['REQUEST_URI']) ? wp_unslash((string) $_SERVER['REQUEST_URI']) : '/';
+    $path = wp_parse_url($request_uri, PHP_URL_PATH);
+    $path = is_string($path) ? trim(sanitize_text_field($path), '/') : '';
 
     if ($path === '' || $path === 'index.php') {
         return;

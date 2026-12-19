@@ -147,10 +147,13 @@ function semigallia_render_instagram_page(): void
     <div class="wrap semigallia-admin">
         <h1>Instagram</h1>
         <p>Šeit varat mainīt Instagram sadaļas tekstus un norādīt, kura Smash Balloon plūsma tiek rādīta. Konta pieslēgšana un ierakstu skaits tiek pārvaldīti Smash Balloon iestatījumos, nevis šajā lapā.</p>
-        <?php semigallia_admin_notices(); ?>
-        <?php if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'url') : ?>
-            <div class="notice notice-error"><p>Profila adresei jābūt Instagram vietnes adresei, kas sākas ar https://www.instagram.com/.</p></div>
-        <?php endif; ?>
+        <?php
+        semigallia_admin_notices(
+            array(
+                'url' => array('notice-error', 'Profila adresei jābūt Instagram vietnes adresei, kas sākas ar https://www.instagram.com/.'),
+            )
+        );
+        ?>
         <?php semigallia_render_section_visibility_form('instagram'); ?>
         <?php if (!$plugin_active) : ?>
             <div class="notice notice-warning"><p>Smash Balloon Social Photo Feed spraudnis nav aktīvs. Publiskajā lapā sadaļas teksts un poga paliek, bet Instagram ieraksti netiek ielādēti.</p></div>
@@ -160,29 +163,31 @@ function semigallia_render_instagram_page(): void
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_instagram', 'semigallia_instagram_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_instagram">
+            <?php
+            semigallia_render_language_fields(
+                'instagram',
+                array(
+                    'title' => array('Sadaļas virsraksts', 'text'),
+                    'intro' => array('Apakšvirsraksts', 'textarea'),
+                    'button' => array('Pogas teksts', 'text'),
+                ),
+                static function (string $name, string $language): string {
+                    $keys = array(
+                        'title' => 'instagram_title',
+                        'intro' => 'instagram_intro',
+                        'button' => 'instagram_button',
+                    );
+
+                    return semigallia_admin_value('instagram', $name, $language, $keys[$name]);
+                },
+                'semigallia-instagram'
+            );
+            ?>
             <table class="form-table" role="presentation">
-                <?php foreach (array('lv' => 'Sadaļas virsraksts (LV)', 'en' => 'Sadaļas virsraksts (EN)') as $language => $label) : ?>
-                    <tr>
-                        <th scope="row"><label for="semigallia-instagram-title-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
-                        <td><input class="regular-text" type="text" name="instagram[title][<?php echo esc_attr($language); ?>]" id="semigallia-instagram-title-<?php echo esc_attr($language); ?>" value="<?php echo esc_attr(semigallia_admin_value('instagram', 'title', $language, 'instagram_title')); ?>"></td>
-                    </tr>
-                <?php endforeach; ?>
-                <?php foreach (array('lv' => 'Apakšvirsraksts (LV)', 'en' => 'Apakšvirsraksts (EN)') as $language => $label) : ?>
-                    <tr>
-                        <th scope="row"><label for="semigallia-instagram-intro-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
-                        <td><textarea class="large-text" rows="3" name="instagram[intro][<?php echo esc_attr($language); ?>]" id="semigallia-instagram-intro-<?php echo esc_attr($language); ?>"><?php echo esc_textarea(semigallia_admin_value('instagram', 'intro', $language, 'instagram_intro')); ?></textarea></td>
-                    </tr>
-                <?php endforeach; ?>
                 <tr>
                     <th scope="row"><label for="semigallia-instagram-url">Instagram profila adrese</label></th>
                     <td><input class="regular-text" type="url" name="instagram[url]" id="semigallia-instagram-url" value="<?php echo esc_attr($settings['url']); ?>"></td>
                 </tr>
-                <?php foreach (array('lv' => 'Pogas teksts (LV)', 'en' => 'Pogas teksts (EN)') as $language => $label) : ?>
-                    <tr>
-                        <th scope="row"><label for="semigallia-instagram-button-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
-                        <td><input class="regular-text" type="text" name="instagram[button][<?php echo esc_attr($language); ?>]" id="semigallia-instagram-button-<?php echo esc_attr($language); ?>" value="<?php echo esc_attr(semigallia_admin_value('instagram', 'button', $language, 'instagram_button')); ?>"></td>
-                    </tr>
-                <?php endforeach; ?>
                 <tr>
                     <th scope="row"><label for="semigallia-instagram-feed">Plūsmas identifikators</label></th>
                     <td>
@@ -208,16 +213,7 @@ function semigallia_save_instagram(): void
     $posted = isset($_POST['instagram']) && is_array($_POST['instagram']) ? wp_unslash($_POST['instagram']) : array();
     $url = isset($posted['url']) ? esc_url_raw((string) $posted['url']) : '';
     if ($url !== '' && !semigallia_instagram_valid_url($url)) {
-        wp_safe_redirect(
-            add_query_arg(
-                array(
-                    'page' => 'semigallia-instagram',
-                    'semigallia_notice' => 'url',
-                ),
-                admin_url('admin.php')
-            )
-        );
-        exit;
+        semigallia_admin_redirect('semigallia-instagram', 'url');
     }
 
     $feed_id = isset($posted['feed_id']) ? absint($posted['feed_id']) : 1;
@@ -239,15 +235,6 @@ function semigallia_save_instagram(): void
         )
     );
 
-    wp_safe_redirect(
-        add_query_arg(
-            array(
-                'page' => 'semigallia-instagram',
-                'semigallia_notice' => 'saved',
-            ),
-            admin_url('admin.php')
-        )
-    );
-    exit;
+    semigallia_admin_redirect('semigallia-instagram', 'saved');
 }
 add_action('admin_post_semigallia_save_instagram', 'semigallia_save_instagram');

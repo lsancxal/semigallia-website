@@ -74,7 +74,7 @@ function semigallia_style_bundle_path(string $name, array $filenames): string
     $directory = get_template_directory() . '/assets/css';
     $build = $directory . '/build';
     $stamp = array();
-    $css = array();
+    $sources = array();
 
     foreach ($filenames as $filename) {
         $path = $directory . '/' . $filename;
@@ -82,15 +82,10 @@ function semigallia_style_bundle_path(string $name, array $filenames): string
             continue;
         }
         $stamp[] = $filename . ':' . (string) filemtime($path);
-        $contents = file_get_contents($path);
-        if (!is_string($contents)) {
-            continue;
-        }
-        $contents = preg_replace('/url\((["\']?)\.\.\//', 'url($1../../', $contents);
-        $css[] = '/* ' . $filename . " */\n" . (is_string($contents) ? $contents : '');
+        $sources[] = $filename;
     }
 
-    if ($css === array()) {
+    if ($sources === array()) {
         return '';
     }
 
@@ -101,7 +96,21 @@ function semigallia_style_bundle_path(string $name, array $filenames): string
     $hash = substr(md5(implode('|', $stamp)), 0, 12);
     $filename = $name . '-' . $hash . '.css';
     $target = $build . '/' . $filename;
-    if (!is_file($target) && file_put_contents($target, implode("\n", $css)) === false) {
+    if (is_file($target)) {
+        return '/assets/css/build/' . $filename;
+    }
+
+    $css = array();
+    foreach ($sources as $source_name) {
+        $contents = file_get_contents($directory . '/' . $source_name);
+        if (!is_string($contents)) {
+            continue;
+        }
+        $contents = preg_replace('/url\((["\']?)\.\.\//', 'url($1../../', $contents);
+        $css[] = '/* ' . $source_name . " */\n" . (is_string($contents) ? $contents : '');
+    }
+
+    if ($css === array() || file_put_contents($target, implode("\n", $css)) === false) {
         return '';
     }
 
@@ -122,7 +131,7 @@ function semigallia_style_bundle_path(string $name, array $filenames): string
 function semigallia_front_style_files(): array
 {
     $enabled = static function (string $section): bool {
-        return !function_exists('semigallia_section_enabled') || semigallia_section_enabled($section);
+        return semigallia_section_enabled($section);
     };
 
     $critical = array('base.css', 'header.css');
@@ -130,7 +139,7 @@ function semigallia_front_style_files(): array
         $critical[] = 'hero.css';
     }
     $critical[] = 'loader.css';
-    if (!function_exists('semigallia_back_to_top_enabled') || semigallia_back_to_top_enabled()) {
+    if (semigallia_back_to_top_enabled()) {
         $critical[] = 'back-to-top.css';
     }
 
@@ -268,8 +277,8 @@ function semigallia_trim_public_jquery(): void
         return;
     }
 
-    $feed = function_exists('semigallia_instagram_feed_html') ? semigallia_instagram_feed_html() : 'keep';
-    $instagram = !function_exists('semigallia_section_enabled') || semigallia_section_enabled('instagram');
+    $feed = semigallia_instagram_feed_html();
+    $instagram = semigallia_section_enabled('instagram');
     if (!$instagram || $feed === '') {
         wp_dequeue_script('sbi_scripts');
         wp_dequeue_script('sbi-scripts');

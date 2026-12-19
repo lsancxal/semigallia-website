@@ -7,11 +7,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-if (function_exists('semigallia_section_enabled') && !semigallia_section_enabled('members')) {
-    return;
-}
-
-if (!function_exists('semigallia_members_for_front')) {
+if (!semigallia_section_enabled('members')) {
     return;
 }
 

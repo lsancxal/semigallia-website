@@ -86,7 +86,7 @@ Club content is edited in the WordPress admin under **Semigallia**. The editor g
 | Kontakti | Contacts copy, photograph, and contact details |
 | SEO iestatījumi | Homepage titles, meta descriptions, and social image |
 | Kļūdu lapas | Error and maintenance page copy |
-| Mājaslapas iestatījumi | Maintenance mode, loader preview, and the Back to Top button |
+| Mājaslapas iestatījumi | Maintenance mode, loader preview, the Back to Top button, and the related public labels |
 
 Header brand and tagline remain in Appearance → Customize. Each homepage section can be shown or hidden from its own administration screen. Saving visibility does not change that section’s other fields.
 
@@ -94,7 +94,7 @@ The **Semigallia satura pārvaldnieks** role can edit homepage content, member r
 
 Fictional local members are created only from **Semigallia → Testa biedri** while `WP_ENVIRONMENT_TYPE` is `local`. That page is not registered in other environments.
 
-The Back to Top button is enabled by default. An administrator can hide it with **Rādīt pogu atgriešanai lapas sākumā** on Mājaslapas iestatījumi.
+The Back to Top button is enabled by default. An administrator can hide it with **Rādīt pogu atgriešanai lapas sākumā** on Mājaslapas iestatījumi. The same screen stores the button label and the loader status text in Latvian and English.
 
 ## What Git stores
 
@@ -167,6 +167,8 @@ The focused tests need the running WordPress container:
 docker compose cp tests/run.php wordpress:/tmp/semigallia-tests.php
 docker compose exec -T wordpress php /tmp/semigallia-tests.php
 ```
+
+GitHub Actions runs a PHP 8.3 syntax check for the theme, the club plugin, and the focused tests. The WordPress tests still run locally, because they need the installed site.
 
 ## GitHub
 

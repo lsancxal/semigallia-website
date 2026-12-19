@@ -207,7 +207,6 @@ function semigallia_hide_disabled_section_menu_items(array $items): array
 
     if (
         semigallia_section_enabled('members')
-        && function_exists('semigallia_members_for_front')
         && semigallia_members_for_front() === array()
         && !in_array('semigallia-nav-members', $remove, true)
     ) {

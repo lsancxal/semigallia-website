@@ -241,7 +241,7 @@ function semigallia_admin_assets(string $hook_suffix): void
         'semigallia-admin',
         plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
         array(),
-        '0.4.5'
+        semigallia_plugin_asset_version('assets/admin.css')
     );
 
     if (!in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-contacts', 'semigallia_page_semigallia-seo'), true)) {
@@ -253,7 +253,7 @@ function semigallia_admin_assets(string $hook_suffix): void
         'semigallia-admin',
         plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
         array('jquery'),
-        '0.3.1',
+        semigallia_plugin_asset_version('assets/admin.js'),
         true
     );
 }

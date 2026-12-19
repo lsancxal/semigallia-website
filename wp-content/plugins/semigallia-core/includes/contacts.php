@@ -285,6 +285,48 @@ function semigallia_contacts_icon(string $type): string
 }
 
 /**
+ * Tags used by the contact icons.
+ *
+ * @return array<string, array<string, bool>>
+ */
+function semigallia_contacts_icon_allowed_html(): array
+{
+    return array(
+        'svg' => array(
+            'class' => true,
+            'viewbox' => true,
+            'aria-hidden' => true,
+            'focusable' => true,
+        ),
+        'rect' => array(
+            'x' => true,
+            'y' => true,
+            'width' => true,
+            'height' => true,
+            'rx' => true,
+            'fill' => true,
+            'stroke' => true,
+            'stroke-width' => true,
+        ),
+        'path' => array(
+            'd' => true,
+            'fill' => true,
+            'stroke' => true,
+            'stroke-width' => true,
+            'stroke-linejoin' => true,
+        ),
+        'circle' => array(
+            'cx' => true,
+            'cy' => true,
+            'r' => true,
+            'fill' => true,
+            'stroke' => true,
+            'stroke-width' => true,
+        ),
+    );
+}
+
+/**
  * Contacts administration page.
  */
 function semigallia_render_contacts_page(): void
@@ -303,47 +345,47 @@ function semigallia_render_contacts_page(): void
     <div class="wrap semigallia-admin">
         <h1>Kontakti</h1>
         <p>Šeit varat mainīt kontaktu sadaļas virsrakstu un aprakstu abās valodās. Fotogrāfija un kontaktinformācija ir kopīga. Izslēgts slēdzis paslēpj kontaktu, bet saglabāto vērtību nedzēš.</p>
-        <?php semigallia_admin_notices(); ?>
+        <?php
+        semigallia_admin_notices(
+            array(
+                'email' => array('notice-error', 'E-pasta adrese nav derīga. Pārējās izmaiņas ir saglabātas, bet e-pasts nav nomainīts.'),
+                'facebook' => array('notice-error', 'Facebook saitei jābūt https adresē facebook.com. Pārējās izmaiņas ir saglabātas, bet Facebook saite nav nomainīta.'),
+                'instagram' => array('notice-error', 'Instagram saitei jābūt https adresē instagram.com. Pārējās izmaiņas ir saglabātas, bet Instagram saite nav nomainīta.'),
+                'phone' => array('notice-error', 'Tālruņa numurā drīkst būt cipari, atstarpes, plusa zīme un iekavas. Pārējās izmaiņas ir saglabātas, bet numurs nav nomainīts.'),
+            )
+        );
+        ?>
         <?php semigallia_render_section_visibility_form('contacts'); ?>
-        <?php if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'email') : ?>
-            <div class="notice notice-error"><p>E-pasta adrese nav derīga. Pārējās izmaiņas ir saglabātas, bet e-pasts nav nomainīts.</p></div>
-        <?php endif; ?>
-        <?php if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'facebook') : ?>
-            <div class="notice notice-error"><p>Facebook saitei jābūt https adresē facebook.com. Pārējās izmaiņas ir saglabātas, bet Facebook saite nav nomainīta.</p></div>
-        <?php endif; ?>
-        <?php if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'instagram') : ?>
-            <div class="notice notice-error"><p>Instagram saitei jābūt https adresē instagram.com. Pārējās izmaiņas ir saglabātas, bet Instagram saite nav nomainīta.</p></div>
-        <?php endif; ?>
-        <?php if (isset($_GET['semigallia_notice']) && sanitize_key(wp_unslash($_GET['semigallia_notice'])) === 'phone') : ?>
-            <div class="notice notice-error"><p>Tālruņa numurā drīkst būt cipari, atstarpes, plusa zīme un iekavas. Pārējās izmaiņas ir saglabātas, bet numurs nav nomainīts.</p></div>
-        <?php endif; ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_contacts', 'semigallia_contacts_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_contacts">
-            <table class="form-table" role="presentation">
-                <?php foreach (array('lv' => 'Sadaļas virsraksts (LV)', 'en' => 'Sadaļas virsraksts (EN)') as $language => $label) : ?>
-                    <tr>
-                        <th scope="row"><label for="semigallia-contacts-title-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
-                        <td><input class="regular-text" type="text" name="contacts[title][<?php echo esc_attr($language); ?>]" id="semigallia-contacts-title-<?php echo esc_attr($language); ?>" value="<?php echo esc_attr(semigallia_admin_value('contacts', 'title', $language, 'contacts_title')); ?>"></td>
-                    </tr>
-                <?php endforeach; ?>
-                <?php foreach (array('lv' => 'Apraksts (LV)', 'en' => 'Apraksts (EN)') as $language => $label) : ?>
-                    <tr>
-                        <th scope="row"><label for="semigallia-contacts-intro-<?php echo esc_attr($language); ?>"><?php echo esc_html($label); ?></label></th>
-                        <td><textarea class="large-text" rows="4" name="contacts[intro][<?php echo esc_attr($language); ?>]" id="semigallia-contacts-intro-<?php echo esc_attr($language); ?>"><?php echo esc_textarea(semigallia_admin_value('contacts', 'intro', $language, 'contacts_intro')); ?></textarea></td>
-                    </tr>
-                <?php endforeach; ?>
-            </table>
+            <?php
+            semigallia_render_language_fields(
+                'contacts',
+                array(
+                    'title' => array('Sadaļas virsraksts', 'text'),
+                    'intro' => array('Apraksts', 'textarea'),
+                ),
+                static function (string $name, string $language): string {
+                    $key = $name === 'title' ? 'contacts_title' : 'contacts_intro';
 
+                    return semigallia_admin_value('contacts', $name, $language, $key);
+                },
+                'semigallia-contacts'
+            );
+            ?>
+
+            <div data-semigallia-media data-semigallia-media-title="Izvēlieties kontaktu fotogrāfiju" data-semigallia-media-button="Izmantot šo attēlu">
             <h2>Fotogrāfija</h2>
             <p class="description">Fotogrāfija ir kopīga abām valodām. Ja attēlu noņemat, publiskajā lapā atgriežas pagaidu attēls.</p>
-            <input type="hidden" name="contacts[image_id]" id="semigallia-contact-image" value="<?php echo esc_attr((string) $settings['image_id']); ?>">
+            <input type="hidden" name="contacts[image_id]" id="semigallia-contact-image" value="<?php echo esc_attr((string) $settings['image_id']); ?>" data-semigallia-media-input>
             <p>
-                <button type="button" class="button semigallia-contact-select">Izvēlēties attēlu</button>
-                <button type="button" class="button semigallia-contact-remove" <?php echo $settings['image_id'] ? '' : 'hidden'; ?>>Noņemt attēlu</button>
+                <button type="button" class="button semigallia-contact-select" data-semigallia-media-select>Izvēlēties attēlu</button>
+                <button type="button" class="button semigallia-contact-remove" data-semigallia-media-remove <?php echo $settings['image_id'] ? '' : 'hidden'; ?>>Noņemt attēlu</button>
             </p>
             <div class="semigallia-preview-frame semigallia-preview-frame--contact">
-                <img id="semigallia-contact-preview" alt="" src="<?php echo esc_url($preview ? $preview : ''); ?>" <?php echo $preview ? '' : 'hidden'; ?>>
+                <img id="semigallia-contact-preview" alt="" src="<?php echo esc_url($preview ? $preview : ''); ?>" <?php echo $preview ? '' : 'hidden'; ?> data-semigallia-media-preview>
+            </div>
             </div>
 
             <h2>Kontaktinformācija</h2>
@@ -442,15 +484,10 @@ function semigallia_save_contacts(): void
         )
     );
 
-    wp_safe_redirect(
-        add_query_arg(
-            array(
-                'page' => 'semigallia-contacts',
-                'semigallia_notice' => $notice,
-            ),
-            admin_url('admin.php')
-        )
-    );
-    exit;
+    if ($image_id) {
+        semigallia_optimize_saved_image($image_id);
+    }
+
+    semigallia_admin_redirect('semigallia-contacts', $notice);
 }
 add_action('admin_post_semigallia_save_contacts', 'semigallia_save_contacts');

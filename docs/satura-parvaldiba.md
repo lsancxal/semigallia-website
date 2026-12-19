@@ -27,6 +27,7 @@ Kreisajā kolonnā ir latviešu teksts, labajā — angļu teksts. Varat mainīt
 - sadaļas virsrakstu,
 - aprakstu,
 - attēla aprakstu cilvēkiem, kuri attēlu neredz,
+- attēla vietturā redzamo tekstu, ja fotogrāfija nav izvēlēta,
 - pirmās pogas nosaukumu,
 - otrās pogas nosaukumu.
 
@@ -123,7 +124,7 @@ Sākumlapas sadaļa `#events` rāda ne vairāk kā trīs tuvākos publicētos pa
 
 ### Sadaļas virsraksts
 
-Lapas augšā, pirms pogu tekstiem, ir **Sadaļas virsraksts (LV)** un **Sadaļas virsraksts (EN)**. Nospiediet **Saglabāt virsrakstu**. Tas maina tikai virsrakstu «Kur mūs satikt?» publiskajā lapā. Izvēlnes punkts **Pasākumi** paliek atsevišķi. Ja lauks ir tukšs, paliek sākotnējais virsraksts. Garāks teksts pāriet jaunā rindā un paliek starp ornamentiem.
+Lapas augšā, pirms pogu tekstiem, ir sadaļas teksti latviešu un angļu valodā: virsraksts, ievads, paziņojums, ja aktuālu pasākumu nav, un statuss **Notiek šobrīd**. Nospiediet **Saglabāt sadaļas tekstus**. Tas maina tikai pasākumu sadaļas tekstus publiskajā lapā. Izvēlnes punkts **Pasākumi** paliek atsevišķi. Ja lauks ir tukšs, paliek sākotnējais teksts. Garāks virsraksts pāriet jaunā rindā un paliek starp ornamentiem.
 
 ### Pogu teksti
 
@@ -175,6 +176,7 @@ Visi saglabātie dati ir vienā WordPress opcijā `semigallia_content`:
 - `hero.title.lv`, `hero.title.en`
 - `hero.text.lv`, `hero.text.en`
 - `hero.alt.lv`, `hero.alt.en`
+- `hero.placeholder.lv`, `hero.placeholder.en`
 - `hero.primary_label.lv`, `hero.primary_label.en`
 - `hero.secondary_label.lv`, `hero.secondary_label.en`
 - `hero.image_id` — multivides bibliotēkas pielikuma ID, nevis tieša saite
@@ -184,7 +186,9 @@ Visi saglabātie dati ir vienā WordPress opcijā `semigallia_content`:
 - `members.title.lv`, `members.title.en` — biedru sadaļas virsraksts
 - `members.more.lv`, `members.more.en`, `members.less.lv`, `members.less.en` — biedru izvēršanas un sakļaušanas pogas
 - `events.title.lv`, `events.title.en` — pasākumu sadaļas virsraksts
+- `events.intro.lv`, `events.intro.en`, `events.empty.lv`, `events.empty.en`, `events.now.lv`, `events.now.en` — pasākumu ievads, tukšās sadaļas paziņojums un statuss
 - `events.more.lv`, `events.more.en`, `events.less.lv`, `events.less.en` — pasākumu izvēršanas un sakļaušanas pogas
+- `site.back_to_top.lv`, `site.back_to_top.en`, `site.loader_status.lv`, `site.loader_status.en` — pogas un ielādes paziņojuma teksti
 - `instagram.enabled` — `1` vai `0`; kamēr grupa nav saglabāta, sadaļa ir redzama
 - `instagram.title.lv`, `instagram.title.en`, `instagram.intro.lv`, `instagram.intro.en`, `instagram.button.lv`, `instagram.button.en`
 - `instagram.url` — tikai `https://www.instagram.com/` vai `https://instagram.com/` adrese

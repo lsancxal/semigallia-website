@@ -76,15 +76,6 @@ function semigallia_save_navigation(): void
 
     semigallia_save_content_group('navigation', $group);
 
-    wp_safe_redirect(
-        add_query_arg(
-            array(
-                'page' => 'semigallia-navigation',
-                'semigallia_notice' => 'saved',
-            ),
-            admin_url('admin.php')
-        )
-    );
-    exit;
+    semigallia_admin_redirect('semigallia-navigation', 'saved');
 }
 add_action('admin_post_semigallia_save_navigation', 'semigallia_save_navigation');

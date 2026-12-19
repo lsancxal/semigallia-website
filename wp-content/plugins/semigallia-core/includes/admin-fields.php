@@ -69,28 +69,103 @@ function semigallia_admin_field_label(string $label, string $name, string $langu
 }
 
 /**
- * Success and validation messages for the current screen.
+ * Cache-bust a plugin asset from its modification time.
  */
-function semigallia_admin_notices(): void
+function semigallia_plugin_asset_version(string $relative_path): string
+{
+    $path = plugin_dir_path(SEMIGALLIA_CORE_FILE) . ltrim($relative_path, '/');
+    $modified = is_file($path) ? filemtime($path) : false;
+
+    return $modified ? (string) $modified : '0.1.0';
+}
+
+/**
+ * Return to one Semigallia administration screen.
+ *
+ * @param array<string, string> $args
+ */
+function semigallia_admin_redirect(string $page, string $notice, array $args = array()): void
+{
+    $query = array_merge(
+        array(
+            'page' => $page,
+            'semigallia_notice' => $notice,
+        ),
+        $args
+    );
+    wp_safe_redirect(add_query_arg($query, admin_url('admin.php')));
+    exit;
+}
+
+/**
+ * Two language columns with the same field order.
+ *
+ * @param array<string, array{0: string, 1: string, 2?: string}> $fields
+ * @param callable(string, string): string $value_for
+ */
+function semigallia_render_language_fields(string $group, array $fields, callable $value_for, string $id_prefix): void
+{
+    ?>
+    <div class="semigallia-languages">
+        <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
+            <section class="semigallia-language">
+                <h2><?php echo esc_html($heading); ?></h2>
+                <table class="form-table" role="presentation">
+                    <?php foreach ($fields as $name => $field) : ?>
+                        <?php
+                        $value = $value_for($name, $language);
+                        $input_id = $id_prefix . '-' . $name . '-' . $language;
+                        $count_id = isset($field[2]) ? $input_id . '-count' : '';
+                        ?>
+                        <tr>
+                            <th scope="row"><label for="<?php echo esc_attr($input_id); ?>"><?php echo esc_html(semigallia_admin_field_label($field[0], $name, $language)); ?></label></th>
+                            <td>
+                                <?php if ($field[1] === 'textarea') : ?>
+                                    <textarea name="<?php echo esc_attr($group); ?>[<?php echo esc_attr($name); ?>][<?php echo esc_attr($language); ?>]" id="<?php echo esc_attr($input_id); ?>" rows="5" class="large-text"<?php echo $count_id !== '' ? ' data-semigallia-count="' . esc_attr($count_id) . '"' : ''; ?>><?php echo esc_textarea($value); ?></textarea>
+                                <?php else : ?>
+                                    <input type="text" name="<?php echo esc_attr($group); ?>[<?php echo esc_attr($name); ?>][<?php echo esc_attr($language); ?>]" id="<?php echo esc_attr($input_id); ?>" value="<?php echo esc_attr($value); ?>" class="<?php echo $name === 'button_url' ? 'large-text' : 'regular-text'; ?>"<?php echo $count_id !== '' ? ' data-semigallia-count="' . esc_attr($count_id) . '"' : ''; ?>>
+                                <?php endif; ?>
+                                <?php if ($count_id !== '') : ?>
+                                    <p class="description"><span id="<?php echo esc_attr($count_id); ?>">0</span> rakstzīmes. Ieteicamais garums: <?php echo esc_html($field[2]); ?>.</p>
+                                <?php endif; ?>
+                                <?php if ($name === 'button_url') : ?>
+                                    <p class="description">Iekšēja saite, piemēram / vai /lapa, vai pilna http/https adrese.</p>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </table>
+            </section>
+        <?php endforeach; ?>
+    </div>
+    <?php
+}
+
+/**
+ * Success and validation messages for the current screen.
+ *
+ * @param array<string, array{0: string, 1: string}> $extra Notice key to CSS class and message.
+ */
+function semigallia_admin_notices(array $extra = array()): void
 {
     if (!isset($_GET['semigallia_notice'])) {
         return;
     }
 
     $notice = sanitize_key(wp_unslash($_GET['semigallia_notice']));
-    if ($notice === 'saved') {
-        echo '<div class="notice notice-success is-dismissible"><p>Izmaiņas ir saglabātas.</p></div>';
+    $messages = array_merge(
+        array(
+            'saved' => array('notice-success', 'Izmaiņas ir saglabātas.'),
+            'image' => array('notice-error', 'Izvēlētais fails nav derīgs attēls. Teksts ir saglabāts, bet attēls nav nomainīts.'),
+            'webp' => array('notice-warning', 'Hero attēls ir saglabāts, bet WebP variantus neizdevās izveidot. Vietnē paliek iepriekšējais attēla formāts, un saites uz tukšiem failiem nav pievienotas.'),
+        ),
+        $extra
+    );
+    if (!isset($messages[$notice])) {
         return;
     }
 
-    if ($notice === 'image') {
-        echo '<div class="notice notice-error is-dismissible"><p>Izvēlētais fails nav derīgs attēls. Teksts ir saglabāts, bet attēls nav nomainīts.</p></div>';
-        return;
-    }
-
-    if ($notice === 'webp') {
-        echo '<div class="notice notice-warning is-dismissible"><p>Hero attēls ir saglabāts, bet WebP variantus neizdevās izveidot. Vietnē paliek iepriekšējais attēla formāts, un saites uz tukšiem failiem nav pievienotas.</p></div>';
-    }
+    echo '<div class="notice ' . esc_attr($messages[$notice][0]) . ' is-dismissible"><p>' . esc_html($messages[$notice][1]) . '</p></div>';
 }
 
 /**
