@@ -32,6 +32,16 @@ function semigallia_seo_robots(array $robots): array
 add_filter('wp_robots', 'semigallia_seo_robots');
 
 /**
+ * WordPress 7.2 can send /?random to a random public post.
+ * This site has no public posts, and Hello world is not club content.
+ */
+function semigallia_disable_random_content_redirects(): bool
+{
+    return false;
+}
+add_filter('wp_enable_random_content_redirect', 'semigallia_disable_random_content_redirects');
+
+/**
  * Keep the virtual robots.txt aligned with the environment.
  *
  * @param string $output

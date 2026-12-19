@@ -12,9 +12,9 @@ English homepage text is still largely a placeholder. Polylang is not installed.
 
 | Piece | Version |
 | --- | --- |
-| WordPress image | `wordpress:7.1.5-php8.3-apache` |
+| WordPress image | `wordpress:7.2.0-php8.5-apache` |
 | MariaDB image | `mariadb:11.8.10` (11.8 LTS line) |
-| PHP | 8.3 |
+| PHP | 8.5 |
 | Web server | Apache |
 | Compose file | `compose.yaml` |
 | Local URL | http://localhost:8080 |
@@ -146,6 +146,8 @@ docker compose pull
 docker compose up -d
 ```
 
+Recreating the WordPress container updates PHP and Apache. WordPress core already stored in the named volume stays unchanged until those files are copied from the new image, excluding `wp-content` and `wp-config.php`, and the database upgrade is run.
+
 The hero photograph is chosen in **Semigallia → Hero sadaļa**. Saving a JPEG, PNG, or WebP upload also prepares WebP versions for the public page. The original upload is kept.
 
 Local static files under `wp-content` use `Cache-Control: public, max-age=604800`. The same files use `public, max-age=31536000, immutable` when the URL contains `ver=`. That policy is not applied to HTML, `wp-admin`, the REST API, or maintenance responses. The local rules are in `docker/apache/favicon.conf`. Production hosting needs the same static-file rules.
@@ -168,7 +170,7 @@ docker compose cp tests/run.php wordpress:/tmp/semigallia-tests.php
 docker compose exec -T wordpress php /tmp/semigallia-tests.php
 ```
 
-GitHub Actions runs a PHP 8.3 syntax check for the theme, the club plugin, and the focused tests. The WordPress tests still run locally, because they need the installed site.
+GitHub Actions runs a PHP 8.5 syntax check for the theme, the club plugin, and the focused tests. The WordPress tests still run locally, because they need the installed site.
 
 ## GitHub
 

@@ -109,6 +109,7 @@ semigallia_assert_same('Lapa ielādējas', semigallia_content_default('loader_st
 $_GET['lang'] = 'en';
 semigallia_assert_same(true, str_contains(semigallia_seo_language_url('en'), 'lang=en'), 'the English homepage address keeps the language query');
 semigallia_assert_same(true, str_contains(semigallia_seo_language_url('lv'), 'lang=lv'), 'the Latvian homepage address keeps the language query');
+semigallia_assert_same(false, wp_is_random_content_redirect_enabled(), 'WordPress random content redirects stay off');
 
 if ($semigallia_failures > 0) {
     fwrite(STDERR, $semigallia_failures . " check(s) failed.\n");

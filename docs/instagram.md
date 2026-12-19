@@ -11,7 +11,7 @@ WordPress attēlā nav WP-CLI. Atkārtotai uzstādīšanai:
 1. Atveriet `http://localhost:8080/wp-admin/plugin-install.php`.
 2. Meklējiet **Smash Balloon Social Photo Feed**.
 3. Uzstādiet un aktivizējiet spraudni no WordPress.org. Identifikators ir `instagram-feed`.
-4. Pārbaudiet, ka WordPress ir vismaz 6.7 un PHP vismaz 8.3. Lokālais attēls ir `wordpress:7.1.5-php8.3-apache`. Pārbaudītā spraudņa versija ir 6.17.2.
+4. Pārbaudiet, ka WordPress ir vismaz 6.7 un PHP vismaz 8.5. Lokālais attēls ir `wordpress:7.2.0-php8.5-apache`. Pārbaudītā spraudņa versija ir 6.18.0.
 
 ## Konta pieslēgšana
 

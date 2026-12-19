@@ -14,7 +14,7 @@
     <arg value="sp"/>
 
     <config name="minimum_supported_wp_version" value="6.7"/>
-    <config name="testVersion" value="8.3-"/>
+    <config name="testVersion" value="8.5-"/>
 
     <rule ref="WordPress"/>
     <rule ref="WordPress.WP.Capabilities">

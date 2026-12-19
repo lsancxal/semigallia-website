@@ -4,7 +4,7 @@
  * Description: Club content management for Semigallia, including Hero, About, club members, events, and contacts.
  * Version: 0.4.0
  * Requires at least: 6.7
- * Requires PHP: 8.3
+ * Requires PHP: 8.5
  * Author: Semigallia
  * Text Domain: semigallia-core
  */
