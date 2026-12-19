@@ -4,7 +4,9 @@ Local WordPress development for the Semigallia historical reenactment club.
 
 The production site at [semigallia.lv](https://semigallia.lv/) is not part of this project and must not be changed from here.
 
-This phase prepares the repository, the custom theme and plugin folders, and a local WordPress + MariaDB stack. The landing page design is not implemented yet.
+The local site is installed. The Semigallia theme and the Semigallia Core plugin are active. The homepage currently includes the header, navigation, language switcher, hero, About, club members, events, Instagram, contacts, footer, and a Back to Top button. Hero and About are approved. The next homepage section waits until Contacts is approved.
+
+English homepage text is still largely a placeholder. Polylang is not installed. The language switcher uses `?lang=lv` and `?lang=en`. An explicit choice is stored in the first-party `semigallia_lang` cookie. Latvian is the fallback. The crawlable homepage addresses are `/?lang=lv` and `/?lang=en`.
 
 ## Stack
 
@@ -17,17 +19,9 @@ This phase prepares the repository, the custom theme and plugin folders, and a l
 | Compose file | `compose.yaml` |
 | Local URL | http://localhost:8080 |
 
-Docker Engine 29.2.1 and Docker Compose v5.0.2 run inside WSL Ubuntu. Windows does not have a Docker CLI. Run the commands below in that Ubuntu environment.
+Docker Engine and Docker Compose run inside WSL Ubuntu. Windows does not have a Docker CLI. Run the commands below in that Ubuntu environment.
 
-`%UserProfile%\.wslconfig` uses `networkingMode=nat` and `vmIdleTimeout=-1`. Mirrored networking on this computer was shutting Ubuntu down while the WordPress containers were running, which made the browser report that localhost refused the connection.
-
-This WSL version also stops Docker after the last Ubuntu terminal closes. Keep one session open while you use the site:
-
-```bash
-wsl -d Ubuntu -- bash -lc "exec sleep infinity"
-```
-
-A session is already running for the current setup. After a Windows restart, run that command again, then `docker compose up -d`.
+`%UserProfile%\.wslconfig` sets `networkingMode=nat`, `vmIdleTimeout=-1`, and `instanceIdleTimeout=-1`. Those settings apply only after `wsl --shutdown`. After a Windows restart, start Ubuntu and run `docker compose up -d` from the project directory.
 
 ## First-time setup
 
@@ -47,14 +41,15 @@ docker compose up -d
 docker compose ps
 ```
 
-Open http://localhost:8080. The official WordPress image writes the database settings into `wp-config.php`, so the installer asks for the site title and an administrator account. Choose that administrator yourself. It is not stored in Git.
+Open http://localhost:8080. On a new volume, the WordPress installer asks for the site title and an administrator account. Choose that administrator yourself. It is not stored in Git.
 
-After installation:
+After a fresh installation:
 
 1. In Appearance → Themes, activate **Semigallia**.
 2. In Plugins, activate **Semigallia Core**.
+3. Install and activate the free **Smash Balloon Social Photo Feed** plugin (`instagram-feed`). It lives in the WordPress Docker volume, not in Git. See `docs/instagram.md`.
 
-The theme shows a short scaffold message. Navigation, the hero, member cards, and Instagram are later work.
+The current local volume already has WordPress, the theme, Semigallia Core, and the Instagram plugin installed.
 
 ## Start and stop
 
@@ -70,21 +65,52 @@ docker compose logs -f wordpress
 
 `docker compose down` stops and removes the containers. It leaves the named volumes `semigallia_db_data` and `semigallia_wordpress_data` in place.
 
-`docker compose down -v` deletes those volumes, including the local database, WordPress core, and uploads. Do not use it unless you intend to wipe the local site.
+`docker compose down -v` deletes those volumes, including the local database, WordPress core, uploads, and the Instagram plugin. Do not use it unless you intend to wipe the local site.
 
 The database port is not published. WordPress is published on port 8080 inside Ubuntu, and Windows opens it at http://localhost:8080.
+
+The WordPress container health check requests `http://127.0.0.1/` from inside the container and can report `unhealthy` even while http://localhost:8080 returns the site.
+
+## Content administration
+
+Club content is edited in the WordPress admin under **Semigallia**. The editor guide is `docs/satura-parvaldiba.md`.
+
+| Screen | What it edits |
+| --- | --- |
+| Hero sadaļa | Hero heading, text, buttons, and photograph |
+| Par Semigallia | About heading and text |
+| Navigācija | Navigation labels |
+| Kluba biedri | Member records, section heading, and expand labels |
+| Pasākumi | Event records, section heading, and expand labels |
+| Instagram | Instagram copy, visibility, profile URL, and feed id |
+| Kontakti | Contacts copy, photograph, and contact details |
+| SEO iestatījumi | Homepage titles, meta descriptions, and social image |
+| Kļūdu lapas | Error and maintenance page copy |
+| Mājaslapas iestatījumi | Maintenance mode, loader preview, and the Back to Top button |
+
+Header brand and tagline remain in Appearance → Customize. Each homepage section can be shown or hidden from its own administration screen. Saving visibility does not change that section’s other fields.
+
+The **Semigallia satura pārvaldnieks** role can edit homepage content, member records, event records, and media. It cannot edit themes, plugins, users, or site settings. SEO settings, error pages, and Mājaslapas iestatījumi require an administrator.
+
+Fictional local members are created only from **Semigallia → Testa biedri** while `WP_ENVIRONMENT_TYPE` is `local`. That page is not registered in other environments.
+
+The Back to Top button is enabled by default. An administrator can hide it with **Rādīt pogu atgriešanai lapas sākumā** on Mājaslapas iestatījumi.
 
 ## What Git stores
 
 | Path | Role |
 | --- | --- |
-| `wp-content/themes/semigallia/` | Custom theme. Design files are still a scaffold. |
-| `wp-content/plugins/semigallia-core/` | Club functionality plugin. Member profiles come later. |
+| `wp-content/themes/semigallia/` | Custom theme, section styles, and front-end scripts. |
+| `wp-content/plugins/semigallia-core/` | Club content, members, events, contacts, SEO, and site settings. |
 | `compose.yaml` | Local WordPress and MariaDB services. |
+| `docker/` | Local PHP upload limits and Apache cache and maintenance rules. |
+| `docs/` | Design notes, content administration, Instagram setup, and image caching. |
 | `.env.example` | Harmless environment template. |
 | `.env` | Local secrets. Not committed. |
 
-WordPress core, `wp-config.php`, uploads, and the database live in Docker volumes.
+WordPress core, `wp-config.php`, uploads, the database, and the Smash Balloon plugin live in Docker volumes. Generated front-page stylesheets in `wp-content/themes/semigallia/assets/css/build/` are also ignored.
+
+Never commit `.env`, database dumps, API keys, or account passwords.
 
 ## Backups
 
@@ -111,7 +137,7 @@ docker compose exec -T db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD"
 
 Stop the stack before moving or copying the Docker volumes themselves.
 
-## Images and updates
+## Images, caching, and updates
 
 The image tags are pinned on purpose. Do not switch them to `latest`. Before changing a tag, back up the database and read the WordPress and MariaDB release notes. Update one service at a time:
 
@@ -120,14 +146,14 @@ docker compose pull
 docker compose up -d
 ```
 
-## Group photo
+The hero photograph is chosen in **Semigallia → Hero sadaļa**. Saving a JPEG, PNG, or WebP upload also prepares WebP versions for the public page. The original upload is kept.
 
-The temporary hero image is not in the repository yet. When the file is available, save it as:
+Local static files under `wp-content` use `Cache-Control: public, max-age=604800`. The same files use `public, max-age=31536000, immutable` when the URL contains `ver=`. That policy is not applied to HTML, `wp-admin`, the REST API, or maintenance responses. The local rules are in `docker/apache/favicon.conf`. Production hosting needs the same static-file rules.
 
-`wp-content/themes/semigallia/assets/images/hero.webp`
-
-Keep every person in the frame. Do not crop the group photo to create the hero image.
+`development` and `staging` environments send `noindex` and disallow crawling. The local environment does not. Production must leave **Settings → Reading → Discourage search engines from indexing this site** unchecked.
 
 ## GitHub
 
-The proposed private repository is `semigallia-website`, with the description “Semigallia historical reenactment club website”. It was not created in this setup step. SSH authentication on this machine already succeeds as GitHub user `lsancxal`, and `lsancxal/semigallia-website` did not exist at setup time. Creating the repository and pushing the first commit still needs your permission.
+The repository is [lsancxal/semigallia-website](https://github.com/lsancxal/semigallia-website). The current branch is `main`.
+
+WSL Ubuntu can push to that repository over SSH. Windows Git on this machine currently reaches GitHub, but it does not offer an SSH key that GitHub accepts, so pushes from PowerShell fail with `Permission denied (publickey)`.
