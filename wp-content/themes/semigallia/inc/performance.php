@@ -130,6 +130,9 @@ function semigallia_front_style_files(): array
         $critical[] = 'hero.css';
     }
     $critical[] = 'loader.css';
+    if (!function_exists('semigallia_back_to_top_enabled') || semigallia_back_to_top_enabled()) {
+        $critical[] = 'back-to-top.css';
+    }
 
     $deferred = array();
     if ($enabled('about')) {

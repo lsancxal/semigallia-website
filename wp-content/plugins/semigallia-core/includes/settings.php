@@ -28,7 +28,7 @@ function semigallia_loader_preview_durations(): array
 /**
  * Saved website settings with defaults for keys that have never been stored.
  *
- * @return array{maintenance: bool, loader_preview: bool, loader_preview_duration: string}
+ * @return array{maintenance: bool, loader_preview: bool, loader_preview_duration: string, back_to_top: bool}
  */
 function semigallia_site_settings(): array
 {
@@ -46,7 +46,16 @@ function semigallia_site_settings(): array
         'maintenance' => !empty($stored['maintenance']),
         'loader_preview' => !empty($stored['loader_preview']),
         'loader_preview_duration' => $duration,
+        'back_to_top' => !array_key_exists('back_to_top', $stored) || !empty($stored['back_to_top']),
     );
+}
+
+/**
+ * Whether the homepage shows the back to top button. A missing setting stays on.
+ */
+function semigallia_back_to_top_enabled(): bool
+{
+    return semigallia_site_settings()['back_to_top'];
 }
 
 /**
@@ -227,6 +236,7 @@ function semigallia_render_site_settings_page(): void
     $maintenance = $settings['maintenance'];
     $loader_preview = $settings['loader_preview'];
     $loader_duration = $settings['loader_preview_duration'];
+    $back_to_top = $settings['back_to_top'];
     ?>
     <div class="wrap semigallia-admin">
         <h1>Mājaslapas iestatījumi</h1>
@@ -248,6 +258,16 @@ function semigallia_render_site_settings_page(): void
                             Tehniskās apkopes režīms
                         </label>
                         <p class="description">Ieslēdzot šo režīmu, mājaslapas apmeklētājiem tiks rādīta 503 lapa.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Poga atgriešanai lapas sākumā</th>
+                    <td>
+                        <input type="hidden" name="semigallia_site[back_to_top]" value="0">
+                        <label for="semigallia-back-to-top">
+                            <input type="checkbox" name="semigallia_site[back_to_top]" id="semigallia-back-to-top" value="1" <?php checked($back_to_top); ?>>
+                            Rādīt pogu atgriešanai lapas sākumā
+                        </label>
                     </td>
                 </tr>
                 <tr>
@@ -316,6 +336,7 @@ function semigallia_save_site_settings(): void
     $stored['maintenance'] = isset($posted['maintenance']) && (string) $posted['maintenance'] === '1';
     $stored['loader_preview'] = isset($posted['loader_preview']) && (string) $posted['loader_preview'] === '1';
     $stored['loader_preview_duration'] = $duration;
+    $stored['back_to_top'] = isset($posted['back_to_top']) && (string) $posted['back_to_top'] === '1';
     update_option('semigallia_site_settings', $stored, true);
     wp_cache_flush();
 
