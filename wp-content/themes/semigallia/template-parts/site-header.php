@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) {
 $language = semigallia_current_language();
 ?>
 <header class="site-header">
-    <div class="site-header__inner page-container">
+    <div class="site-header__inner">
         <a class="brand" href="<?php echo esc_url(semigallia_with_lang(home_url('/'))); ?>">
             <?php if (has_custom_logo()) : ?>
                 <?php
