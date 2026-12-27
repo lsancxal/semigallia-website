@@ -83,7 +83,7 @@ Club content is edited in the WordPress admin under **Semigallia**. The editor g
 | Kluba biedri | Member records, section heading, and expand labels |
 | Pasākumi | Event records, section heading, and expand labels |
 | Instagram | Instagram copy, visibility, profile URL, and feed id |
-| Mūsu draugi | Sponsor logos, website addresses, order, visibility, and section heading |
+| Sponsori | Sponsor logos, website addresses, order, visibility, and section heading |
 | Kontakti | Contacts copy, photograph, and contact details |
 | SEO iestatījumi | Homepage titles, meta descriptions, and social image |
 | Kļūdu lapas | Error and maintenance page copy |
