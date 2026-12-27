@@ -270,12 +270,12 @@ function semigallia_sponsor_meta_box($post): void
 
     wp_nonce_field('semigallia_save_sponsor', 'semigallia_sponsor_nonce');
     $logo_id = semigallia_sponsor_logo_id($post->ID);
-    $preview = $logo_id ? wp_get_attachment_image_url($logo_id, 'medium') : '';
+    $preview = $logo_id ? semigallia_uncropped_image_url($logo_id, 'semigallia-sponsor-320') : '';
     $url = get_post_meta($post->ID, '_semigallia_sponsor_url', true);
     $url = is_string($url) ? $url : '';
     $order = (int) $post->menu_order;
     ?>
-    <div class="semigallia-admin" data-semigallia-media data-semigallia-media-title="Izvēlieties drauga logotipu" data-semigallia-media-button="Izmantot šo logotipu">
+    <div class="semigallia-admin" data-semigallia-media data-semigallia-media-title="Izvēlieties drauga logotipu" data-semigallia-media-button="Izmantot šo logotipu" data-semigallia-media-preview-size="semigallia-sponsor-320">
         <p>Nosaukums tiek ievadīts laukā virs šī bloka. Tas paliek administrācijā un pieejamības nosaukumā, publiskajā lapā zem logotipa netiek rādīts. Logotips un vietnes adrese ir vienādi abās valodās.</p>
         <p>
             <label for="semigallia-sponsor-logo"><strong>Logotips</strong></label>
