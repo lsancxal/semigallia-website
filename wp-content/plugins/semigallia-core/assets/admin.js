@@ -13,6 +13,38 @@
 
         let frame = null;
 
+        function previewSource(attachment) {
+            const preferred = picker.getAttribute("data-semigallia-media-preview-size") || "";
+            if (!preferred) {
+                const size = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium : null;
+                return size ? size.url : attachment.url;
+            }
+
+            const sizes = attachment.sizes || {};
+            const full = sizes.full || {
+                url: attachment.url,
+                width: attachment.width,
+                height: attachment.height
+            };
+            const names = [preferred, "semigallia-sponsor-320", "semigallia-sponsor-240", "semigallia-sponsor-160", "medium", "large", "full"];
+            for (let i = 0; i < names.length; i += 1) {
+                const size = names[i] === "full" ? full : sizes[names[i]];
+                if (!size || !size.url) {
+                    continue;
+                }
+                if (full.width && full.height && size.width && size.height) {
+                    const fullRatio = full.width / full.height;
+                    const sizeRatio = size.width / size.height;
+                    if (Math.abs(fullRatio - sizeRatio) > 0.03) {
+                        continue;
+                    }
+                }
+                return size.url;
+            }
+
+            return attachment.url;
+        }
+
         function paintFocalPoint() {
             if (!focalX || !focalY) {
                 return;
@@ -40,8 +72,7 @@
                 frame.on("select", function () {
                     const attachment = frame.state().get("selection").first().toJSON();
                     input.value = String(attachment.id);
-                    const size = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium : null;
-                    preview.src = size ? size.url : attachment.url;
+                    preview.src = previewSource(attachment);
                     preview.hidden = false;
                     if (removeButton) {
                         removeButton.hidden = false;

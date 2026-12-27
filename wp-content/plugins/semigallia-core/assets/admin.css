@@ -50,13 +50,11 @@ body.post-type-semigallia_event #titlediv {
 }
 
 .semigallia-preview-frame--logo {
-    width: min(100%, 16rem);
-    aspect-ratio: 2 / 1;
+    width: fit-content;
+    max-width: min(100%, 16rem);
+    aspect-ratio: auto;
+    overflow: visible;
     background: #f6f7f7;
-}
-
-.semigallia-preview-frame--logo img {
-    object-fit: contain;
 }
 
 .semigallia-seo-share {
@@ -75,6 +73,15 @@ body.post-type-semigallia_event #titlediv {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.semigallia-preview-frame.semigallia-preview-frame--logo img {
+    width: auto;
+    height: auto;
+    max-width: min(100%, 16rem);
+    max-height: 8rem;
+    object-fit: contain;
+    background: transparent;
 }
 
 .semigallia-nav-item + .semigallia-nav-item {

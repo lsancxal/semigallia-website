@@ -257,6 +257,66 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
 add_filter('intermediate_image_sizes_advanced', 'semigallia_limit_image_sizes', 10, 3);
 
 /**
+ * Whether an image source keeps the original aspect ratio.
+ *
+ * @param array{0?: string, 1?: int|float, 2?: int|float}|false $src Candidate source.
+ * @param array{0?: string, 1?: int|float, 2?: int|float}|false $full Full-size source.
+ */
+function semigallia_image_src_is_uncropped($src, $full): bool
+{
+    if (!is_array($src) || empty($src[0]) || empty($src[1]) || empty($src[2])) {
+        return false;
+    }
+
+    if (!is_array($full) || empty($full[1]) || empty($full[2])) {
+        return true;
+    }
+
+    $full_ratio = (float) $full[1] / (float) $full[2];
+    $src_ratio = (float) $src[1] / (float) $src[2];
+
+    return abs($full_ratio - $src_ratio) <= 0.03;
+}
+
+/**
+ * URL of an uncropped attachment preview.
+ *
+ * The preferred size is used when that file exists and is not cropped. Smaller
+ * sponsor sizes, then medium and large, are fallbacks. Cropped thumbnails are
+ * skipped. The original file is used only when no smaller uncropped size exists.
+ */
+function semigallia_uncropped_image_url(int $attachment_id, string $preferred_size = 'medium'): string
+{
+    if ($attachment_id <= 0) {
+        return '';
+    }
+
+    $full = wp_get_attachment_image_src($attachment_id, 'full');
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    $available = is_array($metadata) && isset($metadata['sizes']) && is_array($metadata['sizes']) ? $metadata['sizes'] : array();
+    $candidates = array($preferred_size);
+    if (str_starts_with($preferred_size, 'semigallia-sponsor-')) {
+        $candidates[] = 'semigallia-sponsor-320';
+        $candidates[] = 'semigallia-sponsor-240';
+        $candidates[] = 'semigallia-sponsor-160';
+    }
+    $candidates[] = 'medium';
+    $candidates[] = 'large';
+
+    foreach (array_unique($candidates) as $size) {
+        if (empty($available[$size]['file'])) {
+            continue;
+        }
+        $src = wp_get_attachment_image_src($attachment_id, $size);
+        if (semigallia_image_src_is_uncropped($src, $full) && is_array($src)) {
+            return (string) $src[0];
+        }
+    }
+
+    return is_array($full) && !empty($full[0]) ? (string) $full[0] : '';
+}
+
+/**
  * Keep srcset candidates within the widest size the layout uses.
  */
 function semigallia_max_image_width(): int

@@ -111,6 +111,9 @@ semigallia_assert_same(true, semigallia_sponsor_valid_url('http://example.com'),
 semigallia_assert_same(false, semigallia_sponsor_valid_url('javascript:alert(1)'), 'a javascript sponsor address is rejected');
 semigallia_assert_same(false, semigallia_sponsor_valid_url('ftp://example.com'), 'an ftp sponsor address is rejected');
 semigallia_assert_same('', semigallia_sponsor_sanitize_url('not-a-url'), 'an invalid sponsor address is discarded');
+semigallia_assert_same(true, semigallia_image_src_is_uncropped(array('wide.webp', 320, 80), array('wide.png', 640, 160)), 'an uncropped sponsor preview keeps the original aspect ratio');
+semigallia_assert_same(false, semigallia_image_src_is_uncropped(array('square.webp', 150, 150), array('wide.png', 640, 160)), 'a cropped thumbnail is rejected for the sponsor preview');
+semigallia_assert_same('', semigallia_uncropped_image_url(0, 'semigallia-sponsor-320'), 'a missing sponsor logo has no preview URL');
 semigallia_assert_same('Lapa ielādējas', semigallia_content_default('loader_status', 'lv'), 'the loader status has a Latvian default');
 
 $_GET['lang'] = 'en';
