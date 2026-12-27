@@ -33,31 +33,39 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-width: 3rem;
-    min-height: 5.5rem;
-    padding: 0.75rem;
-    background: transparent;
+    min-width: 0;
+    aspect-ratio: 16 / 9;
+    padding: 1rem;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--color-on-bronze);
+    box-shadow:
+        0 1px 2px color-mix(in srgb, var(--color-heading) 0%, transparent),
+        0 2px 6px color-mix(in srgb, var(--color-heading) 0%, transparent);
     text-decoration: none;
-    transition: opacity 0.2s ease;
+    transition: box-shadow 200ms ease;
 }
 
 .sponsors__logo {
     display: block;
+    flex: 0 1 auto;
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 5.5rem;
+    max-height: 100%;
     object-fit: contain;
     object-position: center;
 }
 
 .sponsors__link:active {
-    opacity: 0.72;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-heading) 16%, transparent);
 }
 
 @media (hover: hover) {
     .sponsors__link:hover {
-        opacity: 0.82;
+        box-shadow:
+            0 1px 2px color-mix(in srgb, var(--color-heading) 18%, transparent),
+            0 2px 6px color-mix(in srgb, var(--color-heading) 12%, transparent);
     }
 }
 
@@ -72,12 +80,7 @@
     }
 
     .sponsors__link {
-        min-height: 6.25rem;
-        padding: 0.85rem;
-    }
-
-    .sponsors__logo {
-        max-height: 6.25rem;
+        padding: 1.25rem;
     }
 }
 
@@ -88,12 +91,7 @@
     }
 
     .sponsors__link {
-        min-height: 7rem;
-        padding: 1rem;
-    }
-
-    .sponsors__logo {
-        max-height: 7rem;
+        padding: 1.5rem;
     }
 }
 

@@ -242,7 +242,7 @@ Atveriet **Semigallia → Sponsori**. Sarakstā redzams logotips, nosaukums, vie
 
 1. Nospiediet **Pievienot sponsoru**.
 2. Laukā **Sponsora nosaukums** ierakstiet nosaukumu. Tas paliek administrācijā un pieejamības nosaukumā. Publiskajā lapā zem logotipa tas netiek rādīts.
-3. Nospiediet **Izvēlēties logotipu**, izvēlieties attēlu no bibliotēkas un nospiediet **Izmantot šo logotipu**.
+3. Nospiediet **Izvēlēties logotipu**, izvēlieties attēlu no bibliotēkas un nospiediet **Izmantot šo logotipu**. Zem pogas ir ieteikums: **Ieteicams izmantot PNG vai WebP formāta logotipu ar caurspīdīgu vai baltu fonu, bez liekām atstarpēm ap logotipu.** Citi pašlaik atbalstītie attēlu formāti joprojām ir atļauti.
 4. Ierakstiet vietnes adresi, kas sākas ar `http://` vai `https://`.
 5. Laukā **Secība** norādiet kārtas numuru. Mazāks skaitlis rādās agrāk.
 6. Statusā izvēlieties **Published** un nospiediet **Publish**.

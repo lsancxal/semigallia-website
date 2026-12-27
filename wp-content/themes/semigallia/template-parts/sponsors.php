@@ -31,7 +31,7 @@ $count = count($sponsors);
                 <li class="sponsors__item">
                     <a class="sponsors__link" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr($label); ?>">
                         <?php
-                        echo wp_get_attachment_image(
+                        $logo = wp_get_attachment_image(
                             $logo_id,
                             'semigallia-sponsor-320',
                             false,
@@ -40,9 +40,12 @@ $count = count($sponsors);
                                 'alt' => $name,
                                 'loading' => 'lazy',
                                 'decoding' => 'async',
-                                'sizes' => '(max-width: 767px) calc((90vw - 1.25rem) / 2), (max-width: 1099px) calc((90vw - 2.5rem) / 3), 220px',
+                                'sizes' => '(max-width: 767px) calc(((min(100vw - 1.5rem, 90vw) - 1.25rem) / 2) - 2rem), (max-width: 1099px) calc(((90vw - 2.5rem) / 3) - 2.5rem), calc(((90vw - 3.75rem) / 4) - 3rem)',
                             )
                         );
+                        // WordPress prefixes lazy-image sizes with auto, which stretches a
+                        // low-resolution logo to the card. Keep the layout sizes only.
+                        echo str_replace('sizes="auto, ', 'sizes="', $logo);
                         ?>
                     </a>
                 </li>
