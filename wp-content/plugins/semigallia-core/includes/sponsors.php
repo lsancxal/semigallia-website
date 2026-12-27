@@ -22,20 +22,20 @@ function semigallia_register_sponsor_type(): void
         SEMIGALLIA_SPONSOR_TYPE,
         array(
             'labels' => array(
-                'name' => 'Mūsu draugi',
-                'singular_name' => 'Draugs',
-                'add_new' => 'Pievienot draugu',
-                'add_new_item' => 'Pievienot draugu',
-                'edit_item' => 'Labot draugu',
-                'new_item' => 'Jauns draugs',
-                'view_item' => 'Skatīt draugu',
-                'search_items' => 'Meklēt draugus',
-                'not_found' => 'Draugu nav.',
-                'not_found_in_trash' => 'Miskastē draugu nav.',
-                'all_items' => 'Mūsu draugi',
-                'menu_name' => 'Mūsu draugi',
-                'item_published' => 'Draugs ir publicēts.',
-                'item_updated' => 'Draugs ir saglabāts.',
+                'name' => 'Sponsori',
+                'singular_name' => 'Sponsors',
+                'add_new' => 'Pievienot sponsoru',
+                'add_new_item' => 'Pievienot sponsoru',
+                'edit_item' => 'Labot sponsoru',
+                'new_item' => 'Jauns sponsors',
+                'view_item' => 'Skatīt sponsoru',
+                'search_items' => 'Meklēt sponsorus',
+                'not_found' => 'Sponsoru nav.',
+                'not_found_in_trash' => 'Miskastē sponsoru nav.',
+                'all_items' => 'Sponsori',
+                'menu_name' => 'Sponsori',
+                'item_published' => 'Sponsors ir publicēts.',
+                'item_updated' => 'Sponsors ir saglabāts.',
             ),
             'public' => false,
             'publicly_queryable' => false,
@@ -68,7 +68,7 @@ add_action('init', 'semigallia_register_sponsor_type');
 function semigallia_sponsor_title_placeholder(string $text, $post): string
 {
     if ($post instanceof WP_Post && $post->post_type === SEMIGALLIA_SPONSOR_TYPE) {
-        return 'Drauga nosaukums';
+        return 'Sponsora nosaukums';
     }
 
     return $text;
@@ -275,7 +275,7 @@ function semigallia_sponsor_meta_box($post): void
     $url = is_string($url) ? $url : '';
     $order = (int) $post->menu_order;
     ?>
-    <div class="semigallia-admin" data-semigallia-media data-semigallia-media-title="Izvēlieties drauga logotipu" data-semigallia-media-button="Izmantot šo logotipu" data-semigallia-media-preview-size="semigallia-sponsor-320">
+    <div class="semigallia-admin" data-semigallia-media data-semigallia-media-title="Izvēlieties sponsora logotipu" data-semigallia-media-button="Izmantot šo logotipu" data-semigallia-media-preview-size="semigallia-sponsor-320">
         <p>Nosaukums tiek ievadīts laukā virs šī bloka. Tas paliek administrācijā un pieejamības nosaukumā, publiskajā lapā zem logotipa netiek rādīts. Logotips un vietnes adrese ir vienādi abās valodās.</p>
         <p>
             <label for="semigallia-sponsor-logo"><strong>Logotips</strong></label>
@@ -309,7 +309,7 @@ function semigallia_sponsor_add_meta_box(): void
 {
     add_meta_box(
         'semigallia-sponsor-details',
-        'Drauga dati',
+        'Sponsora dati',
         'semigallia_sponsor_meta_box',
         SEMIGALLIA_SPONSOR_TYPE,
         'normal',
@@ -389,7 +389,7 @@ function semigallia_sponsor_admin_notice(): void
     delete_transient('semigallia_sponsor_notice_' . get_current_user_id());
 
     $messages = array(
-        'name' => 'Drauga nosaukums ir obligāts. Ieraksts palika melnraksts.',
+        'name' => 'Sponsora nosaukums ir obligāts. Ieraksts palika melnraksts.',
         'logo' => 'Logotips ir obligāts. Ieraksts palika melnraksts.',
         'url' => 'Vietnes adresei jābūt derīgai http vai https adresei. Ieraksts palika melnraksts.',
         'image' => 'Logotips netika pievienots, jo izvēlētais fails nav attēls.',
@@ -412,7 +412,7 @@ function semigallia_sponsor_columns(array $columns): array
     foreach ($columns as $key => $label) {
         if ($key === 'title') {
             $reordered['semigallia_logo'] = 'Logotips';
-            $reordered['title'] = 'Drauga nosaukums';
+            $reordered['title'] = 'Sponsora nosaukums';
             $reordered['semigallia_url'] = 'Vietne';
             $reordered['semigallia_order'] = 'Secība';
             continue;

@@ -105,7 +105,14 @@ semigallia_assert_same('Attēla vieta', semigallia_content_default('hero_placeho
 semigallia_assert_same('Happening now', semigallia_content_default('events_now', 'en'), 'the current-event status has an English default');
 semigallia_assert_same('Back to top', semigallia_content_default('back_to_top', 'en'), 'the back-to-top label has an English default');
 semigallia_assert_same('Mūsu draugi', semigallia_content_default('sponsors_title', 'lv'), 'the sponsors heading has a Latvian default');
+semigallia_assert_same('Mūsu draugi', semigallia_content_default('nav_sponsors', 'lv'), 'the sponsors navigation label has a Latvian default');
 semigallia_assert_same('Our friends', semigallia_content_default('nav_sponsors', 'en'), 'the sponsors navigation label has an English default');
+$semigallia_sponsor_type = get_post_type_object(SEMIGALLIA_SPONSOR_TYPE);
+semigallia_assert_same('Sponsori', $semigallia_sponsor_type instanceof WP_Post_Type ? $semigallia_sponsor_type->labels->menu_name : '', 'the sponsors admin menu uses Sponsori');
+semigallia_assert_same('Sponsori', $semigallia_sponsor_type instanceof WP_Post_Type ? $semigallia_sponsor_type->labels->name : '', 'the sponsors admin list title uses Sponsori');
+semigallia_assert_same('Pievienot sponsoru', $semigallia_sponsor_type instanceof WP_Post_Type ? $semigallia_sponsor_type->labels->add_new_item : '', 'the add sponsor screen uses Sponsori terminology');
+semigallia_assert_same('Labot sponsoru', $semigallia_sponsor_type instanceof WP_Post_Type ? $semigallia_sponsor_type->labels->edit_item : '', 'the edit sponsor screen uses Sponsori terminology');
+semigallia_assert_same('semigallia_sponsor', SEMIGALLIA_SPONSOR_TYPE, 'the sponsor post type identifier stays unchanged');
 semigallia_assert_same(true, semigallia_sponsor_valid_url('https://example.com/sponsor'), 'an https sponsor address is accepted');
 semigallia_assert_same(true, semigallia_sponsor_valid_url('http://example.com'), 'an http sponsor address is accepted');
 semigallia_assert_same(false, semigallia_sponsor_valid_url('javascript:alert(1)'), 'a javascript sponsor address is rejected');

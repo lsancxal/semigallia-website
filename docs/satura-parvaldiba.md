@@ -16,7 +16,7 @@ Redzēsiet šīs lapas:
 - **Kluba biedri** — biedru kartītes.
 - **Pasākumi** — publisko pasākumu kartītes.
 - **Instagram** — Instagram sadaļas teksti un plūsmas identifikators.
-- **Mūsu draugi** — sponsorū logotipi, vietņu adreses un sadaļas virsraksts.
+- **Sponsori** — sponsoru logotipi, vietņu adreses un sadaļas virsraksts.
 - **Kontakti** — kontaktu sadaļas teksti, fotogrāfija un kontaktinformācija.
 
 ## Hero sadaļa
@@ -194,12 +194,12 @@ Visi saglabātie dati ir vienā WordPress opcijā `semigallia_content`:
 - `instagram.title.lv`, `instagram.title.en`, `instagram.intro.lv`, `instagram.intro.en`, `instagram.button.lv`, `instagram.button.en`
 - `instagram.url` — tikai `https://www.instagram.com/` vai `https://instagram.com/` adrese
 - `instagram.feed_id` — Smash Balloon plūsmas numurs, noklusējums `1`
-- `sponsors.title.lv`, `sponsors.title.en` — draugu sadaļas virsraksts
+- `sponsors.title.lv`, `sponsors.title.en` — sponsoru sadaļas virsraksts
 - `navigation.home`, `navigation.about`, `navigation.members`, `navigation.events`, `navigation.instagram`, `navigation.sponsors`, `navigation.contact` — katram `lv` un `en`. Saraksts nāk no `semigallia_nav_keys()`, tāpēc jauns izvēlnes punkts administrācijā parādās, kad tam ir atslēga un noklusējuma teksts `nav_{atslēga}`
 
 Opcija tiek izveidota pirmajā saglabāšanas reizē. Kamēr tās nav, tēma rāda apstiprinātos noklusējuma tekstus vai agrāk Customizer saglabātās vērtības. Atkārtota tēmas ielāde šo opciju nepārraksta. Docker konteinera restartēšana datus saglabā, jo datubāze ir atsevišķā sējumā.
 
-Loma `semigallia_content_manager` saņem `read`, `upload_files`, Hero, About un navigācijas spējas (`semigallia_edit_navigation`), biedru ieraksta spējas (`edit_semigallia_members`, `create_semigallia_members`, `publish_semigallia_members`, `delete_semigallia_members` un saistītās), pasākumu ieraksta spējas (`edit_semigallia_events`, `create_semigallia_events`, `publish_semigallia_events`, `delete_semigallia_events` un saistītās) un draugu ieraksta spējas (`edit_semigallia_sponsors`, `create_semigallia_sponsors`, `publish_semigallia_sponsors`, `delete_semigallia_sponsors` un saistītās). Parasto ierakstu `edit_posts` un `manage_options` šai lomai nav.
+Loma `semigallia_content_manager` saņem `read`, `upload_files`, Hero, About un navigācijas spējas (`semigallia_edit_navigation`), biedru ieraksta spējas (`edit_semigallia_members`, `create_semigallia_members`, `publish_semigallia_members`, `delete_semigallia_members` un saistītās), pasākumu ieraksta spējas (`edit_semigallia_events`, `create_semigallia_events`, `publish_semigallia_events`, `delete_semigallia_events` un saistītās) un sponsoru ieraksta spējas (`edit_semigallia_sponsors`, `create_semigallia_sponsors`, `publish_semigallia_sponsors`, `delete_semigallia_sponsors` un saistītās). Parasto ierakstu `edit_posts` un `manage_options` šai lomai nav.
 
 Administratoram tās pašas Semigallia spējas tiek pievienotas, ja to vēl nav. Citas lomas netiek mainītas. Spēju pievienošana ir atkārtojama un neko neizdzēš.
 
@@ -234,22 +234,22 @@ Publiskā sadaļa `#events` katrā pieprasījumā atlasa publicētos pasākumus,
 
 Instagram sadaļa ir aiz pasākumiem. Draugu sadaļa `#draugi` ir aiz Instagram. Kontaktu sadaļa `#kontakti` ir aiz draugiem. Spraudņa uzstādīšana, konta pieslēgšana un pārcelšana uz hostingu ir aprakstīta `docs/instagram.md`.
 
-### Mūsu draugi
+### Sponsori
 
-Atveriet **Semigallia → Mūsu draugi**. Sarakstā redzams logotips, nosaukums, vietnes adrese, secība un publicēšanas statuss.
+Atveriet **Semigallia → Sponsori**. Sarakstā redzams logotips, nosaukums, vietnes adrese, secība un publicēšanas statuss.
 
-#### Jauns draugs
+#### Jauns sponsors
 
-1. Nospiediet **Pievienot draugu**.
-2. Laukā **Drauga nosaukums** ierakstiet nosaukumu. Tas paliek administrācijā un pieejamības nosaukumā. Publiskajā lapā zem logotipa tas netiek rādīts.
+1. Nospiediet **Pievienot sponsoru**.
+2. Laukā **Sponsora nosaukums** ierakstiet nosaukumu. Tas paliek administrācijā un pieejamības nosaukumā. Publiskajā lapā zem logotipa tas netiek rādīts.
 3. Nospiediet **Izvēlēties logotipu**, izvēlieties attēlu no bibliotēkas un nospiediet **Izmantot šo logotipu**.
 4. Ierakstiet vietnes adresi, kas sākas ar `http://` vai `https://`.
 5. Laukā **Secība** norādiet kārtas numuru. Mazāks skaitlis rādās agrāk.
 6. Statusā izvēlieties **Published** un nospiediet **Publish**.
 
-Nosaukums, logotips un vietnes adrese ir obligāti. Ja kāds no tiem trūkst vai adrese nav derīga, ieraksts paliek melnraksts un publiskajā lapā neparādās. Melnraksts paslēpj draugu, bet ierakstu patur. Logotips un adrese abās valodās ir vieni.
+Nosaukums, logotips un vietnes adrese ir obligāti. Ja kāds no tiem trūkst vai adrese nav derīga, ieraksts paliek melnraksts un publiskajā lapā neparādās. Melnraksts paslēpj sponsoru, bet ierakstu patur. Logotips un adrese abās valodās ir vieni.
 
-Ja publicētu derīgu draugu nav vai sadaļa ir izslēgta, sadaļa un izvēlnes saite **Mūsu draugi** netiek rādītas.
+Ja publicētu derīgu sponsoru nav vai sadaļa ir izslēgta, sadaļa un izvēlnes saite **Mūsu draugi** netiek rādītas.
 
 #### Sadaļas virsraksts
 

@@ -91,7 +91,7 @@ function semigallia_section_visibility_screens(): array
         ),
         'sponsors' => array(
             'capability' => 'edit_semigallia_sponsors',
-            'sentence' => 'Rādīt Mūsu draugi sadaļu un tās izvēlnes saiti',
+            'sentence' => 'Rādīt Sponsori sadaļu un tās izvēlnes saiti',
             'redirect' => array('post_type' => SEMIGALLIA_SPONSOR_TYPE),
         ),
         'contacts' => array(
