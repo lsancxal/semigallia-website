@@ -55,13 +55,26 @@ function semigallia_render_button_label_section(): void
         semigallia_render_button_labels($group, $config);
         return;
     }
+
+    if ($post_type === SEMIGALLIA_SPONSOR_TYPE && current_user_can('edit_semigallia_sponsors')) {
+        semigallia_admin_notices();
+        semigallia_render_section_visibility_form('sponsors');
+        semigallia_render_section_heading(
+            'sponsors',
+            array(
+                'capability' => 'edit_semigallia_sponsors',
+                'post_type' => SEMIGALLIA_SPONSOR_TYPE,
+                'title' => 'sponsors_title',
+            )
+        );
+    }
 }
 add_action('all_admin_notices', 'semigallia_render_button_label_section');
 
 /**
  * Section heading fields above the other settings on a list screen.
  *
- * @param array{capability: string, post_type: string, title: string, more: string, less: string} $config
+ * @param array{capability: string, post_type: string, title: string, more?: string, less?: string} $config
  */
 function semigallia_render_section_heading(string $group, array $config): void
 {
@@ -110,6 +123,11 @@ function semigallia_render_section_heading(string $group, array $config): void
 function semigallia_save_section_heading(): void
 {
     $groups = semigallia_button_label_groups();
+    $groups['sponsors'] = array(
+        'capability' => 'edit_semigallia_sponsors',
+        'post_type' => SEMIGALLIA_SPONSOR_TYPE,
+        'title' => 'sponsors_title',
+    );
     $group = isset($_POST['semigallia_heading_group']) ? sanitize_key(wp_unslash($_POST['semigallia_heading_group'])) : '';
     if (!isset($groups[$group])) {
         wp_die(esc_html('Nezināma sadaļa.'), esc_html('Pieeja liegta'), array('response' => 403));

@@ -104,6 +104,13 @@ semigallia_assert_same('', semigallia_sanitize_error_page_url('javascript:alert(
 semigallia_assert_same('Attēla vieta', semigallia_content_default('hero_placeholder', 'lv'), 'the hero placeholder has a Latvian default');
 semigallia_assert_same('Happening now', semigallia_content_default('events_now', 'en'), 'the current-event status has an English default');
 semigallia_assert_same('Back to top', semigallia_content_default('back_to_top', 'en'), 'the back-to-top label has an English default');
+semigallia_assert_same('Mūsu draugi', semigallia_content_default('sponsors_title', 'lv'), 'the sponsors heading has a Latvian default');
+semigallia_assert_same('Our friends', semigallia_content_default('nav_sponsors', 'en'), 'the sponsors navigation label has an English default');
+semigallia_assert_same(true, semigallia_sponsor_valid_url('https://example.com/sponsor'), 'an https sponsor address is accepted');
+semigallia_assert_same(true, semigallia_sponsor_valid_url('http://example.com'), 'an http sponsor address is accepted');
+semigallia_assert_same(false, semigallia_sponsor_valid_url('javascript:alert(1)'), 'a javascript sponsor address is rejected');
+semigallia_assert_same(false, semigallia_sponsor_valid_url('ftp://example.com'), 'an ftp sponsor address is rejected');
+semigallia_assert_same('', semigallia_sponsor_sanitize_url('not-a-url'), 'an invalid sponsor address is discarded');
 semigallia_assert_same('Lapa ielādējas', semigallia_content_default('loader_status', 'lv'), 'the loader status has a Latvian default');
 
 $_GET['lang'] = 'en';

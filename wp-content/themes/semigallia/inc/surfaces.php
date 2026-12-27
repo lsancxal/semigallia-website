@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
  */
 function semigallia_background_plan(array $rendered): array
 {
-    $linen_sections = array('about', 'members', 'events', 'contacts');
+    $linen_sections = array('about', 'members', 'events', 'sponsors', 'contacts');
     $sections = array();
     $index = 0;
 
@@ -52,7 +52,7 @@ function semigallia_background_plan(array $rendered): array
  */
 function semigallia_rendered_front_sections(): array
 {
-    $order = array('hero', 'about', 'members', 'events', 'instagram', 'contacts');
+    $order = array('hero', 'about', 'members', 'events', 'instagram', 'sponsors', 'contacts');
     $rendered = array();
 
     foreach ($order as $section) {
@@ -80,6 +80,10 @@ function semigallia_section_will_render(string $section): bool
 
     if ($section === 'instagram') {
         return semigallia_instagram_enabled();
+    }
+
+    if ($section === 'sponsors') {
+        return semigallia_sponsors_visible();
     }
 
     return true;

@@ -4,7 +4,7 @@ Local WordPress development for the Semigallia historical reenactment club.
 
 The production site at [semigallia.lv](https://semigallia.lv/) is not part of this project and must not be changed from here.
 
-The local site is installed. The Semigallia theme and the Semigallia Core plugin are active. The homepage currently includes the header, navigation, language switcher, hero, About, club members, events, Instagram, contacts, footer, and a Back to Top button. Hero and About are approved. The next homepage section waits until Contacts is approved.
+The local site is installed. The Semigallia theme and the Semigallia Core plugin are active. The homepage currently includes the header, navigation, language switcher, hero, About, club members, events, Instagram, sponsors, contacts, footer, and a Back to Top button. Hero and About are approved.
 
 English homepage text is still largely a placeholder. Polylang is not installed. The language switcher uses `?lang=lv` and `?lang=en`. An explicit choice is stored in the first-party `semigallia_lang` cookie. Latvian is the fallback. The crawlable homepage addresses are `/?lang=lv` and `/?lang=en`.
 
@@ -83,6 +83,7 @@ Club content is edited in the WordPress admin under **Semigallia**. The editor g
 | Kluba biedri | Member records, section heading, and expand labels |
 | Pasākumi | Event records, section heading, and expand labels |
 | Instagram | Instagram copy, visibility, profile URL, and feed id |
+| Mūsu draugi | Sponsor logos, website addresses, order, visibility, and section heading |
 | Kontakti | Contacts copy, photograph, and contact details |
 | SEO iestatījumi | Homepage titles, meta descriptions, and social image |
 | Kļūdu lapas | Error and maintenance page copy |
@@ -101,7 +102,7 @@ The Back to Top button is enabled by default. An administrator can hide it with 
 | Path | Role |
 | --- | --- |
 | `wp-content/themes/semigallia/` | Custom theme, section styles, and front-end scripts. |
-| `wp-content/plugins/semigallia-core/` | Club content, members, events, contacts, SEO, and site settings. |
+| `wp-content/plugins/semigallia-core/` | Club content, members, events, sponsors, contacts, SEO, and site settings. |
 | `compose.yaml` | Local WordPress and MariaDB services. |
 | `docker/` | Local PHP upload limits and Apache cache and maintenance rules. |
 | `docs/` | Design notes, content administration, Instagram setup, and image caching. |

@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  */
 function semigallia_nav_keys(): array
 {
-    return array('home', 'about', 'members', 'events', 'instagram', 'contact');
+    return array('home', 'about', 'members', 'events', 'instagram', 'sponsors', 'contact');
 }
 
 /**
@@ -43,6 +43,7 @@ function semigallia_seed_primary_menu(): void
         'members' => home_url('/#biedri'),
         'events' => home_url('/#events'),
         'instagram' => home_url('/#instagram'),
+        'sponsors' => home_url('/#draugi'),
         'contact' => home_url('/#kontakti'),
     );
 
@@ -200,6 +201,73 @@ function semigallia_ensure_instagram_nav_item(): void
     update_option('semigallia_instagram_nav_added', 1, false);
 }
 add_action('init', 'semigallia_ensure_instagram_nav_item', 21);
+
+/**
+ * Add the sponsors item to an already seeded menu, directly after Instagram.
+ *
+ * New installs receive the item from the seed. This runs once for existing menus.
+ */
+function semigallia_ensure_sponsors_nav_item(): void
+{
+    if (get_option('semigallia_sponsors_nav_added')) {
+        return;
+    }
+
+    $locations = get_theme_mod('nav_menu_locations', array());
+    $menu_id = isset($locations['primary']) ? (int) $locations['primary'] : 0;
+    if ($menu_id <= 0) {
+        return;
+    }
+
+    $items = wp_get_nav_menu_items($menu_id);
+    if (!is_array($items)) {
+        return;
+    }
+
+    foreach ($items as $item) {
+        if (in_array('semigallia-nav-sponsors', (array) $item->classes, true)) {
+            update_option('semigallia_sponsors_nav_added', 1, false);
+            return;
+        }
+    }
+
+    $instagram_order = 0;
+    foreach ($items as $item) {
+        if (in_array('semigallia-nav-instagram', (array) $item->classes, true)) {
+            $instagram_order = (int) $item->menu_order;
+            break;
+        }
+    }
+
+    foreach ($items as $item) {
+        if ((int) $item->menu_order > $instagram_order) {
+            wp_update_post(
+                array(
+                    'ID' => (int) $item->ID,
+                    'menu_order' => (int) $item->menu_order + 1,
+                )
+            );
+        }
+    }
+
+    $item_id = wp_update_nav_menu_item(
+        $menu_id,
+        0,
+        array(
+            'menu-item-title' => 'Mūsu draugi',
+            'menu-item-url' => home_url('/#draugi'),
+            'menu-item-status' => 'publish',
+            'menu-item-position' => $instagram_order + 1,
+        )
+    );
+    if (is_wp_error($item_id) || !$item_id) {
+        return;
+    }
+
+    update_post_meta($item_id, '_menu_item_classes', array('semigallia-nav-sponsors'));
+    update_option('semigallia_sponsors_nav_added', 1, false);
+}
+add_action('init', 'semigallia_ensure_sponsors_nav_item', 22);
 
 /**
  * Show the label for the active language.

@@ -49,6 +49,16 @@ body.post-type-semigallia_event #titlediv {
     aspect-ratio: 1200 / 630;
 }
 
+.semigallia-preview-frame--logo {
+    width: min(100%, 16rem);
+    aspect-ratio: 2 / 1;
+    background: #f6f7f7;
+}
+
+.semigallia-preview-frame--logo img {
+    object-fit: contain;
+}
+
 .semigallia-seo-share {
     margin-top: 1.5rem;
     padding: 0.5rem 1rem 1rem;
