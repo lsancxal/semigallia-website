@@ -58,6 +58,7 @@
     --font-serif: "Cormorant Garamond", "Palatino Linotype", Palatino, serif;
     --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
     --page-width: 72rem;
+    --page-margin: 16px;
     --desktop-content-width: calc(360px * 3 + 1.25rem * 2);
     --header-gap: 1.5rem;
     --linen-grain: url("../images/linen-grain.png");
@@ -93,9 +94,21 @@ a {
     color: inherit;
 }
 
+/*
+ * Shared content container. Compact windows keep 16px side margins.
+ * Medium and larger windows keep 24px. Wider screens center the
+ * container at --page-width and split the leftover space equally.
+ */
+.page-container {
+    box-sizing: border-box;
+    width: min(var(--page-width), calc(100% - (2 * var(--page-margin))));
+    min-width: 0;
+    margin-inline: auto;
+}
+
 .skip-link {
     position: absolute;
-    left: 1rem;
+    left: var(--page-margin);
     top: 0;
     transform: translateY(-120%);
     z-index: 20;
@@ -206,7 +219,7 @@ a {
 
 .site-footer {
     border-top: 1px solid var(--color-border);
-    padding: 1.35rem 1.25rem 1.5rem;
+    padding: 1.35rem 0 1.5rem;
 }
 
 .site-footer.bg-instagram .site-legal {
@@ -214,12 +227,18 @@ a {
 }
 
 .site-legal {
-    margin: 0;
+    margin-block: 0;
     color: var(--color-olive);
     font-family: var(--font-sans);
     font-size: 0.8rem;
     line-height: 1.4;
     text-align: center;
+}
+
+@media (min-width: 600px) {
+    :root {
+        --page-margin: 24px;
+    }
 }
 
 @media (max-width: 767px) {

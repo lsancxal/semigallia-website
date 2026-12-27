@@ -14,7 +14,7 @@ if (!semigallia_section_enabled('about')) {
 $ornament_src = get_template_directory_uri() . '/assets/images/ornaments/austras-koks-v2.svg';
 ?>
 <section class="about <?php echo esc_attr(semigallia_section_background('about')); ?>" id="par-mums">
-    <div class="about__inner">
+    <div class="about__inner page-container">
         <h2 class="section-heading" id="about-title"><?php echo esc_html(semigallia_content('about_title')); ?></h2>
         <span class="section-rule" aria-hidden="true"></span>
         <div class="about__stage">

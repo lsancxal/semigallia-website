@@ -3,12 +3,6 @@
     padding: 3.2rem 0 3.4rem;
 }
 
-.sponsors__inner {
-    width: 90%;
-    min-width: 0;
-    margin: 0 auto;
-}
-
 .sponsors__list {
     display: flex;
     flex-wrap: wrap;
@@ -92,12 +86,6 @@
 
     .sponsors__link {
         padding: 1.5rem;
-    }
-}
-
-@media (max-width: 767px) {
-    .sponsors__inner {
-        width: min(100% - 1.5rem, 90%);
     }
 }
 

@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
 }
 ?>
 <footer class="site-footer <?php echo esc_attr(semigallia_footer_background()); ?>">
-    <p class="site-legal">© <?php echo esc_html(wp_date('Y')); ?> Semigallia</p>
+    <p class="site-legal page-container">© <?php echo esc_html(wp_date('Y')); ?> Semigallia</p>
 </footer>
 <?php if (is_front_page() && semigallia_back_to_top_enabled()) : ?>
     <button class="back-to-top" type="button" hidden aria-hidden="true" aria-label="<?php echo esc_attr(semigallia_content('back_to_top')); ?>">

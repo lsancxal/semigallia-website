@@ -1,13 +1,8 @@
 .instagram {
+    --instagram-feed-width: min(var(--desktop-content-width), var(--page-width), calc(100vw - (2 * var(--page-margin))));
     scroll-margin-top: 1rem;
     padding: 3.2rem 0 3.4rem;
     overflow: hidden;
-}
-
-.instagram__inner {
-    width: 90%;
-    min-width: 0;
-    margin: 0 auto;
 }
 
 .instagram__intro {
@@ -133,13 +128,13 @@
 
 @media (min-width: 1100px) {
     .instagram__stage {
-        width: calc(100% / 0.9);
-        margin-left: calc(50% - (100% / 0.9) / 2);
+        width: 100vw;
+        margin-left: calc(50% - 50vw);
     }
 
     .instagram__feed,
     .instagram__grid {
-        width: min(90%, var(--desktop-content-width)) !important;
+        width: var(--instagram-feed-width) !important;
         margin-inline: auto;
     }
 
@@ -164,15 +159,15 @@
     }
 
     .instagram__sign--jumis {
-        left: calc((100% - min(90%, var(--desktop-content-width))) / 4);
-        width: min(13.95rem, calc((100% - min(90%, var(--desktop-content-width))) * 0.351));
+        left: calc((100% - var(--instagram-feed-width)) / 4);
+        width: min(13.95rem, calc((100% - var(--instagram-feed-width)) * 0.351));
         -webkit-mask-image: url("../images/ornaments/jumis.svg");
         mask-image: url("../images/ornaments/jumis.svg");
     }
 
     .instagram__sign--usins {
-        left: calc(100% - (100% - min(90%, var(--desktop-content-width))) / 4);
-        width: min(9.207rem, calc((100% - min(90%, var(--desktop-content-width))) * 0.23166));
+        left: calc(100% - (100% - var(--instagram-feed-width)) / 4);
+        width: min(9.207rem, calc((100% - var(--instagram-feed-width)) * 0.23166));
         -webkit-mask-image: url("../images/ornaments/usins.svg");
         mask-image: url("../images/ornaments/usins.svg");
     }

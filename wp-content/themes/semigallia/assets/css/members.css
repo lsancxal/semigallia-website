@@ -3,12 +3,6 @@
     padding: 2.75rem 0 3.5rem;
 }
 
-.members__inner {
-    width: 90%;
-    min-width: 0;
-    margin: 0 auto;
-}
-
 .members__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

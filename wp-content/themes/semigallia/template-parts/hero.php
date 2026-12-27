@@ -38,7 +38,7 @@ $hero_focal = semigallia_hero_focal();
         <?php endif; ?>
     </div>
     <div class="hero__shade" aria-hidden="true"></div>
-    <div class="hero__layout">
+    <div class="hero__layout page-container">
         <div class="hero__copy">
             <h1 id="hero-title"><?php echo esc_html(semigallia_content('hero_title')); ?></h1>
             <span class="hero__rule" aria-hidden="true"></span>
