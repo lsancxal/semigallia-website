@@ -55,6 +55,20 @@
                 <element value="edit_private_semigallia_events"/>
                 <element value="edit_published_semigallia_events"/>
                 <element value="create_semigallia_events"/>
+                <element value="edit_semigallia_sponsor"/>
+                <element value="read_semigallia_sponsor"/>
+                <element value="delete_semigallia_sponsor"/>
+                <element value="edit_semigallia_sponsors"/>
+                <element value="edit_others_semigallia_sponsors"/>
+                <element value="publish_semigallia_sponsors"/>
+                <element value="read_private_semigallia_sponsors"/>
+                <element value="delete_semigallia_sponsors"/>
+                <element value="delete_private_semigallia_sponsors"/>
+                <element value="delete_published_semigallia_sponsors"/>
+                <element value="delete_others_semigallia_sponsors"/>
+                <element value="edit_private_semigallia_sponsors"/>
+                <element value="edit_published_semigallia_sponsors"/>
+                <element value="create_semigallia_sponsors"/>
             </property>
         </properties>
     </rule>

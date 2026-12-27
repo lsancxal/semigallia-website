@@ -23,6 +23,7 @@ function semigallia_can_make_webp(): bool
 /**
  * Layout-sized variants. Hero widths follow the full-bleed photograph.
  * Member sizes follow the 360px card at 1x and the existing 640px crop at 2x.
+ * Sponsor sizes stay uncropped so logos keep their aspect ratio.
  */
 function semigallia_register_image_sizes(): void
 {
@@ -32,6 +33,10 @@ function semigallia_register_image_sizes(): void
     add_image_size('semigallia-hero-1280', 1280, 0, false);
     add_image_size('semigallia-hero-1920', 1920, 0, false);
     add_image_size('semigallia-member-360', 360, 480, true);
+    add_image_size('semigallia-sponsor-160', 160, 0, false);
+    add_image_size('semigallia-sponsor-240', 240, 0, false);
+    add_image_size('semigallia-sponsor-320', 320, 0, false);
+    add_image_size('semigallia-sponsor-480', 480, 0, false);
 }
 add_action('after_setup_theme', 'semigallia_register_image_sizes', 5);
 
@@ -46,8 +51,54 @@ function semigallia_webp_quality(): int
 }
 
 /**
+ * Whether a raster image contains transparent pixels.
+ */
+function semigallia_image_has_transparency(string $path): bool
+{
+    if (!is_file($path) || !function_exists('imagecreatefromstring')) {
+        return false;
+    }
+
+    $bytes = file_get_contents($path);
+    if (!is_string($bytes) || $bytes === '') {
+        return false;
+    }
+
+    $image = @imagecreatefromstring($bytes);
+    if ($image === false) {
+        return false;
+    }
+
+    if (!imageistruecolor($image)) {
+        imagepalettetotruecolor($image);
+    }
+    imagealphablending($image, false);
+    imagesavealpha($image, true);
+
+    $width = imagesx($image);
+    $height = imagesy($image);
+    $step_x = max(1, (int) floor($width / 24));
+    $step_y = max(1, (int) floor($height / 24));
+    $transparent = false;
+
+    for ($y = 0; $y < $height && !$transparent; $y += $step_y) {
+        for ($x = 0; $x < $width; $x += $step_x) {
+            $alpha = (imagecolorat($image, $x, $y) & 0x7F000000) >> 24;
+            if ($alpha > 0) {
+                $transparent = true;
+                break;
+            }
+        }
+    }
+
+    return $transparent;
+}
+
+/**
  * Write a WebP beside a JPEG or PNG subsize when it is smaller.
  * An existing WebP file is left unchanged. The source file is left for the caller.
+ * Transparent images keep a higher quality, and the original format stays when
+ * the WebP loses the alpha channel.
  */
 function semigallia_write_webp_variant(string $path): ?string
 {
@@ -71,7 +122,9 @@ function semigallia_write_webp_variant(string $path): ?string
         return null;
     }
 
-    $editor->set_quality(semigallia_webp_quality());
+    $transparent = semigallia_image_has_transparency($path);
+    $quality = $transparent ? max(semigallia_webp_quality(), 90) : semigallia_webp_quality();
+    $editor->set_quality($quality);
     $target = substr($path, 0, -strlen($extension)) . 'webp';
     if (is_file($target)) {
         $existing = getimagesize($target);
@@ -97,6 +150,13 @@ function semigallia_write_webp_variant(string $path): ?string
     if (!is_array($info) || ($info['mime'] ?? '') !== 'image/webp' || (int) $info[0] < 1 || (int) $info[1] < 1) {
         unlink($target);
         error_log('Semigallia WebP: ' . basename($target) . ' is not a usable image.');
+
+        return null;
+    }
+
+    if ($transparent && !semigallia_image_has_transparency($target)) {
+        unlink($target);
+        error_log('Semigallia WebP: ' . basename($target) . ' lost transparency.');
 
         return null;
     }
@@ -168,6 +228,7 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
     unset($sizes['1536x1536'], $sizes['2048x2048']);
 
     $hero_id = semigallia_hero_image_id();
+    $sponsor_logo = function_exists('semigallia_is_sponsor_logo') && semigallia_is_sponsor_logo($attachment_id);
     if ($attachment_id === $hero_id && $hero_id > 0) {
         unset($sizes['semigallia-member'], $sizes['semigallia-member-360']);
     } else {
@@ -177,6 +238,17 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
             $sizes['semigallia-hero-768'],
             $sizes['semigallia-hero-1280'],
             $sizes['semigallia-hero-1920']
+        );
+    }
+
+    if ($sponsor_logo) {
+        unset($sizes['semigallia-member'], $sizes['semigallia-member-360']);
+    } else {
+        unset(
+            $sizes['semigallia-sponsor-160'],
+            $sizes['semigallia-sponsor-240'],
+            $sizes['semigallia-sponsor-320'],
+            $sizes['semigallia-sponsor-480']
         );
     }
 

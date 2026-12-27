@@ -50,6 +50,20 @@ function semigallia_content_capabilities(): array
         'edit_private_semigallia_events',
         'edit_published_semigallia_events',
         'create_semigallia_events',
+        'edit_semigallia_sponsor',
+        'read_semigallia_sponsor',
+        'delete_semigallia_sponsor',
+        'edit_semigallia_sponsors',
+        'edit_others_semigallia_sponsors',
+        'publish_semigallia_sponsors',
+        'read_private_semigallia_sponsors',
+        'delete_semigallia_sponsors',
+        'delete_private_semigallia_sponsors',
+        'delete_published_semigallia_sponsors',
+        'delete_others_semigallia_sponsors',
+        'edit_private_semigallia_sponsors',
+        'edit_published_semigallia_sponsors',
+        'create_semigallia_sponsors',
     );
 }
 
@@ -60,7 +74,7 @@ function semigallia_content_capabilities(): array
  */
 function semigallia_register_content_role(): void
 {
-    $version = '1';
+    $version = '2';
     $role = get_role('semigallia_content_manager');
     if (get_option('semigallia_caps_version') === $version && $role instanceof WP_Role) {
         return;

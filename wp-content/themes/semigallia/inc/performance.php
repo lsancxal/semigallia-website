@@ -163,6 +163,9 @@ function semigallia_front_style_files(): array
     if ($instagram) {
         $deferred[] = 'instagram.css';
     }
+    if (semigallia_sponsors_visible()) {
+        $deferred[] = 'sponsors.css';
+    }
     if ($enabled('contacts')) {
         $deferred[] = 'contacts.css';
     }

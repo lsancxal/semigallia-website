@@ -81,6 +81,12 @@ function semigallia_content_defaults(): array
             'lv' => 'Instagram',
             'en' => 'Instagram',
         ),
+        'nav_sponsors' => array(
+            'label' => __('Sponsors link', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Mūsu draugi',
+            'en' => 'Our friends',
+        ),
         'nav_contact' => array(
             'label' => __('Contact link', 'semigallia'),
             'type' => 'text',
@@ -231,6 +237,18 @@ function semigallia_content_defaults(): array
             'lv' => 'Seko mums Instagram',
             'en' => 'Follow us on Instagram',
         ),
+        'sponsors_title' => array(
+            'label' => __('Sponsors heading', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'Mūsu draugi',
+            'en' => 'Our friends',
+        ),
+        'sponsors_new_tab' => array(
+            'label' => __('Sponsors new tab', 'semigallia'),
+            'type' => 'text',
+            'lv' => 'atveras jaunā cilnē',
+            'en' => 'opens in a new tab',
+        ),
         'contacts_title' => array(
             'label' => __('Contacts heading', 'semigallia'),
             'type' => 'text',
@@ -285,6 +303,7 @@ function semigallia_managed_fields(): array
         'instagram_title' => array('instagram', 'title'),
         'instagram_intro' => array('instagram', 'intro'),
         'instagram_button' => array('instagram', 'button'),
+        'sponsors_title' => array('sponsors', 'title'),
         'contacts_title' => array('contacts', 'title'),
         'contacts_intro' => array('contacts', 'intro'),
     );

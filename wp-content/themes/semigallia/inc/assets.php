@@ -37,6 +37,7 @@ function semigallia_enqueue_assets(): void
         'semigallia-members' => '/assets/css/members.css',
         'semigallia-events' => '/assets/css/events.css',
         'semigallia-instagram' => '/assets/css/instagram.css',
+        'semigallia-sponsors' => '/assets/css/sponsors.css',
         'semigallia-contacts' => '/assets/css/contacts.css',
     );
     wp_register_style(
@@ -121,12 +122,14 @@ function semigallia_dequeue_hidden_section_assets(): void
         'members' => 'semigallia-members',
         'events' => 'semigallia-events',
         'instagram' => 'semigallia-instagram',
+        'sponsors' => 'semigallia-sponsors',
         'contacts' => 'semigallia-contacts',
     );
 
     $hidden = array();
     foreach ($styles as $section => $handle) {
-        if (!semigallia_section_enabled($section)) {
+        $visible = $section === 'sponsors' ? semigallia_sponsors_visible() : semigallia_section_enabled($section);
+        if (!$visible) {
             $hidden[] = $handle;
             wp_dequeue_style($handle);
         }

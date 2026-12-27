@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Semigallia Core
- * Description: Club content management for Semigallia, including Hero, About, club members, events, and contacts.
- * Version: 0.4.0
+ * Description: Club content management for Semigallia, including Hero, About, club members, events, sponsors, and contacts.
+ * Version: 0.5.0
  * Requires at least: 6.7
  * Requires PHP: 8.5
  * Author: Semigallia
@@ -32,6 +32,7 @@ if (wp_get_environment_type() === 'local') {
 require __DIR__ . '/includes/events.php';
 require __DIR__ . '/includes/admin-events.php';
 require __DIR__ . '/includes/instagram.php';
+require __DIR__ . '/includes/sponsors.php';
 require __DIR__ . '/includes/sections.php';
 require __DIR__ . '/includes/contacts.php';
 require __DIR__ . '/includes/error-pages.php';
