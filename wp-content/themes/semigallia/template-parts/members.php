@@ -25,7 +25,7 @@ $ornament = get_template_directory_uri() . '/assets/images/ornaments/laimas-slot
 $count = count($members);
 ?>
 <section class="members <?php echo esc_attr(semigallia_section_background('members')); ?>" id="biedri" data-count="<?php echo esc_attr((string) $count); ?>">
-    <div class="members__inner">
+    <div class="members__inner page-container">
         <h2 class="section-heading"><?php echo esc_html($strings['title']); ?></h2>
         <span class="section-rule section-rule--roomy" aria-hidden="true"></span>
         <div class="members__grid" id="members-list">
@@ -50,7 +50,7 @@ $count = count($members);
                                     'alt' => $name,
                                     'loading' => 'lazy',
                                     'decoding' => 'async',
-                                    'sizes' => '(max-width: 767px) 90vw, (max-width: 1099px) calc((90vw - 1.25rem) / 2), 360px',
+                                    'sizes' => '(max-width: 599px) calc(100vw - 32px), (max-width: 767px) min(72rem, calc(100vw - 48px)), (max-width: 1099px) calc((min(72rem, 100vw - 48px) - 1.25rem) / 2), 360px',
                                 )
                             );
                             if ($defer_photo) {

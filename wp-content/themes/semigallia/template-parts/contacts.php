@@ -18,7 +18,7 @@ $image_id = semigallia_contacts_image_id();
 $placeholder = semigallia_theme_photo_uri('hero.png');
 ?>
 <section class="contacts <?php echo esc_attr(semigallia_section_background('contacts')); ?>" id="kontakti">
-    <div class="contacts__inner">
+    <div class="contacts__inner page-container">
         <div class="contacts__layout">
             <div class="contacts__media">
                 <?php if ($image_id) : ?>
@@ -32,7 +32,7 @@ $placeholder = semigallia_theme_photo_uri('hero.png');
                             'alt' => $title,
                             'loading' => 'lazy',
                             'decoding' => 'async',
-                            'sizes' => '(max-width: 767px) 90vw, (max-width: 1099px) 42vw, 560px',
+                            'sizes' => '(max-width: 599px) calc(100vw - 32px), (max-width: 767px) min(72rem, calc(100vw - 48px)), (max-width: 1099px) 42vw, 560px',
                         )
                     );
                     ?>

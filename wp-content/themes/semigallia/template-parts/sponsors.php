@@ -17,7 +17,7 @@ $new_tab = semigallia_content('sponsors_new_tab');
 $count = count($sponsors);
 ?>
 <section class="sponsors <?php echo esc_attr(semigallia_section_background('sponsors')); ?>" id="draugi" data-count="<?php echo esc_attr((string) $count); ?>">
-    <div class="sponsors__inner">
+    <div class="sponsors__inner page-container">
         <h2 class="section-heading"><?php echo esc_html($title); ?></h2>
         <span class="section-rule section-rule--roomy" aria-hidden="true"></span>
         <ul class="sponsors__list">
@@ -40,7 +40,7 @@ $count = count($sponsors);
                                 'alt' => $name,
                                 'loading' => 'lazy',
                                 'decoding' => 'async',
-                                'sizes' => '(max-width: 767px) calc(((min(100vw - 1.5rem, 90vw) - 1.25rem) / 2) - 2rem), (max-width: 1099px) calc(((90vw - 2.5rem) / 3) - 2.5rem), calc(((90vw - 3.75rem) / 4) - 3rem)',
+                                'sizes' => '(max-width: 599px) calc(((100vw - 32px - 1.25rem) / 2) - 2rem), (max-width: 767px) calc(((min(72rem, 100vw - 48px) - 1.25rem) / 2) - 2rem), (max-width: 1099px) calc(((min(72rem, 100vw - 48px) - 2.5rem) / 3) - 2.5rem), calc(((min(72rem, 100vw - 48px) - 3.75rem) / 4) - 3rem)',
                             )
                         );
                         // WordPress prefixes lazy-image sizes with auto, which stretches a

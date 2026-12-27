@@ -28,7 +28,7 @@ $today = semigallia_event_today();
 <section class="events <?php echo esc_attr(semigallia_section_background('events')); ?>" id="events" data-count="<?php echo esc_attr((string) $count); ?>">
     <img class="events__wheat events__wheat--start" src="<?php echo esc_url($wheat_src); ?>" alt="" width="471" height="462" aria-hidden="true">
     <img class="events__wheat events__wheat--end" src="<?php echo esc_url($wheat_src); ?>" alt="" width="471" height="462" aria-hidden="true">
-    <div class="events__inner">
+    <div class="events__inner page-container">
         <header class="events__header">
             <div class="events__title">
                 <h2 class="section-heading section-heading--compact"><?php echo esc_html($strings['title']); ?></h2>

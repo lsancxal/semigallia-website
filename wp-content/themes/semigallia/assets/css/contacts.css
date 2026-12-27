@@ -3,12 +3,6 @@
     padding: 3.2rem 0 3.4rem;
 }
 
-.contacts__inner {
-    width: 90%;
-    min-width: 0;
-    margin: 0 auto;
-}
-
 .contacts__layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
