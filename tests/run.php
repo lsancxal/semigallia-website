@@ -121,6 +121,13 @@ semigallia_assert_same('', semigallia_sponsor_sanitize_url('not-a-url'), 'an inv
 semigallia_assert_same(true, semigallia_image_src_is_uncropped(array('wide.webp', 320, 80), array('wide.png', 640, 160)), 'an uncropped sponsor preview keeps the original aspect ratio');
 semigallia_assert_same(false, semigallia_image_src_is_uncropped(array('square.webp', 150, 150), array('wide.png', 640, 160)), 'a cropped thumbnail is rejected for the sponsor preview');
 semigallia_assert_same('', semigallia_uncropped_image_url(0, 'semigallia-sponsor-320'), 'a missing sponsor logo has no preview URL');
+$semigallia_sponsor_preview_post = new WP_Post((object) array('ID' => 0, 'post_type' => SEMIGALLIA_SPONSOR_TYPE, 'menu_order' => 0));
+ob_start();
+semigallia_sponsor_meta_box($semigallia_sponsor_preview_post);
+$semigallia_sponsor_form = (string) ob_get_clean();
+semigallia_assert_same(true, str_contains($semigallia_sponsor_form, 'Ieteicams izmantot PNG vai WebP formāta logotipu ar caurspīdīgu vai baltu fonu, bez liekām atstarpēm ap logotipu.'), 'the sponsor logo field keeps the Latvian helper text');
+semigallia_assert_same(true, str_contains($semigallia_sponsor_form, 'semigallia-sponsor-logo-help'), 'the sponsor logo helper text stays associated with the upload control');
+semigallia_assert_same(true, str_contains($semigallia_sponsor_form, 'Izvēlēties logotipu'), 'the add sponsor form still uses the logo selection control');
 semigallia_assert_same('Lapa ielādējas', semigallia_content_default('loader_status', 'lv'), 'the loader status has a Latvian default');
 
 $_GET['lang'] = 'en';

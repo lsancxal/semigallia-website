@@ -282,9 +282,10 @@ function semigallia_sponsor_meta_box($post): void
         </p>
         <input type="hidden" id="semigallia-sponsor-logo" name="semigallia_logo_id" value="<?php echo esc_attr((string) $logo_id); ?>" data-semigallia-media-input>
         <p>
-            <button type="button" class="button semigallia-member-select" data-semigallia-media-select>Izvēlēties logotipu</button>
+            <button type="button" class="button semigallia-member-select" data-semigallia-media-select aria-describedby="semigallia-sponsor-logo-help">Izvēlēties logotipu</button>
             <button type="button" class="button semigallia-member-remove" data-semigallia-media-remove <?php echo $logo_id ? '' : 'hidden'; ?>>Noņemt logotipu</button>
         </p>
+        <p class="description" id="semigallia-sponsor-logo-help">Ieteicams izmantot PNG vai WebP formāta logotipu ar caurspīdīgu vai baltu fonu, bez liekām atstarpēm ap logotipu.</p>
         <div class="semigallia-preview-frame semigallia-preview-frame--logo">
             <img id="semigallia-sponsor-preview" alt="" <?php echo $preview ? 'src="' . esc_url($preview) . '"' : 'hidden'; ?> data-semigallia-media-preview>
         </div>
