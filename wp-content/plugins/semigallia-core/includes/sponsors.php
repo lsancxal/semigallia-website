@@ -421,7 +421,7 @@ function semigallia_sponsor_admin_notice(): void
         return;
     }
 
-    echo '<div class="notice notice-error"><p>' . esc_html($messages[$notice]) . '</p></div>';
+    semigallia_render_admin_notice_message('error', $messages[$notice]);
 }
 add_action('admin_notices', 'semigallia_sponsor_admin_notice');
 
@@ -522,12 +522,6 @@ function semigallia_sponsor_admin_assets(string $hook_suffix): void
         array(),
         semigallia_plugin_asset_version('assets/admin.css')
     );
-
-    if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
-        return;
-    }
-
-    wp_enqueue_media();
     wp_enqueue_script(
         'semigallia-admin',
         plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
@@ -535,5 +529,11 @@ function semigallia_sponsor_admin_assets(string $hook_suffix): void
         semigallia_plugin_asset_version('assets/admin.js'),
         true
     );
+
+    if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
+        return;
+    }
+
+    wp_enqueue_media();
 }
 add_action('admin_enqueue_scripts', 'semigallia_sponsor_admin_assets');

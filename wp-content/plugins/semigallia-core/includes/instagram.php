@@ -150,7 +150,7 @@ function semigallia_render_instagram_page(): void
         <?php
         semigallia_admin_notices(
             array(
-                'url' => array('notice-error', 'Profila adresei jābūt Instagram vietnes adresei, kas sākas ar https://www.instagram.com/.'),
+                'url' => array('error', 'Profila adresei jābūt Instagram vietnes adresei, kas sākas ar https://www.instagram.com/.'),
             )
         );
         ?>

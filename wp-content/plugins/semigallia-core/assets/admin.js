@@ -1,4 +1,21 @@
 (function () {
+    document.addEventListener("click", function (event) {
+        const target = event.target;
+        if (!(target instanceof Element)) {
+            return;
+        }
+        const dismiss = target.closest("[data-semigallia-notice-dismiss]");
+        if (!dismiss) {
+            return;
+        }
+        const notice = dismiss.closest(".semigallia-admin-notice");
+        if (notice) {
+            notice.hidden = true;
+        }
+    });
+})();
+
+(function () {
     document.querySelectorAll("[data-semigallia-media]").forEach(function (picker) {
         const selectButton = picker.querySelector("[data-semigallia-media-select]");
         const removeButton = picker.querySelector("[data-semigallia-media-remove]");

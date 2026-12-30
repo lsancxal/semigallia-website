@@ -1,4 +1,5 @@
-.semigallia-admin [hidden] {
+.semigallia-admin [hidden],
+.semigallia-admin-notice[hidden] {
     display: none !important;
 }
 
@@ -94,7 +95,7 @@ body.post-type-semigallia_event #titlediv {
     margin-bottom: 0;
 }
 
-.semigallia-image-notice {
+.semigallia-admin-notice {
     --semigallia-notice-success-bg: #e7f3e9;
     --semigallia-notice-success-text: #174d2a;
     --semigallia-notice-success-icon: #236638;
@@ -114,25 +115,28 @@ body.post-type-semigallia_event #titlediv {
     color: var(--semigallia-notice-success-text);
 }
 
-.semigallia-image-notice.notice,
-.semigallia-image-notice.notice-success {
+.semigallia-admin-notice.notice,
+.semigallia-admin-notice.notice-success,
+.semigallia-admin-notice.notice-error {
     border: 0;
     border-left: 0;
     background: var(--semigallia-notice-success-bg);
     box-shadow: none;
 }
 
-.semigallia-image-notice--success {
+.semigallia-admin-notice--success {
     background: var(--semigallia-notice-success-bg);
     color: var(--semigallia-notice-success-text);
 }
 
-.semigallia-image-notice--error {
+.semigallia-admin-notice--error,
+.semigallia-admin-notice--error.notice,
+.semigallia-admin-notice--error.notice-error {
     background: var(--semigallia-notice-error-bg);
     color: var(--semigallia-notice-error-text);
 }
 
-.semigallia-image-notice__icon {
+.semigallia-admin-notice__icon {
     flex: 0 0 1.5rem;
     width: 1.5rem;
     height: 1.5rem;
@@ -140,39 +144,47 @@ body.post-type-semigallia_event #titlediv {
     color: var(--semigallia-notice-success-icon);
 }
 
-.semigallia-image-notice--error .semigallia-image-notice__icon {
+.semigallia-admin-notice--error .semigallia-admin-notice__icon {
     color: var(--semigallia-notice-error-icon);
 }
 
-.semigallia-image-notice__content {
+.semigallia-admin-notice__content {
     flex: 1 1 auto;
     min-width: 0;
 }
 
-.semigallia-image-notice__title {
+.semigallia-admin-notice__title {
     margin: 0 0 0.35rem;
     font-weight: 600;
 }
 
-.semigallia-image-notice__content p {
+.semigallia-admin-notice__content p {
     margin: 0.25rem 0;
     color: inherit;
 }
 
-.semigallia-image-notice .notice-dismiss {
+.semigallia-admin-notice .notice-dismiss {
     position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
     margin-left: auto;
     padding: 0.15rem;
+    border: 0;
+    background: transparent;
     color: inherit;
     font-weight: 600;
     text-decoration: none;
+    cursor: pointer;
 }
 
-.semigallia-image-notice .notice-dismiss::before {
+.semigallia-admin-notice .notice-dismiss::before {
     color: inherit;
 }
 
-.semigallia-image-notice .notice-dismiss:focus {
+.semigallia-admin-notice .notice-dismiss:focus {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
@@ -184,13 +196,13 @@ body.post-type-semigallia_event #titlediv {
 }
 
 @media (max-width: 782px) {
-    .semigallia-image-notice {
+    .semigallia-admin-notice {
         flex-wrap: wrap;
         padding: 0.75rem;
         gap: 0.5rem;
     }
 
-    .semigallia-image-notice .notice-dismiss {
+    .semigallia-admin-notice .notice-dismiss {
         margin-left: 2.25rem;
     }
 }
