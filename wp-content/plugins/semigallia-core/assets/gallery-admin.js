@@ -4,46 +4,6 @@
         return;
     }
 
-    const titleInput = document.getElementById("semigallia-album-title-lv");
-    const yearInput = document.getElementById("semigallia-album-year");
-    const slugInput = root.querySelector("[data-semigallia-album-slug]");
-    let slugCustom = root.dataset.slugCustom === "1";
-    const slugPublished = root.dataset.slugPublished === "1";
-
-    function generatedSlug() {
-        const title = titleInput ? titleInput.value : "";
-        const year = yearInput ? yearInput.value : "";
-        const base = title
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "");
-        const yearPart = /^\d{4}$/.test(year) ? year : "";
-        return base + yearPart;
-    }
-
-    function syncSuggestedSlug() {
-        if (!slugInput || slugPublished || slugCustom) {
-            return;
-        }
-        slugInput.value = generatedSlug();
-    }
-
-    if (slugInput) {
-        slugInput.addEventListener("input", function () {
-            const generated = generatedSlug();
-            slugCustom = slugInput.value !== "" && slugInput.value !== generated;
-            root.dataset.slugCustom = slugCustom ? "1" : "0";
-        });
-    }
-    if (titleInput) {
-        titleInput.addEventListener("input", syncSuggestedSlug);
-    }
-    if (yearInput) {
-        yearInput.addEventListener("input", syncSuggestedSlug);
-    }
-    syncSuggestedSlug();
-
     if (!window.wp || !wp.media) {
         return;
     }

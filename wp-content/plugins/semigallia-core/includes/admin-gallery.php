@@ -41,10 +41,6 @@ function semigallia_album_meta_box($post): void
     $photographer = semigallia_album_photographer($post->ID);
     $photographer_url = (string) get_post_meta($post->ID, '_semigallia_album_photographer_url', true);
     $year = semigallia_album_year($post->ID);
-    $slug = semigallia_album_slug($post->ID);
-    $generated_slug = semigallia_album_generated_slug($post->post_status === 'auto-draft' ? '' : $post->post_title, $year);
-    $slug_custom = (string) get_post_meta($post->ID, '_semigallia_album_slug_custom', true) === '1';
-    $published = $post->post_status === 'publish';
     $cover_id = semigallia_album_cover_id($post->ID);
     $cover_preview = $cover_id ? wp_get_attachment_image_url($cover_id, 'semigallia-gallery-cover-480') : '';
     if ($cover_id && !$cover_preview) {
@@ -53,7 +49,7 @@ function semigallia_album_meta_box($post): void
     $photos = semigallia_album_photo_ids($post->ID);
     $order = (int) $post->menu_order;
     ?>
-    <div class="semigallia-admin" data-semigallia-album data-slug-published="<?php echo $published ? '1' : '0'; ?>" data-slug-custom="<?php echo $slug_custom ? '1' : '0'; ?>" data-slug-generated="<?php echo esc_attr($generated_slug); ?>">
+    <div class="semigallia-admin" data-semigallia-album>
         <p>Lai albumu publicētu, vajag latviešu un angļu nosaukumu, gadu, vāka fotogrāfiju un vismaz vienu derīgu fotogrāfiju. Noņemot fotogrāfiju vai albumu, fails paliek multivides bibliotēkā.</p>
         <div class="semigallia-languages">
             <div class="semigallia-language">
@@ -92,11 +88,6 @@ function semigallia_album_meta_box($post): void
             <label for="semigallia-album-year"><strong>Gads</strong></label><br>
             <input type="text" class="small-text" id="semigallia-album-year" name="semigallia_album_year" value="<?php echo esc_attr($year); ?>" inputmode="numeric" maxlength="4" placeholder="2026">
         </p>
-        <p>
-            <label for="semigallia-album-slug"><strong>Adreses fragments</strong></label><br>
-            <input type="text" class="regular-text" id="semigallia-album-slug" name="semigallia_album_slug" value="<?php echo esc_attr($slug !== '' ? $slug : $generated_slug); ?>" autocomplete="off" data-semigallia-album-slug>
-        </p>
-        <p class="description">Adreses fragments tiek automātiski veidots no albuma nosaukuma latviešu valodā un gada, piemēram, gudvanga2026.</p>
         <div data-semigallia-media data-semigallia-media-title="Izvēlieties albuma vāka fotogrāfiju" data-semigallia-media-button="Izmantot šo fotogrāfiju">
             <p>
                 <label for="semigallia-album-cover"><strong>Vāka fotogrāfija</strong></label>
@@ -244,32 +235,9 @@ function semigallia_album_require_complete(array $data, array $postarr): array
         }
     }
 
-    $posted_slug = $nonce_ok && isset($_POST['semigallia_album_slug'])
-        ? semigallia_album_normalize_fragment(wp_unslash((string) $_POST['semigallia_album_slug']))
-        : '';
-    $existing_slug = $post_id ? semigallia_album_slug($post_id) : '';
     $published = $post_id && get_post_status($post_id) === 'publish';
     $year_for_slug = preg_match('/^\d{4}$/', $year) ? $year : '';
-    $generated = semigallia_album_generated_slug($title, $year_for_slug);
-    $custom = $post_id && (string) get_post_meta($post_id, '_semigallia_album_slug_custom', true) === '1';
-    if ($published && $existing_slug !== '' && ($posted_slug === '' || $posted_slug === $existing_slug)) {
-        $slug = $existing_slug;
-    } elseif ($posted_slug !== '' && $posted_slug !== $generated) {
-        $slug = $posted_slug;
-    } elseif ($custom && $posted_slug !== '') {
-        $slug = $posted_slug;
-    } elseif ($generated !== '') {
-        $slug = $generated;
-    } elseif ($existing_slug !== '') {
-        $slug = $existing_slug;
-    } else {
-        $slug = $posted_slug;
-    }
-    if ($slug !== '') {
-        $data['post_name'] = $published && $slug === $existing_slug
-            ? $existing_slug
-            : semigallia_album_unique_slug($slug, $post_id);
-    }
+    $data['post_name'] = semigallia_album_next_slug($post_id, $title, $year_for_slug, $published);
 
     return $data;
 }
@@ -346,33 +314,10 @@ function semigallia_save_album(int $post_id, $post): void
         delete_post_meta($post_id, '_semigallia_album_year');
     }
 
-    $posted_slug = isset($_POST['semigallia_album_slug']) ? semigallia_album_normalize_fragment(wp_unslash((string) $_POST['semigallia_album_slug'])) : '';
     $existing_slug = semigallia_album_slug($post_id);
     $published = $post->post_status === 'publish';
-    $generated = semigallia_album_generated_slug(get_the_title($post_id), semigallia_album_year($post_id));
-    $custom = (string) get_post_meta($post_id, '_semigallia_album_slug_custom', true) === '1';
-    if ($published && $existing_slug !== '' && ($posted_slug === '' || $posted_slug === $existing_slug)) {
-        $slug = $existing_slug;
-    } elseif ($posted_slug !== '' && $generated !== '' && $posted_slug !== $generated) {
-        $slug = $posted_slug;
-        $custom = true;
-    } elseif ($custom && $posted_slug !== '') {
-        $slug = $posted_slug;
-    } elseif (!$published && $generated !== '') {
-        $slug = $generated;
-        $custom = false;
-    } elseif ($posted_slug !== '') {
-        $slug = $posted_slug;
-    } elseif ($existing_slug !== '') {
-        $slug = $existing_slug;
-    } else {
-        $slug = $generated !== '' ? $generated : 'albums';
-    }
-    if (!($published && $slug === $existing_slug)) {
-        $slug = semigallia_album_unique_slug($slug !== '' ? $slug : 'albums', $post_id);
-    }
+    $slug = semigallia_album_next_slug($post_id, get_the_title($post_id), semigallia_album_year($post_id), $published);
     update_post_meta($post_id, '_semigallia_album_slug', $slug);
-    update_post_meta($post_id, '_semigallia_album_slug_custom', $custom ? '1' : '0');
     if ($existing_slug !== '' && $existing_slug !== $slug) {
         add_post_meta($post_id, '_wp_old_slug', $existing_slug);
     }
@@ -386,9 +331,6 @@ function semigallia_save_album(int $post_id, $post): void
             array('%d')
         );
         clean_post_cache($post_id);
-    }
-    if ($published || $existing_slug !== '') {
-        update_post_meta($post_id, '_semigallia_album_slug_locked', '1');
     }
 
     $cover_id = isset($_POST['semigallia_album_cover_id']) ? absint(wp_unslash($_POST['semigallia_album_cover_id'])) : 0;

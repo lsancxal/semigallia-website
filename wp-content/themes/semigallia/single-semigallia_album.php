@@ -143,7 +143,10 @@ get_header();
             <?php if ($count > 3) : ?>
                 <div class="album-page__more">
                     <button type="button" class="button semigallia-toggle" data-album-more>
-                        <?php echo esc_html($strings['more']); ?>
+                        <span class="semigallia-toggle__label"><?php echo esc_html($strings['more']); ?></span>
+                        <svg class="semigallia-toggle__chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                            <path d="M3 6.5 8 11.5 13 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                     </button>
                 </div>
             <?php endif; ?>
@@ -161,11 +164,6 @@ get_header();
                 </button>
                 <div class="album-lightbox__stage">
                     <img class="album-lightbox__image" alt="" data-album-lightbox-image>
-                    <?php if ($photographer_html !== '') : ?>
-                        <p class="album-lightbox__credit">
-                            <?php echo wp_kses($photographer_html, array('a' => array('href' => true, 'target' => true, 'rel' => true))); ?>
-                        </p>
-                    <?php endif; ?>
                     <p class="album-lightbox__status" data-album-lightbox-status aria-live="polite"></p>
                 </div>
                 <button type="button" class="album-lightbox__nav album-lightbox__nav--next" data-album-lightbox-next>

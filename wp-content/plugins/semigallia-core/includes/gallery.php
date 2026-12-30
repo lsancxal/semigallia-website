@@ -254,6 +254,23 @@ function semigallia_album_generated_slug(string $title, string $year): string
 }
 
 /**
+ * Next stored slug. Unpublished albums follow the Latvian title and year.
+ * Published albums keep the slug already saved.
+ */
+function semigallia_album_next_slug(int $post_id, string $title, string $year, bool $published): string
+{
+    $existing = $post_id > 0 ? semigallia_album_slug($post_id) : '';
+    if ($published && $existing !== '') {
+        return $existing;
+    }
+
+    $generated = semigallia_album_generated_slug($title, $year);
+    $slug = $generated !== '' ? $generated : ($existing !== '' ? $existing : 'albums');
+
+    return semigallia_album_unique_slug($slug, $post_id);
+}
+
+/**
  * Unique album slug through WordPress, without a custom suffix scheme.
  */
 function semigallia_album_unique_slug(string $slug, int $post_id): string
