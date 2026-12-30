@@ -47,7 +47,7 @@ get_header();
     >
         <div class="album-page__inner page-container">
             <p class="album-page__back">
-                <a href="<?php echo esc_url(semigallia_gallery_home_url()); ?>">
+                <a class="semigallia-toggle" href="<?php echo esc_url(semigallia_gallery_home_url()); ?>">
                     <span class="album-page__back-icon" aria-hidden="true">←</span>
                     <?php echo esc_html($strings['back']); ?>
                 </a>

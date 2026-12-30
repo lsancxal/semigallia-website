@@ -27,7 +27,8 @@
 }
 
 .semigallia-toggle:hover,
-.semigallia-toggle:focus-visible {
+.semigallia-toggle:focus-visible,
+.semigallia-toggle:active {
     border-color: var(--color-bronze-hover);
     color: var(--color-bronze-hover);
 }
