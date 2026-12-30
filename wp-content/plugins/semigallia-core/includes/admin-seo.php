@@ -147,7 +147,7 @@ function semigallia_save_seo(): void
         semigallia_admin_redirect('semigallia-seo', 'image_saved');
     }
 
-    semigallia_admin_redirect('semigallia-seo', 'saved');
+    semigallia_admin_redirect('semigallia-seo', 'settings_saved');
 }
 add_action('admin_post_semigallia_save_seo', 'semigallia_save_seo');
 

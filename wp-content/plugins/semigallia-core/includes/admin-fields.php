@@ -158,6 +158,7 @@ function semigallia_admin_notices(array $extra = array()): void
     $messages = array_merge(
         array(
             'saved' => array('success', 'Izmaiņas ir saglabātas.'),
+            'settings_saved' => array('success', 'Iestatījumi veiksmīgi saglabāti.'),
             'image_saved' => array('success', ''),
             'image' => array('error', ''),
             'optimize' => array('error', ''),

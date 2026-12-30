@@ -261,6 +261,6 @@ function semigallia_save_site_settings(): void
         )
     );
 
-    semigallia_admin_redirect('semigallia-settings', 'saved');
+    semigallia_admin_redirect('semigallia-settings', 'settings_saved');
 }
 add_action('admin_post_semigallia_save_site_settings', 'semigallia_save_site_settings');

@@ -3,7 +3,9 @@
  * Shared Semigallia administration success and error notices.
  *
  * Independent of section business logic. Callers pass type, title, and optional
- * description. Warning, info, and native WordPress notices stay outside this component.
+ * description. Warning and info notices stay outside this component. Native
+ * WordPress success and error notices for Semigallia operations are replaced
+ * in Semigallia administration scope.
  */
 
 if (!defined('ABSPATH')) {

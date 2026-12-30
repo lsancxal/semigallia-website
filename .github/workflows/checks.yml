@@ -19,3 +19,5 @@ jobs:
         run: |
           php tests/hero-focal.php
           node tests/hero-focal.js
+      - name: Admin notice checks
+        run: php tests/admin-notices.php

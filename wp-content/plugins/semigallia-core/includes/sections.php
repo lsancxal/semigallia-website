@@ -184,7 +184,7 @@ function semigallia_save_section_visibility(): void
     );
 
     $redirect = $screens[$group]['redirect'];
-    $redirect['semigallia_notice'] = 'saved';
+    $redirect['semigallia_notice'] = 'settings_saved';
     $base = isset($redirect['post_type']) ? admin_url('edit.php') : admin_url('admin.php');
 
     wp_safe_redirect(add_query_arg($redirect, $base));
