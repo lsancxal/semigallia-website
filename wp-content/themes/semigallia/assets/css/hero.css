@@ -241,7 +241,6 @@
 
     .button--secondary {
         border-color: var(--color-text);
-        background: var(--color-text-light);
         color: var(--color-text);
     }
 
