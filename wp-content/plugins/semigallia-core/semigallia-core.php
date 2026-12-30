@@ -34,6 +34,7 @@ require __DIR__ . '/includes/events.php';
 require __DIR__ . '/includes/admin-events.php';
 require __DIR__ . '/includes/instagram.php';
 require __DIR__ . '/includes/sponsors.php';
+require __DIR__ . '/includes/admin-cpt-notices.php';
 require __DIR__ . '/includes/sections.php';
 require __DIR__ . '/includes/contacts.php';
 require __DIR__ . '/includes/error-pages.php';
