@@ -187,6 +187,11 @@
 }
 
 @media (max-width: 767px) {
+    .events {
+        /* Wheat stays bottom-anchored; reserve its height plus a 16px gap below the toggle. */
+        padding-bottom: calc(min(var(--events-wheat), 46vw) * 462 / 471 + 16px);
+    }
+
     .events__intro,
     .events__empty {
         font-size: 1rem;
