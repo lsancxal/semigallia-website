@@ -541,14 +541,14 @@ function semigallia_image_admin_reason($error, string $fallback_code = 'unknown'
         'webp_encode' => array(
             'lv' => 'WebP failu neizdevās izveidot.',
             'en' => 'The WebP file could not be created.',
-            'next_lv' => 'Saglabājiet attēlu vēlreiz. Vietnē paliek pašreizējais derīgais fails.',
-            'next_en' => 'Save the image again. The site keeps the current valid file.',
+            'next_lv' => '',
+            'next_en' => '',
         ),
         'output_invalid' => array(
             'lv' => 'Izveidotais attēla fails nebija derīgs.',
             'en' => 'The generated image file was not valid.',
-            'next_lv' => 'Saglabājiet attēlu vēlreiz. Vietnē paliek pašreizējais derīgais fails.',
-            'next_en' => 'Save the image again. The site keeps the current valid file.',
+            'next_lv' => 'Saglabājiet attēlu vēlreiz.',
+            'next_en' => 'Save the image again.',
         ),
         'missing_source' => array(
             'lv' => 'Attēla fails nav atrodams.',
