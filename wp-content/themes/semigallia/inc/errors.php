@@ -66,7 +66,6 @@ function semigallia_error_page_assets(): void
 
     wp_dequeue_script('semigallia-navigation');
     wp_dequeue_script('semigallia-sections');
-    wp_dequeue_script('semigallia-gallery');
     wp_dequeue_script('semigallia-gallery-album');
     wp_dequeue_style('wp-block-library');
     wp_dequeue_style('wp-block-library-theme');

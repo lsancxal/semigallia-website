@@ -1,5 +1,5 @@
 /*
- * Outline button shared by Members, Events, and Instagram.
+ * Outline button shared by Members, Gallery, Events, and Instagram.
  * It stays available when any one of those sections is shown.
  */
 
@@ -39,7 +39,8 @@
 }
 
 .members.is-expanded .semigallia-toggle__chevron,
-.events.is-expanded .semigallia-toggle__chevron {
+.events.is-expanded .semigallia-toggle__chevron,
+.gallery.is-expanded .semigallia-toggle__chevron {
     transform: rotate(180deg);
 }
 
@@ -62,7 +63,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .members.is-expanded .semigallia-toggle__chevron,
-    .events.is-expanded .semigallia-toggle__chevron {
+    .events.is-expanded .semigallia-toggle__chevron,
+    .gallery.is-expanded .semigallia-toggle__chevron {
         transform: rotate(180deg);
     }
 }

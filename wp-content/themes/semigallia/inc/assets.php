@@ -124,7 +124,6 @@ function semigallia_enqueue_front_scripts(string $theme_uri): void
     $scripts = array(
         'semigallia-navigation' => '/assets/js/navigation.js',
         'semigallia-sections' => '/assets/js/sections.js',
-        'semigallia-gallery' => '/assets/js/gallery.js',
     );
 
     if (defined('SEMIGALLIA_ALBUM_TYPE') && is_singular(SEMIGALLIA_ALBUM_TYPE)) {
@@ -202,11 +201,8 @@ function semigallia_dequeue_hidden_section_assets(): void
     $members_visible = semigallia_section_enabled('members')
         && semigallia_members_for_front() !== array();
     $gallery_visible = semigallia_gallery_visible();
-    if (!$members_visible && !semigallia_section_enabled('events')) {
+    if (!$members_visible && !semigallia_section_enabled('events') && !$gallery_visible) {
         wp_dequeue_script('semigallia-sections');
-    }
-    if (!$gallery_visible) {
-        wp_dequeue_script('semigallia-gallery');
     }
     if (!$members_visible && !semigallia_section_enabled('events') && !$gallery_visible && !semigallia_section_enabled('instagram')) {
         wp_dequeue_style('semigallia-toggle');

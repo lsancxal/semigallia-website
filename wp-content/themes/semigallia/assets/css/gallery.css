@@ -178,10 +178,6 @@
     font-family: var(--font-sans);
 }
 
-.gallery.is-expanded .semigallia-toggle__chevron {
-    transform: rotate(180deg);
-}
-
 .album-lightbox[hidden] {
     display: none;
 }
