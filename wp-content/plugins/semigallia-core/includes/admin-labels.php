@@ -29,6 +29,13 @@ function semigallia_button_label_groups(): array
             'more' => 'events_more',
             'less' => 'events_less',
         ),
+        'gallery' => array(
+            'capability' => 'edit_semigallia_albums',
+            'post_type' => SEMIGALLIA_ALBUM_TYPE,
+            'title' => 'gallery_title',
+            'more' => 'gallery_more',
+            'less' => 'gallery_less',
+        ),
     );
 }
 
@@ -53,6 +60,9 @@ function semigallia_render_button_label_section(): void
         semigallia_render_section_visibility_form($group);
         semigallia_render_section_heading($group, $config);
         semigallia_render_button_labels($group, $config);
+        if ($group === 'gallery') {
+            semigallia_render_gallery_album_labels();
+        }
         return;
     }
 
@@ -231,3 +241,90 @@ function semigallia_save_button_labels(): void
     exit;
 }
 add_action('admin_post_semigallia_save_button_labels', 'semigallia_save_button_labels');
+
+/**
+ * Album-page labels edited on the gallery list.
+ *
+ * @return array<string, array{0: string, 1: string}>
+ */
+function semigallia_gallery_album_label_fields(): array
+{
+    return array(
+        'back' => array('Atpakaļsaite', 'gallery_back'),
+        'share' => array('Dalīšanās poga', 'gallery_share'),
+        'copied' => array('Paziņojums, ka saite nokopēta', 'gallery_copied'),
+        'photos_more' => array('Poga “Rādīt vairāk”', 'gallery_photos_more'),
+        'count_one' => array('Fotogrāfiju skaits vienskaitlī', 'gallery_count_one'),
+        'count_few' => array('Fotogrāfiju skaits daudzskaitlī', 'gallery_count_few'),
+        'count_many' => array('Fotogrāfiju skaits ģenitīvā', 'gallery_count_many'),
+        'progress' => array('Ielādes progress', 'gallery_progress'),
+        'photographer' => array('Fotogrāfa uzraksts', 'gallery_photographer'),
+        'loading' => array('Ielādes paziņojums', 'gallery_loading'),
+        'error' => array('Kļūdas paziņojums', 'gallery_error'),
+        'close' => array('Aizvērt fotogrāfiju', 'gallery_close'),
+        'prev' => array('Iepriekšējā fotogrāfija', 'gallery_prev'),
+        'next' => array('Nākamā fotogrāfija', 'gallery_next'),
+    );
+}
+
+/**
+ * Multilingual album-page labels on the gallery list.
+ */
+function semigallia_render_gallery_album_labels(): void
+{
+    $fields = array();
+    foreach (semigallia_gallery_album_label_fields() as $name => $field) {
+        $fields[$name] = array($field[0], 'text');
+    }
+    ?>
+    <div class="semigallia-button-labels">
+        <h2>Albuma lapas teksti</h2>
+        <p>Šeit varat mainīt albuma lapas saites, pogas, skaita un progresa tekstus, fotogrāfa uzrakstu, ielādes un kļūdas paziņojumus, kā arī fotogrāfiju skatītāja uzrakstus. Skaita un progresa tekstos paliek vietturis {count}, {shown} vai {total}. Ja lauku atstājat tukšu, lapā redzams sākotnējais teksts.</p>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+            <?php wp_nonce_field('semigallia_save_gallery_album_labels', 'semigallia_gallery_labels_nonce'); ?>
+            <input type="hidden" name="action" value="semigallia_save_gallery_album_labels">
+            <?php
+            semigallia_render_language_fields(
+                'gallery',
+                $fields,
+                static function (string $name, string $language): string {
+                    $fields = semigallia_gallery_album_label_fields();
+
+                    return semigallia_admin_value('gallery', $name, $language, $fields[$name][1]);
+                },
+                'semigallia-gallery-album'
+            );
+            ?>
+            <?php submit_button('Saglabāt albuma lapas tekstus'); ?>
+        </form>
+    </div>
+    <?php
+}
+
+/**
+ * Save album-page labels without changing the gallery heading or homepage buttons.
+ */
+function semigallia_save_gallery_album_labels(): void
+{
+    semigallia_require_cap('edit_semigallia_albums');
+    check_admin_referer('semigallia_save_gallery_album_labels', 'semigallia_gallery_labels_nonce');
+
+    $posted = isset($_POST['gallery']) && is_array($_POST['gallery']) ? wp_unslash($_POST['gallery']) : array();
+    $fields = array();
+    foreach (array_keys(semigallia_gallery_album_label_fields()) as $name) {
+        $fields[$name] = semigallia_posted_pair($posted, $name, false);
+    }
+    semigallia_merge_content_group('gallery', $fields);
+
+    wp_safe_redirect(
+        add_query_arg(
+            array(
+                'post_type' => SEMIGALLIA_ALBUM_TYPE,
+                'semigallia_notice' => 'saved',
+            ),
+            admin_url('edit.php')
+        )
+    );
+    exit;
+}
+add_action('admin_post_semigallia_save_gallery_album_labels', 'semigallia_save_gallery_album_labels');

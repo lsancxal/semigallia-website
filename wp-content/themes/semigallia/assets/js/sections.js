@@ -284,4 +284,26 @@
             }
         });
     }
+
+    const gallery = document.querySelector(".gallery");
+    if (gallery) {
+        bindSection(gallery, {
+            cards: ".album-card",
+            toggle: ".gallery__toggle",
+            label: ".gallery__toggle-label",
+            more: ".gallery__more",
+            grid: ".gallery__grid",
+            animate: true,
+            watchViewport: true,
+            initialCount: function () {
+                if (desktop.matches) {
+                    return 3;
+                }
+                if (tablet.matches) {
+                    return 2;
+                }
+                return 1;
+            }
+        });
+    }
 })();

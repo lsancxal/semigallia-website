@@ -25,6 +25,7 @@ function semigallia_section_nav_classes(): array
         'about' => 'semigallia-nav-about',
         'members' => 'semigallia-nav-members',
         'events' => 'semigallia-nav-events',
+        'gallery' => 'semigallia-nav-gallery',
         'instagram' => 'semigallia-nav-instagram',
         'sponsors' => 'semigallia-nav-sponsors',
         'contacts' => 'semigallia-nav-contact',
@@ -36,7 +37,7 @@ function semigallia_section_nav_classes(): array
  */
 function semigallia_section_enabled(string $section): bool
 {
-    if (!in_array($section, array('hero', 'about', 'members', 'events', 'instagram', 'sponsors', 'contacts'), true)) {
+    if (!in_array($section, array('hero', 'about', 'members', 'events', 'gallery', 'instagram', 'sponsors', 'contacts'), true)) {
         return true;
     }
 
@@ -83,6 +84,11 @@ function semigallia_section_visibility_screens(): array
             'capability' => 'edit_semigallia_events',
             'sentence' => 'Rādīt Pasākumi sadaļu un tās izvēlnes saiti',
             'redirect' => array('post_type' => SEMIGALLIA_EVENT_TYPE),
+        ),
+        'gallery' => array(
+            'capability' => 'edit_semigallia_albums',
+            'sentence' => 'Rādīt Galerija sadaļu un tās izvēlnes saiti',
+            'redirect' => array('post_type' => SEMIGALLIA_ALBUM_TYPE),
         ),
         'instagram' => array(
             'capability' => 'semigallia_edit_instagram',
@@ -217,6 +223,14 @@ function semigallia_hide_disabled_section_menu_items(array $items): array
         && !in_array('semigallia-nav-members', $remove, true)
     ) {
         $remove[] = 'semigallia-nav-members';
+    }
+
+    if (
+        semigallia_section_enabled('gallery')
+        && semigallia_albums_for_front() === array()
+        && !in_array('semigallia-nav-gallery', $remove, true)
+    ) {
+        $remove[] = 'semigallia-nav-gallery';
     }
 
     if (

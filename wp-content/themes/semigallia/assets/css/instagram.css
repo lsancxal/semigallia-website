@@ -113,12 +113,6 @@
     color: var(--color-text-light);
 }
 
-.instagram__icon {
-    width: 1.05rem;
-    height: 1.05rem;
-    flex: 0 0 auto;
-}
-
 @media (min-width: 768px) {
     .instagram__grid,
     .instagram #sb_instagram #sbi_images {

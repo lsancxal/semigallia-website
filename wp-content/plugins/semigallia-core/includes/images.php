@@ -641,6 +641,11 @@ function semigallia_register_image_sizes(): void
     add_image_size('semigallia-sponsor-240', 240, 0, false);
     add_image_size('semigallia-sponsor-320', 320, 0, false);
     add_image_size('semigallia-sponsor-480', 480, 0, false);
+    add_image_size('semigallia-gallery-cover-480', 480, 360, true);
+    add_image_size('semigallia-gallery-cover-800', 800, 600, true);
+    add_image_size('semigallia-gallery-preview-480', 480, 0, false);
+    add_image_size('semigallia-gallery-preview-960', 960, 0, false);
+    add_image_size('semigallia-gallery-lightbox', 1600, 0, false);
 }
 add_action('after_setup_theme', 'semigallia_register_image_sizes', 5);
 
@@ -1320,6 +1325,7 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
 
     $hero_id = semigallia_hero_image_id();
     $sponsor_logo = function_exists('semigallia_is_sponsor_logo') && semigallia_is_sponsor_logo($attachment_id);
+    $gallery_image = function_exists('semigallia_is_gallery_image') && semigallia_is_gallery_image($attachment_id);
     if ($attachment_id === $hero_id && $hero_id > 0) {
         unset($sizes['semigallia-member'], $sizes['semigallia-member-360']);
     } else {
@@ -1340,6 +1346,16 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
             $sizes['semigallia-sponsor-240'],
             $sizes['semigallia-sponsor-320'],
             $sizes['semigallia-sponsor-480']
+        );
+    }
+
+    if (!$gallery_image) {
+        unset(
+            $sizes['semigallia-gallery-cover-480'],
+            $sizes['semigallia-gallery-cover-800'],
+            $sizes['semigallia-gallery-preview-480'],
+            $sizes['semigallia-gallery-preview-960'],
+            $sizes['semigallia-gallery-lightbox']
         );
     }
 

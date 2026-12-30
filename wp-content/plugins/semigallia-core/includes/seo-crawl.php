@@ -305,7 +305,7 @@ add_filter('wp_sitemaps_index_entry', 'semigallia_seo_sitemap_index_entry');
 
 if (class_exists('WP_Sitemaps_Provider')) {
     /**
-     * Both homepage languages, and no other addresses.
+     * Both homepage languages, then published gallery albums in both languages.
      */
     class Semigallia_Language_Sitemap_Provider extends WP_Sitemaps_Provider
     {
@@ -324,10 +324,25 @@ if (class_exists('WP_Sitemaps_Provider')) {
                 return array();
             }
 
-            return array(
+            $urls = array(
                 array('loc' => semigallia_seo_language_url('lv')),
                 array('loc' => semigallia_seo_language_url('en')),
             );
+            if (function_exists('semigallia_albums_for_front')) {
+                foreach (semigallia_albums_for_front() as $album) {
+                    if (!$album instanceof WP_Post) {
+                        continue;
+                    }
+                    foreach (array('lv', 'en') as $language) {
+                        $loc = semigallia_album_language_url($album->ID, $language);
+                        if ($loc !== '') {
+                            $urls[] = array('loc' => $loc);
+                        }
+                    }
+                }
+            }
+
+            return $urls;
         }
 
         /**

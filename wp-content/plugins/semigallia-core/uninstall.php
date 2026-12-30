@@ -21,6 +21,9 @@ $semigallia_options = array(
     'semigallia_events_nav_added',
     'semigallia_instagram_nav_added',
     'semigallia_sponsors_nav_added',
+    'semigallia_gallery_nav_added',
+    'semigallia_gallery_nav_placed',
+    'semigallia_gallery_rewrite',
     'semigallia_caps_version',
     'semigallia_hero_sizes_ready',
 );

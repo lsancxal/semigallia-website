@@ -50,6 +50,7 @@
     --color-text: #2d2113;
     --color-heading: #3b2618;
     --color-text-light: #fff8ee;
+    --color-card: var(--color-text-light);
     --color-ornament: #c5a88b;
     --color-border: #d8c4ab;
     --color-black: #101010;
@@ -63,6 +64,13 @@
     --header-gap: 1.5rem;
     --linen-grain: url("../images/linen-grain.png");
     --linen-dark: url("../images/linen-texture-dark.webp");
+    --button-width: 256px;
+    --button-min-height: 48px;
+    --button-font-size: 16px;
+    --button-font-weight: 600;
+    --button-icon-size: 20px;
+    --button-gap: 8px;
+    --button-padding: 16px;
 }
 
 *,
@@ -104,6 +112,50 @@ a {
     width: min(var(--page-width), calc(100% - (2 * var(--page-margin))));
     min-width: 0;
     margin-inline: auto;
+}
+
+/*
+ * Shared public text-button size. Colors, borders, radius, and states stay
+ * with each button. Padding and borders are included in the width.
+ */
+.button,
+.semigallia-toggle {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+    gap: var(--button-gap);
+    width: var(--button-width);
+    min-width: var(--button-width);
+    max-width: none;
+    min-height: var(--button-min-height);
+    height: auto;
+    padding: var(--button-padding);
+    font-size: var(--button-font-size);
+    font-weight: var(--button-font-weight);
+    text-align: center;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+}
+
+.button .icon,
+.button .icon--mail,
+.semigallia-toggle__chevron,
+.instagram__icon,
+.album-page__share-icon,
+.error-page__icon {
+    width: var(--button-icon-size);
+    height: var(--button-icon-size);
+    flex: 0 0 auto;
+}
+
+.album-page__back-icon {
+    flex: 0 0 auto;
+    font-size: var(--button-icon-size);
+    line-height: 1;
 }
 
 .skip-link {
@@ -241,7 +293,26 @@ a {
     }
 }
 
+@media (min-width: 768px) and (max-width: 1099px) {
+    :root {
+        --button-width: 240px;
+        --button-min-height: 48px;
+    }
+}
+
 @media (max-width: 767px) {
+    :root {
+        --button-width: 100%;
+        --button-min-height: 56px;
+    }
+
+    .button,
+    .semigallia-toggle {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
     .section-heading--start {
         text-align: center;
     }

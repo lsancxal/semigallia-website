@@ -60,7 +60,7 @@ function semigallia_logo_sizes(string $class): string
         return '(min-width: 1100px) 8.35rem, 9rem';
     }
 
-    return '(min-width: 1100px) 8.35rem, 4.15rem';
+    return '(min-width: 1100px) 4.4rem, 4.15rem';
 }
 
 /**
@@ -150,8 +150,9 @@ function semigallia_front_style_files(): array
 
     $members = $enabled('members');
     $events = $enabled('events');
+    $gallery = function_exists('semigallia_gallery_visible') && semigallia_gallery_visible();
     $instagram = $enabled('instagram');
-    if ($members || $events || $instagram) {
+    if ($members || $events || $gallery || $instagram) {
         $deferred[] = 'toggle.css';
     }
     if ($members) {
@@ -159,6 +160,9 @@ function semigallia_front_style_files(): array
     }
     if ($events) {
         $deferred[] = 'events.css';
+    }
+    if ($gallery) {
+        $deferred[] = 'gallery.css';
     }
     if ($instagram) {
         $deferred[] = 'instagram.css';
