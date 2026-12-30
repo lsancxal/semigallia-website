@@ -1,4 +1,7 @@
 (function () {
+    if (typeof document === "undefined") {
+        return;
+    }
     document.addEventListener("click", function (event) {
         const target = event.target;
         if (!(target instanceof Element)) {
@@ -15,14 +18,204 @@
     });
 })();
 
-(function () {
+(function (root) {
+    const FOCAL_MESSAGES = {
+        empty: "Ievadiet skaitli no 0 līdz 100.",
+        invalid: "Ievadiet veselu skaitli.",
+        range: "Vērtībai jābūt no 0 līdz 100."
+    };
+
+    function parseFocalInput(raw) {
+        const text = String(raw == null ? "" : raw).trim();
+        if (text === "") {
+            return { ok: false, reason: "empty", value: null };
+        }
+        if (!/^-?\d+$/.test(text)) {
+            return { ok: false, reason: "invalid", value: null };
+        }
+        const value = Number(text);
+        if (value < 0 || value > 100) {
+            return { ok: false, reason: "range", value: value };
+        }
+        return { ok: true, reason: "", value: value };
+    }
+
+    function focalMessage(reason) {
+        return FOCAL_MESSAGES[reason] || FOCAL_MESSAGES.invalid;
+    }
+
+    function coverCropAxes(imageRatio, frameRatio) {
+        const image = Number(imageRatio);
+        const frame = Number(frameRatio);
+        if (!isFinite(image) || !isFinite(frame) || image <= 0 || frame <= 0) {
+            return { horizontal: false, vertical: false };
+        }
+        return {
+            horizontal: image > frame,
+            vertical: image < frame
+        };
+    }
+
+    root.semigalliaFocalPoint = {
+        parseFocalInput: parseFocalInput,
+        focalMessage: focalMessage,
+        coverCropAxes: coverCropAxes
+    };
+
+    if (typeof document === "undefined") {
+        return;
+    }
+
+    function paintPreview(preview, x, y) {
+        if (!preview) {
+            return;
+        }
+        preview.style.objectPosition = String(x) + "% " + String(y) + "%";
+    }
+
+    function setFieldError(input, errorNode, reason) {
+        if (!input) {
+            return;
+        }
+        if (!reason) {
+            input.removeAttribute("aria-invalid");
+            if (errorNode) {
+                errorNode.hidden = true;
+                errorNode.textContent = "";
+            }
+            return;
+        }
+        input.setAttribute("aria-invalid", "true");
+        if (errorNode) {
+            errorNode.hidden = false;
+            errorNode.textContent = focalMessage(reason);
+        }
+    }
+
+    function currentFocalValue(slider, input, fallback) {
+        if (input) {
+            const parsed = parseFocalInput(input.value);
+            if (parsed.ok) {
+                return parsed.value;
+            }
+        }
+        if (slider) {
+            const parsedSlider = parseFocalInput(slider.value);
+            if (parsedSlider.ok) {
+                return parsedSlider.value;
+            }
+        }
+        return fallback;
+    }
+
+    document.querySelectorAll("[data-semigallia-focal]").forEach(function (focalRoot) {
+        const picker = focalRoot.closest("[data-semigallia-media]") || document;
+        const preview = picker.querySelector("[data-semigallia-media-preview]");
+        const sliderX = focalRoot.querySelector("[data-semigallia-focal-x]");
+        const sliderY = focalRoot.querySelector("[data-semigallia-focal-y]");
+        const inputX = focalRoot.querySelector("[data-semigallia-focal-x-input]");
+        const inputY = focalRoot.querySelector("[data-semigallia-focal-y-input]");
+        const errorX = focalRoot.querySelector("[data-semigallia-focal-x-error]");
+        const errorY = focalRoot.querySelector("[data-semigallia-focal-y-error]");
+        const resetButton = focalRoot.querySelector("[data-semigallia-focal-reset]");
+        const form = focalRoot.closest("form");
+
+        if (!sliderX || !sliderY || !inputX || !inputY) {
+            return;
+        }
+
+        function paintFromControls() {
+            paintPreview(
+                preview,
+                currentFocalValue(sliderX, inputX, 50),
+                currentFocalValue(sliderY, inputY, 50)
+            );
+        }
+
+        function applyPair(axis, value, source) {
+            const slider = axis === "x" ? sliderX : sliderY;
+            const input = axis === "x" ? inputX : inputY;
+            const errorNode = axis === "x" ? errorX : errorY;
+            slider.value = String(value);
+            if (source !== "input") {
+                input.value = String(value);
+            }
+            setFieldError(input, errorNode, "");
+            paintFromControls();
+        }
+
+        function syncSlider(axis) {
+            const slider = axis === "x" ? sliderX : sliderY;
+            const parsed = parseFocalInput(slider.value);
+            if (!parsed.ok) {
+                return;
+            }
+            applyPair(axis, parsed.value, "slider");
+        }
+
+        function syncInput(axis, finalize) {
+            const input = axis === "x" ? inputX : inputY;
+            const errorNode = axis === "x" ? errorX : errorY;
+            const parsed = parseFocalInput(input.value);
+            if (parsed.ok) {
+                applyPair(axis, parsed.value, "input");
+                if (finalize) {
+                    input.value = String(parsed.value);
+                }
+                return true;
+            }
+            setFieldError(input, errorNode, parsed.reason);
+            return false;
+        }
+
+        sliderX.addEventListener("input", function () {
+            syncSlider("x");
+        });
+        sliderY.addEventListener("input", function () {
+            syncSlider("y");
+        });
+        inputX.addEventListener("input", function () {
+            syncInput("x", false);
+        });
+        inputY.addEventListener("input", function () {
+            syncInput("y", false);
+        });
+        inputX.addEventListener("blur", function () {
+            syncInput("x", true);
+        });
+        inputY.addEventListener("blur", function () {
+            syncInput("y", true);
+        });
+
+        if (resetButton) {
+            resetButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                applyPair("x", 50, "reset");
+                applyPair("y", 50, "reset");
+            });
+        }
+
+        if (form) {
+            form.addEventListener("submit", function (event) {
+                const xOk = syncInput("x", true);
+                const yOk = syncInput("y", true);
+                if (!xOk || !yOk) {
+                    event.preventDefault();
+                    (xOk ? inputY : inputX).focus();
+                }
+            });
+        }
+
+        focalRoot.semigalliaPaintFocal = paintFromControls;
+        paintFromControls();
+    });
+
     document.querySelectorAll("[data-semigallia-media]").forEach(function (picker) {
         const selectButton = picker.querySelector("[data-semigallia-media-select]");
         const removeButton = picker.querySelector("[data-semigallia-media-remove]");
         const input = picker.querySelector("[data-semigallia-media-input]");
         const preview = picker.querySelector("[data-semigallia-media-preview]");
-        const focalX = picker.querySelector("[data-semigallia-focal-x]");
-        const focalY = picker.querySelector("[data-semigallia-focal-y]");
+        const focalRoot = picker.querySelector("[data-semigallia-focal]");
 
         if (!selectButton || !input || !preview || !window.wp || !wp.media) {
             return;
@@ -63,17 +256,8 @@
         }
 
         function paintFocalPoint() {
-            if (!focalX || !focalY) {
-                return;
-            }
-            preview.style.objectPosition = focalX.value + "% " + focalY.value + "%";
-            const xLabel = picker.querySelector("[data-semigallia-focal-x-label]");
-            const yLabel = picker.querySelector("[data-semigallia-focal-y-label]");
-            if (xLabel) {
-                xLabel.textContent = focalX.value;
-            }
-            if (yLabel) {
-                yLabel.textContent = focalY.value;
+            if (focalRoot && typeof focalRoot.semigalliaPaintFocal === "function") {
+                focalRoot.semigalliaPaintFocal();
             }
         }
 
@@ -115,17 +299,13 @@
                 }
             });
         }
-
-        if (focalX) {
-            focalX.addEventListener("input", paintFocalPoint);
-        }
-        if (focalY) {
-            focalY.addEventListener("input", paintFocalPoint);
-        }
     });
-})();
+})(typeof window !== "undefined" ? window : globalThis);
 
 (function () {
+    if (typeof document === "undefined") {
+        return;
+    }
     document.querySelectorAll("[data-semigallia-count]").forEach(function (field) {
         const output = document.getElementById(field.getAttribute("data-semigallia-count"));
         if (!output) {

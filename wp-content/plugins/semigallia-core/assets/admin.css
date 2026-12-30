@@ -76,6 +76,71 @@ body.post-type-semigallia_event #titlediv {
     object-fit: cover;
 }
 
+.semigallia-focal {
+    max-width: 40rem;
+}
+
+.semigallia-focal-row {
+    margin: 0 0 1rem;
+}
+
+.semigallia-focal-row > label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.semigallia-focal-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.semigallia-focal-controls input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+}
+
+.semigallia-focal-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+}
+
+.semigallia-focal-value input[type="number"] {
+    width: 4.5rem;
+    min-height: 2.25rem;
+}
+
+.semigallia-focal-unit {
+    min-width: 1rem;
+}
+
+.semigallia-focal-error {
+    margin: 0.35rem 0 0;
+    color: #b32d2e;
+}
+
+.semigallia-focal-controls input[type="range"]:focus-visible,
+.semigallia-focal-value input[type="number"]:focus-visible,
+.semigallia-focal .button:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+}
+
+@media (max-width: 782px) {
+    .semigallia-focal-controls {
+        flex-wrap: wrap;
+    }
+
+    .semigallia-focal-controls input[type="range"] {
+        flex-basis: 100%;
+    }
+}
+
 .semigallia-preview-frame.semigallia-preview-frame--logo img {
     width: auto;
     height: auto;

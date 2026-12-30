@@ -102,6 +102,11 @@ semigallia_assert_same(false, semigallia_contacts_valid_phone('call-me'), 'a tel
 semigallia_assert_same('/', semigallia_sanitize_error_page_url('/'), 'an internal error-page path is kept');
 semigallia_assert_same('', semigallia_sanitize_error_page_url('javascript:alert(1)'), 'a javascript error-page address is rejected');
 semigallia_assert_same('Attēla vieta', semigallia_content_default('hero_placeholder', 'lv'), 'the hero placeholder has a Latvian default');
+semigallia_assert_same(50, semigallia_sanitize_hero_focal_value('50'), 'a Hero focal center value is kept');
+semigallia_assert_same(0, semigallia_sanitize_hero_focal_value('-3'), 'a Hero focal value below 0 is clamped');
+semigallia_assert_same(100, semigallia_sanitize_hero_focal_value('120'), 'a Hero focal value above 100 is clamped');
+semigallia_assert_same(27, semigallia_sanitize_hero_focal_value('', 27), 'an empty Hero focal value keeps the stored fallback');
+semigallia_assert_same(27, semigallia_sanitize_hero_focal_value('nope', 27), 'an invalid Hero focal value keeps the stored fallback');
 semigallia_assert_same('Happening now', semigallia_content_default('events_now', 'en'), 'the current-event status has an English default');
 semigallia_assert_same('Back to top', semigallia_content_default('back_to_top', 'en'), 'the back-to-top label has an English default');
 semigallia_assert_same('Mūsu draugi', semigallia_content_default('sponsors_title', 'lv'), 'the sponsors heading has a Latvian default');
@@ -205,6 +210,21 @@ semigallia_assert_same('failed', $semigallia_missing_result['status'], 'a missin
 semigallia_assert_same('missing_source', $semigallia_missing_result['reason'], 'a missing source file reports the missing_source reason');
 
 $semigallia_previous_hero = semigallia_content_option();
+$semigallia_saved_focal = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
+$semigallia_saved_focal['focal_x'] = 18;
+$semigallia_saved_focal['focal_y'] = 82;
+semigallia_save_content_group('hero', $semigallia_saved_focal);
+semigallia_content_option(true);
+semigallia_assert_same(array(18, 82), semigallia_hero_focal(), 'saved Hero focal values are preserved');
+$semigallia_saved_focal['focal_x'] = semigallia_sanitize_hero_focal_value('', 18);
+$semigallia_saved_focal['focal_y'] = semigallia_sanitize_hero_focal_value('bad', 82);
+semigallia_save_content_group('hero', $semigallia_saved_focal);
+semigallia_content_option(true);
+semigallia_assert_same(array(18, 82), semigallia_hero_focal(), 'invalid Hero focal posts keep the previously saved values');
+if (isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero'])) {
+    semigallia_save_content_group('hero', $semigallia_previous_hero['hero']);
+    semigallia_content_option(true);
+}
 list($semigallia_small_id, $semigallia_small_path) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-small.jpg', 640, 800);
 $semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
 $semigallia_hero_group['image_id'] = $semigallia_small_id;
