@@ -45,9 +45,9 @@ function semigallia_render_member_fixtures(): void
         <h1>Testa biedri</h1>
         <p>Šie ir izdomāti biedri tikai lokālajai pārbaudei. Īsti biedri netiek pārrakstīti. Atkārtota izveide nepievieno tos pašus ierakstus vēlreiz.</p>
         <?php if ($notice === 'created') : ?>
-            <div class="notice notice-success"><p>Testa biedri ir izveidoti. Jau esošie testa ieraksti netika dublēti.</p></div>
+            <?php semigallia_render_admin_notice_message('success', 'Testa biedri ir izveidoti. Jau esošie testa ieraksti netika dublēti.'); ?>
         <?php elseif ($notice === 'removed') : ?>
-            <div class="notice notice-success"><p>Testa biedri un viņu testa fotogrāfijas ir izdzēsti. Īstie biedri palika.</p></div>
+            <?php semigallia_render_admin_notice_message('success', 'Testa biedri un viņu testa fotogrāfijas ir izdzēsti. Īstie biedri palika.'); ?>
         <?php endif; ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_member_fixtures', 'semigallia_fixture_nonce'); ?>

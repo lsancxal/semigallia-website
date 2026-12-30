@@ -348,10 +348,10 @@ function semigallia_render_contacts_page(): void
         <?php
         semigallia_admin_notices(
             array(
-                'email' => array('notice-error', 'E-pasta adrese nav derīga. Pārējās izmaiņas ir saglabātas, bet e-pasts nav nomainīts.'),
-                'facebook' => array('notice-error', 'Facebook saitei jābūt https adresē facebook.com. Pārējās izmaiņas ir saglabātas, bet Facebook saite nav nomainīta.'),
-                'instagram' => array('notice-error', 'Instagram saitei jābūt https adresē instagram.com. Pārējās izmaiņas ir saglabātas, bet Instagram saite nav nomainīta.'),
-                'phone' => array('notice-error', 'Tālruņa numurā drīkst būt cipari, atstarpes, plusa zīme un iekavas. Pārējās izmaiņas ir saglabātas, bet numurs nav nomainīts.'),
+                'email' => array('error', 'E-pasta adrese nav derīga. Pārējās izmaiņas ir saglabātas, bet e-pasts nav nomainīts.'),
+                'facebook' => array('error', 'Facebook saitei jābūt https adresē facebook.com. Pārējās izmaiņas ir saglabātas, bet Facebook saite nav nomainīta.'),
+                'instagram' => array('error', 'Instagram saitei jābūt https adresē instagram.com. Pārējās izmaiņas ir saglabātas, bet Instagram saite nav nomainīta.'),
+                'phone' => array('error', 'Tālruņa numurā drīkst būt cipari, atstarpes, plusa zīme un iekavas. Pārējās izmaiņas ir saglabātas, bet numurs nav nomainīts.'),
             )
         );
         ?>

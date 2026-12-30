@@ -307,43 +307,89 @@ semigallia_assert_same(false, str_contains($semigallia_encode['reason'], 'The We
 $semigallia_invalid_output = semigallia_image_admin_reason('The generated WebP file was not valid.', 'output_invalid');
 semigallia_assert_same('Saglabājiet attēlu vēlreiz.', $semigallia_invalid_output['next'], 'an invalid generated file keeps the retry instruction without repeating the fallback');
 
+$semigallia_saved_copy = semigallia_admin_notice_copy('Izmaiņas ir saglabātas.');
+semigallia_assert_same('Izmaiņas ir saglabātas.', $semigallia_saved_copy[0], 'a one-sentence save notice stays the title');
+semigallia_assert_same('', $semigallia_saved_copy[1], 'a one-sentence save notice has no description');
+$semigallia_split_copy = semigallia_admin_notice_copy('E-pasta adrese nav derīga. Pārējās izmaiņas ir saglabātas, bet e-pasts nav nomainīts.');
+semigallia_assert_same('E-pasta adrese nav derīga.', $semigallia_split_copy[0], 'a two-sentence validation notice uses the first sentence as the title');
+semigallia_assert_same('Pārējās izmaiņas ir saglabātas, bet e-pasts nav nomainīts.', $semigallia_split_copy[1], 'a two-sentence validation notice keeps the remaining sentence as the description');
+
 ob_start();
-semigallia_render_admin_status_notice(
-    'error',
-    semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
-    'The image was saved, but optimization failed.',
-    'Save the image again.'
+semigallia_render_admin_notice(
+    array(
+        'type' => 'error',
+        'title' => semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
+        'description' => 'The image was saved, but optimization failed.',
+        'descriptions' => array('Save the image again.'),
+        'dismiss_url' => 'https://example.test/wp-admin/?semigallia_dismiss_image_error=1',
+    )
 );
 $semigallia_error_html = (string) ob_get_clean();
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'role="alert"'), 'an optimization error is announced as an alert');
-semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice--error'), 'an optimization error uses the error notice component');
-semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice__icon'), 'an optimization error includes the shared status icon');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-admin-notice--error'), 'an optimization error uses the error notice component');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-admin-notice__icon'), 'an optimization error includes the shared status icon');
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'notice-dismiss'), 'an optimization error reuses the success dismiss control');
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'screen-reader-text'), 'an optimization error keeps a screen-reader dismiss label');
-semigallia_assert_same(true, str_contains($semigallia_error_html, 'Aizvērt'), 'an optimization error dismiss label is Latvian');
-semigallia_assert_same(false, str_contains($semigallia_error_html, '>Aizvērt</a>'), 'an optimization error does not show the dismiss label as visible text');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'Aizvērt paziņojumu'), 'an optimization error dismiss label is Latvian');
+semigallia_assert_same(false, str_contains($semigallia_error_html, '>Aizvērt paziņojumu</a>'), 'an optimization error does not show the dismiss label as visible text');
 semigallia_assert_same(false, str_contains($semigallia_error_html, '/var/www/html'), 'an admin error notice does not expose an absolute path');
 
 ob_start();
-semigallia_render_admin_status_notice(
-    'success',
-    semigallia_image_admin_text('Attēls veiksmīgi saglabāts', 'Image saved successfully'),
-    semigallia_image_admin_text('Attēls ir optimizēts un pieejams mājaslapā.', 'The image is optimized and available on the website.')
+semigallia_render_admin_notice(
+    array(
+        'type' => 'success',
+        'title' => semigallia_image_admin_text('Attēls veiksmīgi saglabāts', 'Image saved successfully'),
+        'description' => semigallia_image_admin_text('Attēls ir optimizēts un pieejams mājaslapā.', 'The image is optimized and available on the website.'),
+    )
 );
 $semigallia_success_html = (string) ob_get_clean();
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'role="status"'), 'a success notice is announced as a status');
 semigallia_assert_same(true, str_contains($semigallia_success_html, 'Attēls veiksmīgi saglabāts'), 'the success notice uses the approved Latvian title');
 semigallia_assert_same(true, str_contains($semigallia_success_html, 'Attēls ir optimizēts un pieejams mājaslapā.'), 'the success notice uses the approved Latvian description');
-semigallia_assert_same(true, str_contains($semigallia_success_html, 'semigallia-image-notice--success'), 'the success notice uses the shared notice component');
-semigallia_assert_same(true, str_contains($semigallia_success_html, 'semigallia-image-notice__icon'), 'the success notice includes the shared status icon');
-semigallia_assert_same(true, str_contains($semigallia_success_html, 'is-dismissible'), 'the success notice keeps the dismissible control');
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'semigallia-admin-notice--success'), 'the success notice uses the shared notice component');
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'semigallia-admin-notice__icon'), 'the success notice includes the shared status icon');
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'data-semigallia-notice-dismiss'), 'the success notice keeps the dismissible control');
 semigallia_assert_same(false, str_contains($semigallia_success_html, 'Image saved successfully'), 'the success notice does not fall back to English in the Latvian administration');
 
 ob_start();
-semigallia_render_admin_status_notice(
-    'error',
-    semigallia_image_admin_text('Attēlu neizdevās augšupielādēt', 'The image could not be uploaded'),
-    'The image could not be uploaded. The previous image remains on the website.',
-    'Choose a JPEG, PNG, or WebP image.'
+semigallia_render_admin_notice_message('success', 'Izmaiņas ir saglabātas.');
+$semigallia_saved_html = (string) ob_get_clean();
+semigallia_assert_same(true, str_contains($semigallia_saved_html, 'Izmaiņas ir saglabātas.'), 'a save confirmation uses the shared success notice');
+semigallia_assert_same(false, str_contains($semigallia_saved_html, 'semigallia-admin-notice__description'), 'a one-sentence save confirmation omits the optional description');
+
+ob_start();
+semigallia_render_admin_notice(
+    array(
+        'type' => 'error',
+        'title' => '<script>alert(1)</script>',
+        'description' => '"><img src=x onerror=alert(1)>',
+    )
+);
+$semigallia_escaped_html = (string) ob_get_clean();
+semigallia_assert_same(false, str_contains($semigallia_escaped_html, '<script>alert(1)</script>'), 'notice titles are escaped');
+semigallia_assert_same(false, str_contains($semigallia_escaped_html, '<img src=x'), 'notice descriptions are escaped');
+
+ob_start();
+semigallia_render_admin_notice(
+    array(
+        'type' => 'success',
+        'title' => 'Vietnes stāvoklis',
+        'description' => 'Pieejama',
+        'dismissible' => false,
+    )
+);
+$semigallia_status_html = (string) ob_get_clean();
+semigallia_assert_same(false, str_contains($semigallia_status_html, 'notice-dismiss'), 'a persistent status notice can omit the dismiss control');
+
+ob_start();
+semigallia_render_admin_notice(
+    array(
+        'type' => 'error',
+        'title' => semigallia_image_admin_text('Attēlu neizdevās augšupielādēt', 'The image could not be uploaded'),
+        'description' => 'The image could not be uploaded. The previous image remains on the website.',
+        'descriptions' => array('Choose a JPEG, PNG, or WebP image.'),
+        'dismiss_url' => 'https://example.test/wp-admin/?semigallia_dismiss_image_error=1',
+    )
 );
 $semigallia_upload_html = (string) ob_get_clean();
 semigallia_assert_same(true, str_contains($semigallia_upload_html, 'Attēlu neizdevās augšupielādēt'), 'the upload failure notice uses the approved Latvian title');

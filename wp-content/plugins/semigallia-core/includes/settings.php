@@ -112,9 +112,22 @@ function semigallia_render_site_settings_page(): void
         <h1>Mājaslapas iestatījumi</h1>
         <p>Šeit tiek pārvaldīti visas mājaslapas iestatījumi.</p>
         <?php semigallia_admin_notices(); ?>
-        <div class="notice <?php echo $maintenance ? 'notice-warning' : 'notice-success'; ?>">
-            <p>Vietnes stāvoklis: <strong><?php echo esc_html($maintenance ? 'Tehniskā apkope' : 'Pieejama'); ?></strong></p>
-        </div>
+        <?php if ($maintenance) : ?>
+            <div class="notice notice-warning">
+                <p>Vietnes stāvoklis: <strong>Tehniskā apkope</strong></p>
+            </div>
+        <?php else : ?>
+            <?php
+            semigallia_render_admin_notice(
+                array(
+                    'type' => 'success',
+                    'title' => 'Vietnes stāvoklis',
+                    'description' => 'Pieejama',
+                    'dismissible' => false,
+                )
+            );
+            ?>
+        <?php endif; ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_site_settings', 'semigallia_site_settings_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_site_settings">

@@ -120,7 +120,17 @@ function semigallia_event_meta_box($post): void
         </p>
         <p class="description">Ievadiet datumu formātā DD:MM:GGGG (piemēram, 12:06:2027).</p>
         <p class="description">Ja pasākums ilgst vienu dienu, beigu datumu var nenorādīt.</p>
-        <div id="semigallia-event-errors" class="notice notice-error inline" hidden></div>
+        <?php
+        semigallia_render_admin_notice(
+            array(
+                'type' => 'error',
+                'title' => '',
+                'id' => 'semigallia-event-errors',
+                'hidden' => true,
+                'inline' => true,
+            )
+        );
+        ?>
     </div>
     <?php
 }
@@ -324,7 +334,21 @@ function semigallia_event_admin_notice(): void
     }
     delete_transient('semigallia_event_notice_' . get_current_user_id());
 
-    echo '<div class="notice notice-error"><p>' . esc_html(implode(' ', array_map('strval', $notice))) . '</p></div>';
+    $messages = array_values(array_filter(array_map('strval', $notice), static function (string $message): bool {
+        return trim($message) !== '';
+    }));
+    if ($messages === array()) {
+        return;
+    }
+
+    $title = array_shift($messages);
+    semigallia_render_admin_notice(
+        array(
+            'type' => 'error',
+            'title' => $title,
+            'descriptions' => $messages,
+        )
+    );
 }
 add_action('admin_notices', 'semigallia_event_admin_notice');
 
@@ -402,7 +426,7 @@ add_action('manage_' . SEMIGALLIA_EVENT_TYPE . '_posts_custom_column', 'semigall
  */
 function semigallia_event_admin_assets(string $hook_suffix): void
 {
-    if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
+    if (!in_array($hook_suffix, array('post.php', 'post-new.php', 'edit.php'), true)) {
         return;
     }
 
@@ -417,6 +441,18 @@ function semigallia_event_admin_assets(string $hook_suffix): void
         array(),
         semigallia_plugin_asset_version('assets/admin.css')
     );
+    wp_enqueue_script(
+        'semigallia-admin',
+        plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
+        array(),
+        semigallia_plugin_asset_version('assets/admin.js'),
+        true
+    );
+
+    if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
+        return;
+    }
+
     wp_enqueue_script(
         'semigallia-event-admin',
         plugins_url('assets/event-admin.js', SEMIGALLIA_CORE_FILE),

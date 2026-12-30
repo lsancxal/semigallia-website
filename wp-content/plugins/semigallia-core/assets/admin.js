@@ -1,3 +1,23 @@
+(function () {
+    if (typeof document === "undefined") {
+        return;
+    }
+    document.addEventListener("click", function (event) {
+        const target = event.target;
+        if (!(target instanceof Element)) {
+            return;
+        }
+        const dismiss = target.closest("[data-semigallia-notice-dismiss]");
+        if (!dismiss) {
+            return;
+        }
+        const notice = dismiss.closest(".semigallia-admin-notice");
+        if (notice) {
+            notice.hidden = true;
+        }
+    });
+})();
+
 (function (root) {
     const FOCAL_MESSAGES = {
         empty: "Ievadiet skaitli no 0 līdz 100.",
