@@ -228,59 +228,45 @@ function semigallia_album_slug(int $post_id): string
 }
 
 /**
- * Unique album slug. An existing published slug is kept unless a new value is posted.
+ * Normalize a URL fragment: lowercase, transliterate, remove spaces and punctuation.
+ */
+function semigallia_album_normalize_fragment(string $value): string
+{
+    $value = remove_accents($value);
+    $value = strtolower($value);
+    $value = preg_replace('/[^a-z0-9]+/', '', $value);
+
+    return is_string($value) ? $value : '';
+}
+
+/**
+ * Suggested fragment from the Latvian title and year, for example gudvanga2026.
+ */
+function semigallia_album_generated_slug(string $title, string $year): string
+{
+    $base = semigallia_album_normalize_fragment($title);
+    $year = preg_match('/^\d{4}$/', $year) ? $year : '';
+    if ($base === '' && $year === '') {
+        return '';
+    }
+
+    return $base . $year;
+}
+
+/**
+ * Unique album slug through WordPress, without a custom suffix scheme.
  */
 function semigallia_album_unique_slug(string $slug, int $post_id): string
 {
-    $slug = sanitize_title($slug);
+    $slug = semigallia_album_normalize_fragment($slug);
     if ($slug === '') {
         $slug = 'albums';
     }
 
-    $unique = $slug;
-    $suffix = 2;
-    while (semigallia_album_slug_taken($unique, $post_id)) {
-        $unique = $slug . '-' . $suffix;
-        $suffix++;
-    }
+    $post = $post_id > 0 ? get_post($post_id) : null;
+    $status = $post instanceof WP_Post ? $post->post_status : 'draft';
 
-    return $unique;
-}
-
-/**
- * Whether another album already uses this slug.
- */
-function semigallia_album_slug_taken(string $slug, int $post_id): bool
-{
-    $found = get_posts(
-        array(
-            'post_type' => SEMIGALLIA_ALBUM_TYPE,
-            'post_status' => 'any',
-            'posts_per_page' => 1,
-            'fields' => 'ids',
-            'post__not_in' => $post_id > 0 ? array($post_id) : array(),
-            'no_found_rows' => true,
-            'meta_key' => '_semigallia_album_slug',
-            'meta_value' => $slug,
-        )
-    );
-    if ($found !== array()) {
-        return true;
-    }
-
-    $by_name = get_posts(
-        array(
-            'post_type' => SEMIGALLIA_ALBUM_TYPE,
-            'post_status' => 'any',
-            'name' => $slug,
-            'posts_per_page' => 1,
-            'fields' => 'ids',
-            'post__not_in' => $post_id > 0 ? array($post_id) : array(),
-            'no_found_rows' => true,
-        )
-    );
-
-    return $by_name !== array();
+    return wp_unique_post_slug($slug, $post_id, $status, SEMIGALLIA_ALBUM_TYPE, 0);
 }
 
 /**
@@ -317,6 +303,26 @@ function semigallia_album_cover_id(int $post_id): int
     }
 
     return 0;
+}
+
+/**
+ * Format a four-digit year for the active language.
+ */
+function semigallia_gallery_format_year(string $year): string
+{
+    if (!preg_match('/^\d{4}$/', $year)) {
+        return '';
+    }
+
+    return semigallia_current_language() === 'en' ? $year : $year . '. gads';
+}
+
+/**
+ * Public year label. Latvian uses “2026. gads”; English uses “2026”.
+ */
+function semigallia_album_year_label(int $post_id): string
+{
+    return semigallia_gallery_format_year(semigallia_album_year($post_id));
 }
 
 /**
@@ -368,6 +374,41 @@ function semigallia_album_photographer(int $post_id): string
     $photographer = get_post_meta($post_id, '_semigallia_album_photographer', true);
 
     return is_string($photographer) ? trim($photographer) : '';
+}
+
+/**
+ * Optional photographer URL. Only http and https addresses are kept.
+ */
+function semigallia_album_photographer_url(int $post_id): string
+{
+    $url = get_post_meta($post_id, '_semigallia_album_photographer_url', true);
+    if (!is_string($url) || $url === '') {
+        return '';
+    }
+
+    return function_exists('semigallia_sponsor_sanitize_url')
+        ? semigallia_sponsor_sanitize_url($url)
+        : '';
+}
+
+/**
+ * Photographer credit. A missing name hides the credit. A valid URL links the name only.
+ */
+function semigallia_album_photographer_html(int $post_id): string
+{
+    $name = semigallia_album_photographer($post_id);
+    if ($name === '') {
+        return '';
+    }
+
+    $label = semigallia_content('gallery_photographer');
+    $url = semigallia_album_photographer_url($post_id);
+    $name_html = esc_html($name);
+    if ($url !== '') {
+        $name_html = '<a href="' . esc_url($url) . '" target="_blank" rel="noopener noreferrer">' . $name_html . '</a>';
+    }
+
+    return esc_html($label) . ': ' . $name_html;
 }
 
 /**
@@ -695,3 +736,38 @@ function semigallia_gallery_seo_head(): void
     }
 }
 add_action('wp_head', 'semigallia_gallery_seo_head', 1);
+
+/**
+ * Redirect a previous album fragment to the current public URL.
+ */
+function semigallia_gallery_redirect_old_slug(): void
+{
+    $slug = semigallia_gallery_requested_slug();
+    if ($slug === '' || is_singular(SEMIGALLIA_ALBUM_TYPE)) {
+        return;
+    }
+
+    $albums = get_posts(
+        array(
+            'post_type' => SEMIGALLIA_ALBUM_TYPE,
+            'post_status' => 'publish',
+            'posts_per_page' => 1,
+            'fields' => 'ids',
+            'no_found_rows' => true,
+            'meta_key' => '_wp_old_slug',
+            'meta_value' => $slug,
+        )
+    );
+    if ($albums === array()) {
+        return;
+    }
+
+    $url = semigallia_album_public_url((int) $albums[0]);
+    if ($url === '') {
+        return;
+    }
+
+    wp_safe_redirect($url, 301);
+    exit;
+}
+add_action('template_redirect', 'semigallia_gallery_redirect_old_slug', -1);

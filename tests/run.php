@@ -133,7 +133,14 @@ semigallia_assert_same('1 photo', semigallia_gallery_photo_count_label(1), 'one 
 semigallia_assert_same('4 photos', semigallia_gallery_photo_count_label(4), 'several English photos use the plural label');
 semigallia_assert_same('Showing 9 of 24 photographs', semigallia_gallery_progress_label(9, 24), 'the English progress label fills the shown and total counts');
 $_GET = array();
-semigallia_assert_same('kilkim-zaiba-2026', semigallia_album_unique_slug('Kilkim Zaiba 2026', 0), 'an album slug is sanitized from the Latvian title');
+semigallia_assert_same('gudvanga2026', semigallia_album_generated_slug('Gudvanga', '2026'), 'an album fragment joins the Latvian title and year');
+semigallia_assert_same('zobensunlemess2026', semigallia_album_generated_slug('Zobens un Lemess', '2026'), 'spaces are removed from a generated album fragment');
+semigallia_assert_same('kilkimzaiba2025', semigallia_album_generated_slug('Kilkim Zaiba', '2025'), 'a generated album fragment stays lowercase without punctuation');
+$_GET = array();
+semigallia_assert_same('2026. gads', semigallia_gallery_format_year('2026'), 'the Latvian year label uses the year and gads');
+$_GET['lang'] = 'en';
+semigallia_assert_same('2026', semigallia_gallery_format_year('2026'), 'the English year label is the year only');
+$_GET = array();
 $semigallia_sponsor_type = get_post_type_object(SEMIGALLIA_SPONSOR_TYPE);
 semigallia_assert_same('Sponsori', $semigallia_sponsor_type instanceof WP_Post_Type ? $semigallia_sponsor_type->labels->menu_name : '', 'the sponsors admin menu uses Sponsori');
 semigallia_assert_same('Sponsori', $semigallia_sponsor_type instanceof WP_Post_Type ? $semigallia_sponsor_type->labels->name : '', 'the sponsors admin list title uses Sponsori');

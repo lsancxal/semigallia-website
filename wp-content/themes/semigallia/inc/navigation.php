@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  */
 function semigallia_nav_keys(): array
 {
-    return array('home', 'about', 'members', 'events', 'gallery', 'instagram', 'sponsors', 'contact');
+    return array('home', 'about', 'members', 'gallery', 'events', 'instagram', 'sponsors', 'contact');
 }
 
 /**
@@ -41,8 +41,8 @@ function semigallia_seed_primary_menu(): void
         'home' => home_url('/'),
         'about' => home_url('/#par-mums'),
         'members' => home_url('/#biedri'),
-        'events' => home_url('/#events'),
         'gallery' => home_url('/#galerija'),
+        'events' => home_url('/#events'),
         'instagram' => home_url('/#instagram'),
         'sponsors' => home_url('/#draugi'),
         'contact' => home_url('/#kontakti'),
@@ -137,16 +137,89 @@ function semigallia_ensure_events_nav_item(): void
 add_action('init', 'semigallia_ensure_events_nav_item', 20);
 
 /**
- * Add the gallery item to an already seeded menu, directly after events.
+ * Whether a menu item is the Gallery section link.
  *
- * New installs receive the item from the seed. This runs once for existing menus.
+ * @param WP_Post $item Menu item.
  */
-function semigallia_ensure_gallery_nav_item(): void
+function semigallia_is_gallery_nav_item($item): bool
 {
-    if (get_option('semigallia_gallery_nav_added')) {
+    if (!is_object($item)) {
+        return false;
+    }
+
+    $classes = (array) $item->classes;
+    if (in_array('semigallia-nav-gallery', $classes, true)) {
+        return true;
+    }
+
+    $object = isset($item->object) ? (string) $item->object : '';
+    if ($object === 'semigallia_album' || $object === 'semigallia_album_type') {
+        return true;
+    }
+
+    $url = isset($item->url) ? (string) $item->url : '';
+    $path = wp_parse_url($url, PHP_URL_PATH);
+    $path = is_string($path) ? trim($path, '/') : '';
+    $fragment = wp_parse_url($url, PHP_URL_FRAGMENT);
+
+    return $fragment === 'galerija' || $path === 'galerija' || str_starts_with($path, 'galerija/');
+}
+
+/**
+ * Place one menu item immediately after another and keep the remaining order.
+ *
+ * @param WP_Post[] $items Menu items.
+ */
+function semigallia_place_nav_item_after(array $items, int $item_id, int $after_id): void
+{
+    $ordered = array();
+    $moving = null;
+    foreach ($items as $item) {
+        if ((int) $item->ID === $item_id) {
+            $moving = $item;
+            continue;
+        }
+        $ordered[] = $item;
+    }
+    if (!$moving) {
         return;
     }
 
+    $placed = array();
+    $inserted = false;
+    foreach ($ordered as $item) {
+        $placed[] = $item;
+        if ((int) $item->ID === $after_id) {
+            $placed[] = $moving;
+            $inserted = true;
+        }
+    }
+    if (!$inserted) {
+        $placed[] = $moving;
+    }
+
+    $position = 1;
+    foreach ($placed as $item) {
+        if ((int) $item->menu_order !== $position) {
+            wp_update_post(
+                array(
+                    'ID' => (int) $item->ID,
+                    'menu_order' => $position,
+                )
+            );
+        }
+        $position++;
+    }
+}
+
+/**
+ * Add the gallery item to an already seeded menu, directly after members.
+ *
+ * New installs receive the item from the seed. Existing menus keep one Gallery
+ * link, placed before Events.
+ */
+function semigallia_ensure_gallery_nav_item(): void
+{
     $locations = get_theme_mod('nav_menu_locations', array());
     $menu_id = isset($locations['primary']) ? (int) $locations['primary'] : 0;
     if ($menu_id <= 0) {
@@ -158,50 +231,108 @@ function semigallia_ensure_gallery_nav_item(): void
         return;
     }
 
+    $gallery_ids = array();
+    $members_id = 0;
     foreach ($items as $item) {
-        if (in_array('semigallia-nav-gallery', (array) $item->classes, true)) {
-            update_option('semigallia_gallery_nav_added', 1, false);
-            return;
+        if (in_array('semigallia-nav-members', (array) $item->classes, true)) {
+            $members_id = (int) $item->ID;
+        }
+        if (semigallia_is_gallery_nav_item($item)) {
+            $gallery_ids[] = (int) $item->ID;
         }
     }
 
-    $events_order = 0;
+    if ($gallery_ids === array()) {
+        $members_order = 0;
+        foreach ($items as $item) {
+            if ((int) $item->ID === $members_id) {
+                $members_order = (int) $item->menu_order;
+                break;
+            }
+        }
+
+        foreach ($items as $item) {
+            if ((int) $item->menu_order > $members_order) {
+                wp_update_post(
+                    array(
+                        'ID' => (int) $item->ID,
+                        'menu_order' => (int) $item->menu_order + 1,
+                    )
+                );
+            }
+        }
+
+        $item_id = wp_update_nav_menu_item(
+            $menu_id,
+            0,
+            array(
+                'menu-item-title' => 'Galerija',
+                'menu-item-url' => home_url('/#galerija'),
+                'menu-item-status' => 'publish',
+                'menu-item-position' => $members_order + 1,
+            )
+        );
+        if (is_wp_error($item_id) || !$item_id) {
+            return;
+        }
+
+        update_post_meta($item_id, '_menu_item_classes', array('semigallia-nav-gallery'));
+        $gallery_ids[] = (int) $item_id;
+    } else {
+        update_post_meta($gallery_ids[0], '_menu_item_classes', array('semigallia-nav-gallery'));
+        foreach (array_slice($gallery_ids, 1) as $extra_id) {
+            wp_delete_post($extra_id, true);
+        }
+        $gallery_ids = array($gallery_ids[0]);
+    }
+
+    $items = wp_get_nav_menu_items($menu_id);
+    if (is_array($items) && $members_id > 0 && isset($gallery_ids[0])) {
+        semigallia_place_nav_item_after($items, $gallery_ids[0], $members_id);
+    }
+
+    update_option('semigallia_gallery_nav_added', 1, false);
+}
+add_action('init', 'semigallia_ensure_gallery_nav_item', 21);
+
+/**
+ * Keep a single Gallery link in the public menu.
+ *
+ * Album pages can otherwise show the section link and a second item for the
+ * current album or the galerija path.
+ *
+ * @param WP_Post[] $items Menu items.
+ * @return WP_Post[]
+ */
+function semigallia_unique_gallery_nav_items(array $items): array
+{
+    $section_item = null;
     foreach ($items as $item) {
-        if (in_array('semigallia-nav-events', (array) $item->classes, true)) {
-            $events_order = (int) $item->menu_order;
+        $classes = is_object($item) ? (array) $item->classes : array();
+        $url = is_object($item) && isset($item->url) ? (string) $item->url : '';
+        if (in_array('semigallia-nav-gallery', $classes, true) || wp_parse_url($url, PHP_URL_FRAGMENT) === 'galerija') {
+            $section_item = $item;
             break;
         }
     }
 
+    $kept = array();
+    $seen_gallery = false;
     foreach ($items as $item) {
-        if ((int) $item->menu_order > $events_order) {
-            wp_update_post(
-                array(
-                    'ID' => (int) $item->ID,
-                    'menu_order' => (int) $item->menu_order + 1,
-                )
-            );
+        if (!semigallia_is_gallery_nav_item($item)) {
+            $kept[] = $item;
+            continue;
         }
+        if ($seen_gallery) {
+            continue;
+        }
+        $seen_gallery = true;
+        $kept[] = $section_item ? $section_item : $item;
     }
 
-    $item_id = wp_update_nav_menu_item(
-        $menu_id,
-        0,
-        array(
-            'menu-item-title' => 'Galerija',
-            'menu-item-url' => home_url('/#galerija'),
-            'menu-item-status' => 'publish',
-            'menu-item-position' => $events_order + 1,
-        )
-    );
-    if (is_wp_error($item_id) || !$item_id) {
-        return;
-    }
-
-    update_post_meta($item_id, '_menu_item_classes', array('semigallia-nav-gallery'));
-    update_option('semigallia_gallery_nav_added', 1, false);
+    return $kept;
 }
-add_action('init', 'semigallia_ensure_gallery_nav_item', 21);
+add_filter('wp_nav_menu_objects', 'semigallia_unique_gallery_nav_items', 20);
 
 /**
  * Add the Instagram item to an already seeded menu, directly after events.

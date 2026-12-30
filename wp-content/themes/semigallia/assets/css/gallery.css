@@ -6,8 +6,9 @@
 
 .gallery__grid,
 .album-page__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 1.15rem;
     min-width: 0;
 }
@@ -15,6 +16,8 @@
 .album-card,
 .album-photo {
     min-width: 0;
+    flex: 0 0 100%;
+    max-width: 100%;
 }
 
 .album-card[hidden],
@@ -27,8 +30,7 @@
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: 0.4rem;
+    background-color: var(--color-on-bronze);
     color: inherit;
     text-decoration: none;
 }
@@ -68,8 +70,11 @@
 .album-card__body {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 0.45rem;
     padding: 0.85rem 0.9rem 1rem;
+    background-color: var(--color-on-bronze);
+    text-align: center;
 }
 
 .album-card h3 {
@@ -82,12 +87,9 @@
     overflow-wrap: anywhere;
 }
 
-.album-card__meta,
+.album-card__year,
+.album-card__count,
 .album-page__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem 0.9rem;
     margin: 0;
     color: var(--color-olive);
     font-size: 0.95rem;
@@ -97,10 +99,12 @@
 .album-card__count {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.35rem;
 }
 
-.album-card__icon {
+.album-card__icon,
+.album-page__share-icon {
     width: 1rem;
     height: 1rem;
     flex: 0 0 auto;
@@ -124,6 +128,9 @@
 }
 
 .album-page__back a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     color: var(--color-bronze-accessible);
     font-weight: 600;
     text-decoration: none;
@@ -140,31 +147,31 @@
 }
 
 .album-page__meta {
+    display: flex;
     justify-content: center;
     margin-top: 0.9rem;
 }
 
 .album-page__photographer,
-.album-page__description,
-.album-page__progress {
+.album-page__description {
     margin: 0.85rem auto 0;
     max-width: 40rem;
     color: var(--color-text);
 }
 
-.album-page__photographer {
+.album-page__photographer,
+.album-lightbox__credit {
     color: var(--color-olive);
     font-weight: 600;
+}
+
+.album-page__photographer a,
+.album-lightbox__credit a {
+    color: inherit;
 }
 
 .album-page__description {
-    text-align: left;
-}
-
-.album-page__progress {
     text-align: center;
-    color: var(--color-olive);
-    font-weight: 600;
 }
 
 .album-page .button.semigallia-toggle {
@@ -190,8 +197,7 @@
 .album-lightbox__backdrop {
     position: absolute;
     inset: 0;
-    background: var(--color-black);
-    opacity: 0.88;
+    background: var(--color-olive-section);
 }
 
 .album-lightbox__dialog {
@@ -205,16 +211,23 @@
     padding: 0.5rem;
 }
 
+.album-lightbox__stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
 .album-lightbox__image {
     display: block;
     max-width: 100%;
-    max-height: 86vh;
+    max-height: 78vh;
     margin-inline: auto;
     object-fit: contain;
 }
 
+.album-lightbox__credit,
 .album-lightbox__status {
-    grid-column: 1 / -1;
     margin: 0.5rem 0 0;
     color: var(--color-text-light);
     text-align: center;
@@ -228,6 +241,11 @@
     font-size: 2rem;
     line-height: 1;
     cursor: pointer;
+    align-self: center;
+}
+
+.album-lightbox__nav {
+    flex: 0 0 auto;
 }
 
 .album-lightbox__close {
@@ -250,8 +268,13 @@ body.album-lightbox-open {
 @media (min-width: 768px) {
     .gallery__grid,
     .album-page__grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.25rem;
+    }
+
+    .album-card,
+    .album-photo {
+        flex-basis: calc((100% - 1.25rem) / 2);
+        max-width: calc((100% - 1.25rem) / 2);
     }
 
     .gallery:not(.is-paged) .album-card:nth-child(n + 3),
@@ -261,9 +284,10 @@ body.album-lightbox-open {
 }
 
 @media (min-width: 1100px) {
-    .gallery__grid,
-    .album-page__grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    .album-card,
+    .album-photo {
+        flex-basis: calc((100% - 2.5rem) / 3);
+        max-width: calc((100% - 2.5rem) / 3);
     }
 
     .gallery:not(.is-paged) .album-card:nth-child(n + 3) {

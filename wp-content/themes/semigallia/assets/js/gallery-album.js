@@ -7,9 +7,11 @@
     const desktop = window.matchMedia("(min-width: 1100px)");
     const tablet = window.matchMedia("(min-width: 768px)");
     const photos = [...page.querySelectorAll("[data-album-photo]")];
+    const grid = page.querySelector(".album-page__grid");
     const moreWrap = page.querySelector(".album-page__more");
     const moreButton = page.querySelector("[data-album-more]");
     const progress = page.querySelector("[data-album-progress]");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const lightbox = page.querySelector("[data-album-lightbox]");
     const lightboxImage = page.querySelector("[data-album-lightbox-image]");
     const lightboxStatus = page.querySelector("[data-album-lightbox-status]");
@@ -22,6 +24,9 @@
     let current = 0;
     let touchStartX = 0;
     let loadToken = 0;
+    let motionId = 0;
+    let motionTimer = 0;
+    let motions = [];
 
     function batchSize() {
         if (desktop.matches) {
@@ -55,13 +60,31 @@
         image.src = image.dataset.src;
     }
 
+    function stopMotions() {
+        motions.forEach(function (animation) {
+            animation.cancel();
+        });
+        motions = [];
+        window.clearTimeout(motionTimer);
+        motionTimer = 0;
+        if (grid) {
+            grid.style.height = "";
+            grid.style.overflow = "";
+            grid.style.alignContent = "";
+        }
+    }
+
     function renderPhotos() {
+        stopMotions();
         if (shown < batchSize()) {
             shown = Math.min(photos.length, batchSize());
         }
         page.classList.add("is-paged");
         photos.forEach(function (photo, index) {
             photo.hidden = index >= shown;
+            photo.style.opacity = "";
+            photo.inert = false;
+            photo.removeAttribute("aria-hidden");
             if (index < shown) {
                 loadPreview(photo);
             }
@@ -72,6 +95,74 @@
         if (progress) {
             progress.textContent = fillProgress(shown, photos.length);
         }
+    }
+
+    function loadMore() {
+        const previous = shown;
+        const nextShown = Math.min(photos.length, shown + batchSize());
+        const extras = photos.filter(function (photo, index) {
+            return index >= previous && index < nextShown;
+        });
+        shown = nextShown;
+        extras.forEach(loadPreview);
+
+        const canAnimate = grid && extras.length > 0 && !reduce.matches && typeof grid.animate === "function";
+        if (!canAnimate) {
+            renderPhotos();
+            return;
+        }
+
+        stopMotions();
+        const id = ++motionId;
+        const from = grid.getBoundingClientRect().height;
+        grid.style.overflow = "hidden";
+        grid.style.alignContent = "start";
+        grid.style.height = from + "px";
+        extras.forEach(function (photo) {
+            photo.hidden = false;
+            photo.inert = true;
+            photo.setAttribute("aria-hidden", "true");
+            photo.style.opacity = "0";
+        });
+        if (moreWrap) {
+            moreWrap.hidden = shown >= photos.length;
+        }
+        if (progress) {
+            progress.textContent = fillProgress(shown, photos.length);
+        }
+        grid.style.height = "auto";
+        const target = grid.getBoundingClientRect().height;
+        grid.style.height = from + "px";
+        void grid.offsetHeight;
+
+        const heightAnimation = grid.animate(
+            [
+                { height: from + "px" },
+                { height: target + "px" }
+            ],
+            { duration: 450, easing: "ease-in-out", fill: "forwards" }
+        );
+        motions.push(heightAnimation);
+        extras.forEach(function (photo) {
+            motions.push(photo.animate(
+                [
+                    { opacity: 0 },
+                    { opacity: 1 }
+                ],
+                { duration: 350, easing: "ease-in-out", fill: "forwards" }
+            ));
+        });
+
+        function finish() {
+            if (id !== motionId) {
+                return;
+            }
+            stopMotions();
+            renderPhotos();
+        }
+
+        heightAnimation.onfinish = finish;
+        motionTimer = window.setTimeout(finish, 530);
     }
 
     function setLightboxStatus(message) {
@@ -132,10 +223,7 @@
     }
 
     if (moreButton) {
-        moreButton.addEventListener("click", function () {
-            shown = Math.min(photos.length, shown + batchSize());
-            renderPhotos();
-        });
+        moreButton.addEventListener("click", loadMore);
     }
 
     photos.forEach(function (photo, index) {

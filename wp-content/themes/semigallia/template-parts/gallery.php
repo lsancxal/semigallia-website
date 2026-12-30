@@ -28,7 +28,7 @@ $count = count($albums);
                 <?php
                 $cover_id = semigallia_album_cover_id($album->ID);
                 $photo_count = count(semigallia_album_photo_ids($album->ID));
-                $year = semigallia_album_year($album->ID);
+                $year = semigallia_album_year_label($album->ID);
                 $title = semigallia_album_title($album->ID);
                 $url = semigallia_album_public_url($album->ID);
                 $defer_cover = $index >= 1;
@@ -66,18 +66,16 @@ $count = count($albums);
                         </div>
                         <div class="album-card__body">
                             <h3><?php echo esc_html($title); ?></h3>
-                            <p class="album-card__meta">
-                                <?php if ($year !== '') : ?>
-                                    <span class="album-card__year"><?php echo esc_html($year); ?></span>
-                                <?php endif; ?>
-                                <span class="album-card__count">
-                                    <svg class="album-card__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                                        <rect x="1.5" y="3.5" width="13" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
-                                        <circle cx="5.4" cy="7.1" r="1.15" fill="currentColor"/>
-                                        <path d="M3.2 12.1 6.4 8.8l2.1 2.1 1.7-1.8 2.6 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                    <span><?php echo esc_html(semigallia_gallery_photo_count_label($photo_count)); ?></span>
-                                </span>
+                            <?php if ($year !== '') : ?>
+                                <p class="album-card__year"><?php echo esc_html($year); ?></p>
+                            <?php endif; ?>
+                            <p class="album-card__count">
+                                <svg class="album-card__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                    <rect x="1.5" y="3.5" width="13" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+                                    <circle cx="5.4" cy="7.1" r="1.15" fill="currentColor"/>
+                                    <path d="M3.2 12.1 6.4 8.8l2.1 2.1 1.7-1.8 2.6 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <span><?php echo esc_html(semigallia_gallery_photo_count_label($photo_count)); ?></span>
                             </p>
                         </div>
                     </a>

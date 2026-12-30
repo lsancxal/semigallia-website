@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
  */
 function semigallia_background_plan(array $rendered): array
 {
-    $linen_sections = array('about', 'members', 'events', 'gallery', 'sponsors', 'contacts');
+    $linen_sections = array('about', 'members', 'gallery', 'events', 'sponsors', 'contacts');
     $sections = array();
     $index = 0;
 
@@ -52,7 +52,7 @@ function semigallia_background_plan(array $rendered): array
  */
 function semigallia_rendered_front_sections(): array
 {
-    $order = array('hero', 'about', 'members', 'events', 'gallery', 'instagram', 'sponsors', 'contacts');
+    $order = array('hero', 'about', 'members', 'gallery', 'events', 'instagram', 'sponsors', 'contacts');
     $rendered = array();
 
     foreach ($order as $section) {
