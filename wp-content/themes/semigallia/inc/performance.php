@@ -60,7 +60,7 @@ function semigallia_logo_sizes(string $class): string
         return '(min-width: 1100px) 8.35rem, 9rem';
     }
 
-    return '(min-width: 1100px) 8.35rem, 4.15rem';
+    return '(min-width: 1100px) 4.4rem, 4.15rem';
 }
 
 /**
