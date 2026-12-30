@@ -307,7 +307,7 @@ function semigallia_album_photo_ids(int $post_id): array
 }
 
 /**
- * Cover attachment, or the first album photo.
+ * Stored cover attachment, or 0 when none is a valid image.
  */
 function semigallia_album_cover_id(int $post_id): int
 {
@@ -316,9 +316,7 @@ function semigallia_album_cover_id(int $post_id): int
         return $cover_id;
     }
 
-    $photos = semigallia_album_photo_ids($post_id);
-
-    return $photos[0] ?? 0;
+    return 0;
 }
 
 /**
@@ -337,14 +335,23 @@ function semigallia_album_year(int $post_id): string
 }
 
 /**
+ * Stored English album title, or an empty string.
+ */
+function semigallia_album_title_en(int $post_id): string
+{
+    $english = get_post_meta($post_id, '_semigallia_album_title_en', true);
+
+    return is_string($english) ? trim($english) : '';
+}
+
+/**
  * Album title for the active language. English falls back to Latvian.
  */
 function semigallia_album_title(int $post_id): string
 {
     $language = semigallia_current_language();
-    $latvian = get_the_title($post_id);
-    $english = get_post_meta($post_id, '_semigallia_album_title_en', true);
-    $english = is_string($english) ? $english : '';
+    $latvian = trim(wp_strip_all_tags(get_the_title($post_id)));
+    $english = semigallia_album_title_en($post_id);
 
     if ($language === 'en') {
         return $english !== '' ? $english : $latvian;
@@ -354,14 +361,37 @@ function semigallia_album_title(int $post_id): string
 }
 
 /**
- * A published album needs a Latvian title, a year, a stable slug, and one photo.
+ * Optional photographer credit, or an empty string.
+ */
+function semigallia_album_photographer(int $post_id): string
+{
+    $photographer = get_post_meta($post_id, '_semigallia_album_photographer', true);
+
+    return is_string($photographer) ? trim($photographer) : '';
+}
+
+/**
+ * Optional album description for the active language.
+ */
+function semigallia_album_description(int $post_id): string
+{
+    $language = semigallia_current_language() === 'en' ? 'en' : 'lv';
+    $description = get_post_meta($post_id, '_semigallia_album_description_' . $language, true);
+
+    return is_string($description) ? trim($description) : '';
+}
+
+/**
+ * A published album needs both titles, a year, a cover, a stable slug, and one photo.
  */
 function semigallia_album_is_complete(int $post_id): bool
 {
     $title = trim(wp_strip_all_tags(get_the_title($post_id)));
 
     return $title !== ''
+        && semigallia_album_title_en($post_id) !== ''
         && semigallia_album_year($post_id) !== ''
+        && semigallia_album_cover_id($post_id) > 0
         && semigallia_album_slug($post_id) !== ''
         && semigallia_album_photo_ids($post_id) !== array();
 }
@@ -446,25 +476,58 @@ function semigallia_is_gallery_image(int $attachment_id): bool
 }
 
 /**
+ * Replace {name} tokens in a managed gallery label.
+ *
+ * @param array<string, string|int> $tokens
+ */
+function semigallia_gallery_fill_label(string $template, array $tokens): string
+{
+    foreach ($tokens as $name => $value) {
+        $template = str_replace('{' . $name . '}', (string) $value, $template);
+    }
+
+    return $template;
+}
+
+/**
  * Latvian and English photo-count labels.
  */
 function semigallia_gallery_photo_count_label(int $count): string
 {
     $count = max(0, $count);
     if (semigallia_current_language() === 'en') {
-        return $count === 1 ? '1 photo' : $count . ' photos';
+        $template = $count === 1
+            ? semigallia_content('gallery_count_one')
+            : semigallia_content('gallery_count_many');
+
+        return semigallia_gallery_fill_label($template, array('count' => $count));
     }
 
     $mod10 = $count % 10;
     $mod100 = $count % 100;
     if ($mod10 === 1 && $mod100 !== 11) {
-        return $count . ' fotogrāfija';
-    }
-    if ($mod10 >= 2 && $mod10 <= 9 && ($mod100 < 11 || $mod100 > 19)) {
-        return $count . ' fotogrāfijas';
+        $template = semigallia_content('gallery_count_one');
+    } elseif ($mod10 >= 2 && $mod10 <= 9 && ($mod100 < 11 || $mod100 > 19)) {
+        $template = semigallia_content('gallery_count_few');
+    } else {
+        $template = semigallia_content('gallery_count_many');
     }
 
-    return $count . ' fotogrāfiju';
+    return semigallia_gallery_fill_label($template, array('count' => $count));
+}
+
+/**
+ * Progress text for the album photo grid.
+ */
+function semigallia_gallery_progress_label(int $shown, int $total): string
+{
+    return semigallia_gallery_fill_label(
+        semigallia_content('gallery_progress'),
+        array(
+            'shown' => max(0, $shown),
+            'total' => max(0, $total),
+        )
+    );
 }
 
 /**
@@ -592,9 +655,12 @@ function semigallia_gallery_seo_head(): void
     $language = semigallia_current_language() === 'en' ? 'en' : 'lv';
     $title = semigallia_album_title($post_id);
     $year = semigallia_album_year($post_id);
-    $description = $language === 'en'
-        ? $title . ($year !== '' ? ' (' . $year . ')' : '') . '. Photo album of the Semigallia historical reenactment club.'
-        : $title . ($year !== '' ? ' (' . $year . ')' : '') . '. Semigallia vēsturiskās rekonstrukcijas kluba fotoalbums.';
+    $description = semigallia_album_description($post_id);
+    if ($description === '') {
+        $description = $language === 'en'
+            ? $title . ($year !== '' ? ' (' . $year . ')' : '') . '. Photo album of the Semigallia historical reenactment club.'
+            : $title . ($year !== '' ? ' (' . $year . ')' : '') . '. Semigallia vēsturiskās rekonstrukcijas kluba fotoalbums.';
+    }
     $canonical = semigallia_album_language_url($post_id, $language);
     $cover_id = semigallia_album_cover_id($post_id);
     $image = $cover_id ? semigallia_gallery_image_src($cover_id, 'semigallia-gallery-lightbox') : null;

@@ -12,6 +12,7 @@
     }
 
     let frame = null;
+    let dragged = null;
 
     function currentIds() {
         return String(input.value || "")
@@ -39,6 +40,7 @@
         const item = document.createElement("li");
         item.className = "semigallia-album-photo";
         item.setAttribute("data-id", String(attachment.id));
+        item.draggable = true;
 
         const url = thumbnailUrl(attachment);
         if (url) {
@@ -47,6 +49,23 @@
             image.alt = attachment.alt || "";
             item.appendChild(image);
         }
+
+        const altWrap = document.createElement("p");
+        const altLabel = document.createElement("label");
+        const altId = "semigallia-album-photo-alt-" + String(attachment.id);
+        altLabel.setAttribute("for", altId);
+        altLabel.textContent = "Alternatīvais teksts";
+        const altInput = document.createElement("input");
+        altInput.type = "text";
+        altInput.className = "widefat";
+        altInput.id = altId;
+        altInput.name = "semigallia_album_photo_alt[" + String(attachment.id) + "]";
+        altInput.value = attachment.alt || "";
+        altInput.setAttribute("data-semigallia-album-alt", "");
+        altWrap.appendChild(altLabel);
+        altWrap.appendChild(document.createElement("br"));
+        altWrap.appendChild(altInput);
+        item.appendChild(altWrap);
 
         const actions = document.createElement("span");
         actions.className = "semigallia-album-photo__actions";
@@ -130,5 +149,53 @@
             list.insertBefore(item.nextElementSibling, item);
             syncFromList();
         }
+    });
+
+    list.addEventListener("dragstart", function (event) {
+        const item = event.target.closest("[data-id]");
+        if (!item || event.target.closest("input, button, label")) {
+            event.preventDefault();
+            return;
+        }
+        dragged = item;
+        item.classList.add("is-dragging");
+        if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", item.getAttribute("data-id") || "");
+        }
+    });
+
+    list.addEventListener("dragend", function () {
+        if (dragged) {
+            dragged.classList.remove("is-dragging");
+        }
+        dragged = null;
+        list.querySelectorAll(".is-drop-target").forEach(function (item) {
+            item.classList.remove("is-drop-target");
+        });
+        syncFromList();
+    });
+
+    list.addEventListener("dragover", function (event) {
+        if (!dragged) {
+            return;
+        }
+        event.preventDefault();
+        const target = event.target.closest("[data-id]");
+        list.querySelectorAll(".is-drop-target").forEach(function (item) {
+            item.classList.remove("is-drop-target");
+        });
+        if (!target || target === dragged) {
+            return;
+        }
+        target.classList.add("is-drop-target");
+        const rect = target.getBoundingClientRect();
+        const before = event.clientY < rect.top + rect.height / 2;
+        list.insertBefore(dragged, before ? target : target.nextElementSibling);
+    });
+
+    list.addEventListener("drop", function (event) {
+        event.preventDefault();
+        syncFromList();
     });
 }());

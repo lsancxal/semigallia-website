@@ -9,13 +9,19 @@
     const photos = [...page.querySelectorAll("[data-album-photo]")];
     const moreWrap = page.querySelector(".album-page__more");
     const moreButton = page.querySelector("[data-album-more]");
+    const progress = page.querySelector("[data-album-progress]");
     const lightbox = page.querySelector("[data-album-lightbox]");
     const lightboxImage = page.querySelector("[data-album-lightbox-image]");
+    const lightboxStatus = page.querySelector("[data-album-lightbox-status]");
     const shareButton = page.querySelector("[data-album-share]");
     const shareStatus = page.querySelector("[data-album-share-status]");
+    const progressTemplate = page.dataset.progressTemplate || "";
+    const loadingLabel = page.dataset.loadingLabel || "";
+    const errorLabel = page.dataset.errorLabel || "";
     let shown = 0;
     let current = 0;
     let touchStartX = 0;
+    let loadToken = 0;
 
     function batchSize() {
         if (desktop.matches) {
@@ -25,6 +31,12 @@
             return 6;
         }
         return 3;
+    }
+
+    function fillProgress(shownCount, total) {
+        return progressTemplate
+            .replace("{shown}", String(shownCount))
+            .replace("{total}", String(total));
     }
 
     function loadPreview(photo) {
@@ -57,6 +69,15 @@
         if (moreWrap) {
             moreWrap.hidden = shown >= photos.length;
         }
+        if (progress) {
+            progress.textContent = fillProgress(shown, photos.length);
+        }
+    }
+
+    function setLightboxStatus(message) {
+        if (lightboxStatus) {
+            lightboxStatus.textContent = message;
+        }
     }
 
     function showPhoto(index) {
@@ -65,12 +86,31 @@
         }
         current = (index + photos.length) % photos.length;
         const photo = photos[current];
+        const token = ++loadToken;
         lightbox.hidden = false;
         document.body.classList.add("album-lightbox-open");
         lightboxImage.alt = photo.dataset.alt || "";
         lightboxImage.removeAttribute("src");
+        setLightboxStatus(loadingLabel);
+        lightboxImage.onload = function () {
+            if (token !== loadToken) {
+                return;
+            }
+            setLightboxStatus("");
+        };
+        lightboxImage.onerror = function () {
+            if (token !== loadToken) {
+                return;
+            }
+            setLightboxStatus(errorLabel);
+        };
         if (photo.dataset.full) {
             lightboxImage.src = photo.dataset.full;
+            if (lightboxImage.complete && lightboxImage.naturalWidth > 0) {
+                setLightboxStatus("");
+            }
+        } else {
+            setLightboxStatus(errorLabel);
         }
         const closeButton = lightbox.querySelector(".album-lightbox__close");
         if (closeButton) {
@@ -85,6 +125,7 @@
         lightbox.hidden = true;
         document.body.classList.remove("album-lightbox-open");
         lightboxImage.removeAttribute("src");
+        setLightboxStatus("");
         if (photos[current]) {
             photos[current].focus();
         }

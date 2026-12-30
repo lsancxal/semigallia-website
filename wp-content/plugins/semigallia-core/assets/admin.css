@@ -43,6 +43,14 @@ body.post-type-semigallia_album #titlediv {
     gap: 0.35rem;
 }
 
+.semigallia-album-photo.is-dragging {
+    opacity: 0.55;
+}
+
+.semigallia-album-photo.is-drop-target {
+    outline: 2px solid #2271b1;
+}
+
 .semigallia-languages {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

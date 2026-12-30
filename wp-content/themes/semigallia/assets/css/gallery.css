@@ -144,6 +144,29 @@
     margin-top: 0.9rem;
 }
 
+.album-page__photographer,
+.album-page__description,
+.album-page__progress {
+    margin: 0.85rem auto 0;
+    max-width: 40rem;
+    color: var(--color-text);
+}
+
+.album-page__photographer {
+    color: var(--color-olive);
+    font-weight: 600;
+}
+
+.album-page__description {
+    text-align: left;
+}
+
+.album-page__progress {
+    text-align: center;
+    color: var(--color-olive);
+    font-weight: 600;
+}
+
 .album-page .button.semigallia-toggle {
     font-family: var(--font-sans);
 }
@@ -188,6 +211,13 @@
     max-height: 86vh;
     margin-inline: auto;
     object-fit: contain;
+}
+
+.album-lightbox__status {
+    grid-column: 1 / -1;
+    margin: 0.5rem 0 0;
+    color: var(--color-text-light);
+    text-align: center;
 }
 
 .album-lightbox__close,

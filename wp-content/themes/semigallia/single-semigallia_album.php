@@ -17,6 +17,8 @@ if (!$album instanceof WP_Post || $album->post_type !== SEMIGALLIA_ALBUM_TYPE) {
 $photos = semigallia_album_photo_ids($album->ID);
 $title = semigallia_album_title($album->ID);
 $year = semigallia_album_year($album->ID);
+$description = semigallia_album_description($album->ID);
+$photographer = semigallia_album_photographer($album->ID);
 $share_url = semigallia_album_language_url($album->ID, semigallia_current_language());
 $strings = array(
     'back' => semigallia_content('gallery_back'),
@@ -26,13 +28,24 @@ $strings = array(
     'close' => semigallia_content('gallery_close'),
     'prev' => semigallia_content('gallery_prev'),
     'next' => semigallia_content('gallery_next'),
+    'photographer' => semigallia_content('gallery_photographer'),
+    'loading' => semigallia_content('gallery_loading'),
+    'error' => semigallia_content('gallery_error'),
+    'progress' => semigallia_content('gallery_progress'),
 );
 $count = count($photos);
+$initial_shown = min($count, 9);
 
 get_header();
 ?>
 <main id="main">
-    <article class="album-page bg-linen" data-album-page>
+    <article
+        class="album-page bg-linen"
+        data-album-page
+        data-progress-template="<?php echo esc_attr($strings['progress']); ?>"
+        data-loading-label="<?php echo esc_attr($strings['loading']); ?>"
+        data-error-label="<?php echo esc_attr($strings['error']); ?>"
+    >
         <div class="album-page__inner page-container">
             <p class="album-page__back">
                 <a href="<?php echo esc_url(semigallia_gallery_home_url()); ?>"><?php echo esc_html($strings['back']); ?></a>
@@ -46,6 +59,17 @@ get_header();
                     <?php endif; ?>
                     <span><?php echo esc_html(semigallia_gallery_photo_count_label($count)); ?></span>
                 </p>
+                <?php if ($photographer !== '') : ?>
+                    <p class="album-page__photographer">
+                        <?php echo esc_html($strings['photographer']); ?>:
+                        <?php echo esc_html($photographer); ?>
+                    </p>
+                <?php endif; ?>
+                <?php if ($description !== '') : ?>
+                    <div class="album-page__description">
+                        <?php echo wp_kses_post(wpautop($description)); ?>
+                    </div>
+                <?php endif; ?>
                 <p class="album-page__share">
                     <button
                         type="button"
@@ -68,7 +92,7 @@ get_header();
                     if ($alt === '') {
                         $alt = $title;
                     }
-                    $defer = $index >= 3;
+                    $defer = $index >= 9;
                     ?>
                     <button
                         type="button"
@@ -103,6 +127,11 @@ get_header();
                     </button>
                 <?php endforeach; ?>
             </div>
+            <?php if ($count > 0) : ?>
+                <p class="album-page__progress" data-album-progress aria-live="polite">
+                    <?php echo esc_html(semigallia_gallery_progress_label($initial_shown, $count)); ?>
+                </p>
+            <?php endif; ?>
             <?php if ($count > 3) : ?>
                 <div class="album-page__more">
                     <button type="button" class="button semigallia-toggle" data-album-more>
@@ -123,6 +152,7 @@ get_header();
                     <span aria-hidden="true">‹</span>
                 </button>
                 <img class="album-lightbox__image" alt="" data-album-lightbox-image>
+                <p class="album-lightbox__status" data-album-lightbox-status aria-live="polite"></p>
                 <button type="button" class="album-lightbox__nav album-lightbox__nav--next" data-album-lightbox-next>
                     <span class="screen-reader-text"><?php echo esc_html($strings['next']); ?></span>
                     <span aria-hidden="true">›</span>

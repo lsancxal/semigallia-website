@@ -35,13 +35,13 @@ function semigallia_album_meta_box($post): void
     }
 
     wp_nonce_field('semigallia_save_album', 'semigallia_album_nonce');
-    $title_en = get_post_meta($post->ID, '_semigallia_album_title_en', true);
+    $title_en = semigallia_album_title_en($post->ID);
+    $description_lv = get_post_meta($post->ID, '_semigallia_album_description_lv', true);
+    $description_en = get_post_meta($post->ID, '_semigallia_album_description_en', true);
+    $photographer = semigallia_album_photographer($post->ID);
     $year = semigallia_album_year($post->ID);
     $slug = semigallia_album_slug($post->ID);
-    $cover_id = (int) get_post_meta($post->ID, '_semigallia_album_cover_id', true);
-    if ($cover_id && !wp_attachment_is_image($cover_id)) {
-        $cover_id = 0;
-    }
+    $cover_id = semigallia_album_cover_id($post->ID);
     $cover_preview = $cover_id ? wp_get_attachment_image_url($cover_id, 'semigallia-gallery-cover-480') : '';
     if ($cover_id && !$cover_preview) {
         $cover_preview = wp_get_attachment_image_url($cover_id, 'medium');
@@ -51,7 +51,7 @@ function semigallia_album_meta_box($post): void
     $locked = (string) get_post_meta($post->ID, '_semigallia_album_slug_locked', true) === '1';
     ?>
     <div class="semigallia-admin" data-semigallia-album>
-        <p>Lai albumu publicētu, vajag latviešu nosaukumu, gadu un vismaz vienu derīgu fotogrāfiju. Noņemot fotogrāfiju vai albumu, fails paliek multivides bibliotēkā.</p>
+        <p>Lai albumu publicētu, vajag latviešu un angļu nosaukumu, gadu, vāka fotogrāfiju un vismaz vienu derīgu fotogrāfiju. Noņemot fotogrāfiju vai albumu, fails paliek multivides bibliotēkā.</p>
         <div class="semigallia-languages">
             <div class="semigallia-language">
                 <h2>Latviešu</h2>
@@ -59,15 +59,28 @@ function semigallia_album_meta_box($post): void
                     <label for="semigallia-album-title-lv"><strong>Albuma nosaukums (LV)</strong></label><br>
                     <input type="text" class="widefat" id="semigallia-album-title-lv" name="post_title" value="<?php echo esc_attr($post->post_status === 'auto-draft' ? '' : $post->post_title); ?>" autocomplete="off">
                 </p>
+                <p>
+                    <label for="semigallia-album-description-lv"><strong>Apraksts (LV)</strong></label><br>
+                    <textarea class="widefat" id="semigallia-album-description-lv" name="semigallia_album_description_lv" rows="4"><?php echo esc_textarea(is_string($description_lv) ? $description_lv : ''); ?></textarea>
+                </p>
             </div>
             <div class="semigallia-language">
                 <h2>English</h2>
                 <p>
                     <label for="semigallia-album-title-en"><strong>Albuma nosaukums (EN)</strong></label><br>
-                    <input type="text" class="widefat" id="semigallia-album-title-en" name="semigallia_album_title_en" value="<?php echo esc_attr(is_string($title_en) ? $title_en : ''); ?>">
+                    <input type="text" class="widefat" id="semigallia-album-title-en" name="semigallia_album_title_en" value="<?php echo esc_attr($title_en); ?>">
+                </p>
+                <p>
+                    <label for="semigallia-album-description-en"><strong>Apraksts (EN)</strong></label><br>
+                    <textarea class="widefat" id="semigallia-album-description-en" name="semigallia_album_description_en" rows="4"><?php echo esc_textarea(is_string($description_en) ? $description_en : ''); ?></textarea>
                 </p>
             </div>
         </div>
+        <p>
+            <label for="semigallia-album-photographer"><strong>Fotogrāfs</strong></label><br>
+            <input type="text" class="regular-text" id="semigallia-album-photographer" name="semigallia_album_photographer" value="<?php echo esc_attr($photographer); ?>">
+        </p>
+        <p class="description">Fotogrāfs un apraksti nav obligāti. Tukši lauki publiskajā lapā netiek rādīti.</p>
         <p>
             <label for="semigallia-album-year"><strong>Gads</strong></label><br>
             <input type="text" class="small-text" id="semigallia-album-year" name="semigallia_album_year" value="<?php echo esc_attr($year); ?>" inputmode="numeric" maxlength="4" placeholder="2026">
@@ -89,7 +102,7 @@ function semigallia_album_meta_box($post): void
                 <button type="button" class="button" data-semigallia-media-select>Izvēlēties vāka fotogrāfiju</button>
                 <button type="button" class="button" data-semigallia-media-remove <?php echo $cover_id ? '' : 'hidden'; ?>>Noņemt vāka fotogrāfiju</button>
             </p>
-            <p class="description">Ja vāks nav izvēlēts, sākumlapā rādās pirmā albuma fotogrāfija. Vāka noņemšana failu no bibliotēkas neizdzēš.</p>
+            <p class="description">Vāka fotogrāfija ir obligāta, lai albumu publicētu. Vāka noņemšana failu no bibliotēkas neizdzēš.</p>
             <div class="semigallia-preview-frame semigallia-preview-frame--cover">
                 <img alt="" <?php echo $cover_preview ? 'src="' . esc_url($cover_preview) . '"' : 'hidden'; ?> data-semigallia-media-preview>
             </div>
@@ -101,17 +114,21 @@ function semigallia_album_meta_box($post): void
         <p>
             <button type="button" class="button" data-semigallia-album-add>Pievienot fotogrāfijas</button>
         </p>
-        <p class="description">Fotogrāfijas var pievienot vairākas reizē. Secību maina ar pogām uz augšu un uz leju. Noņemšana izņem fotogrāfiju no albuma, bet atstāj failu bibliotēkā.</p>
+        <p class="description">Fotogrāfijas var pievienot vairākas reizē. Secību maina, velkot fotogrāfiju, vai ar pogām uz augšu un uz leju. Alternatīvo tekstu var labot šeit; tas paliek multivides bibliotēkā. Noņemšana izņem fotogrāfiju no albuma, bet atstāj failu bibliotēkā.</p>
         <ul class="semigallia-album-photos" data-semigallia-album-list>
             <?php foreach ($photos as $photo_id) : ?>
                 <?php
                 $thumb = wp_get_attachment_image_url($photo_id, 'thumbnail');
                 $alt = (string) get_post_meta($photo_id, '_wp_attachment_image_alt', true);
                 ?>
-                <li class="semigallia-album-photo" data-id="<?php echo esc_attr((string) $photo_id); ?>">
+                <li class="semigallia-album-photo" data-id="<?php echo esc_attr((string) $photo_id); ?>" draggable="true">
                     <?php if (is_string($thumb) && $thumb !== '') : ?>
                         <img src="<?php echo esc_url($thumb); ?>" alt="<?php echo esc_attr($alt); ?>">
                     <?php endif; ?>
+                    <p>
+                        <label for="semigallia-album-photo-alt-<?php echo esc_attr((string) $photo_id); ?>">Alternatīvais teksts</label><br>
+                        <input type="text" class="widefat" id="semigallia-album-photo-alt-<?php echo esc_attr((string) $photo_id); ?>" name="semigallia_album_photo_alt[<?php echo esc_attr((string) $photo_id); ?>]" value="<?php echo esc_attr($alt); ?>" data-semigallia-album-alt>
+                    </p>
                     <span class="semigallia-album-photo__actions">
                         <button type="button" class="button" data-semigallia-album-up>Uz augšu</button>
                         <button type="button" class="button" data-semigallia-album-down>Uz leju</button>
@@ -183,9 +200,18 @@ function semigallia_album_require_complete(array $data, array $postarr): array
     $nonce_ok = isset($_POST['semigallia_album_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['semigallia_album_nonce'])), 'semigallia_save_album');
     $post_id = isset($postarr['ID']) ? (int) $postarr['ID'] : 0;
     $title = trim(wp_strip_all_tags((string) ($data['post_title'] ?? '')));
+    $title_en = $nonce_ok && isset($_POST['semigallia_album_title_en'])
+        ? trim(sanitize_text_field(wp_unslash($_POST['semigallia_album_title_en'])))
+        : ($post_id ? semigallia_album_title_en($post_id) : '');
     $year = $nonce_ok && isset($_POST['semigallia_album_year'])
         ? sanitize_text_field(wp_unslash($_POST['semigallia_album_year']))
         : ($post_id ? semigallia_album_year($post_id) : '');
+    $cover_id = $nonce_ok && isset($_POST['semigallia_album_cover_id'])
+        ? absint(wp_unslash($_POST['semigallia_album_cover_id']))
+        : ($post_id ? semigallia_album_cover_id($post_id) : 0);
+    if ($cover_id && !wp_attachment_is_image($cover_id)) {
+        $cover_id = 0;
+    }
     $photos = $nonce_ok ? semigallia_album_posted_photo_ids() : ($post_id ? semigallia_album_photo_ids($post_id) : array());
     $valid_photos = array();
     foreach ($photos as $photo_id) {
@@ -197,8 +223,12 @@ function semigallia_album_require_complete(array $data, array $postarr): array
     $notice = '';
     if ($title === '') {
         $notice = 'title';
+    } elseif ($title_en === '') {
+        $notice = 'title_en';
     } elseif (!preg_match('/^\d{4}$/', $year)) {
         $notice = 'year';
+    } elseif ($cover_id <= 0) {
+        $notice = 'cover';
     } elseif ($valid_photos === array()) {
         $notice = 'photos';
     }
@@ -283,6 +313,14 @@ function semigallia_save_album(int $post_id, $post): void
     $title_en = isset($_POST['semigallia_album_title_en']) ? sanitize_text_field(wp_unslash($_POST['semigallia_album_title_en'])) : '';
     update_post_meta($post_id, '_semigallia_album_title_en', $title_en);
 
+    $description_lv = isset($_POST['semigallia_album_description_lv']) ? sanitize_textarea_field(wp_unslash($_POST['semigallia_album_description_lv'])) : '';
+    $description_en = isset($_POST['semigallia_album_description_en']) ? sanitize_textarea_field(wp_unslash($_POST['semigallia_album_description_en'])) : '';
+    update_post_meta($post_id, '_semigallia_album_description_lv', $description_lv);
+    update_post_meta($post_id, '_semigallia_album_description_en', $description_en);
+
+    $photographer = isset($_POST['semigallia_album_photographer']) ? sanitize_text_field(wp_unslash($_POST['semigallia_album_photographer'])) : '';
+    update_post_meta($post_id, '_semigallia_album_photographer', $photographer);
+
     $year = isset($_POST['semigallia_album_year']) ? sanitize_text_field(wp_unslash($_POST['semigallia_album_year'])) : '';
     if (preg_match('/^\d{4}$/', $year)) {
         update_post_meta($post_id, '_semigallia_album_year', $year);
@@ -341,6 +379,20 @@ function semigallia_save_album(int $post_id, $post): void
     }
     update_post_meta($post_id, '_semigallia_album_photos', $photos);
 
+    $posted_alts = isset($_POST['semigallia_album_photo_alt']) && is_array($_POST['semigallia_album_photo_alt'])
+        ? wp_unslash($_POST['semigallia_album_photo_alt'])
+        : array();
+    foreach ($photos as $photo_id) {
+        if (!current_user_can('edit_post', $photo_id)) {
+            continue;
+        }
+        $raw_alt = $posted_alts[$photo_id] ?? $posted_alts[(string) $photo_id] ?? null;
+        if (!is_string($raw_alt)) {
+            continue;
+        }
+        update_post_meta($photo_id, '_wp_attachment_image_alt', sanitize_text_field($raw_alt));
+    }
+
     $optimize_ids = $photos;
     if ($cover_id) {
         $optimize_ids[] = $cover_id;
@@ -384,7 +436,9 @@ function semigallia_album_admin_notice(): void
 
     $messages = array(
         'title' => 'Albuma nosaukums latviešu valodā ir obligāts. Ieraksts palika melnraksts.',
+        'title_en' => 'Albuma nosaukums angļu valodā ir obligāts. Ieraksts palika melnraksts.',
         'year' => 'Gadam jābūt četriem cipariem. Ieraksts palika melnraksts.',
+        'cover' => 'Publicētam albumam vajag vāka fotogrāfiju. Ieraksts palika melnraksts.',
         'photos' => 'Publicētam albumam vajag vismaz vienu derīgu fotogrāfiju. Ieraksts palika melnraksts.',
     );
     if (!isset($messages[$notice])) {
