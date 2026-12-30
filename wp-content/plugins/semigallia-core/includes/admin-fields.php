@@ -214,6 +214,17 @@ function semigallia_admin_status_notice_icon(string $kind): string
 }
 
 /**
+ * Dismiss control matching the WordPress success notice button.
+ */
+function semigallia_render_admin_status_notice_dismiss(string $url): void
+{
+    $label = semigallia_image_admin_text('Aizvērt', 'Dismiss');
+    echo '<a class="notice-dismiss" href="' . esc_url($url) . '">';
+    echo '<span class="screen-reader-text">' . esc_html($label) . '</span>';
+    echo '</a>';
+}
+
+/**
  * Render a success or error notice with a title and body.
  */
 function semigallia_render_admin_status_notice(string $kind, string $title, string $body, string $next = ''): void
@@ -234,7 +245,7 @@ function semigallia_render_admin_status_notice(string $kind, string $title, stri
     echo '</div>';
     if ($is_error) {
         $url = wp_nonce_url(add_query_arg('semigallia_dismiss_image_error', '1'), 'semigallia_dismiss_image_error');
-        echo '<a class="semigallia-image-notice__dismiss" href="' . esc_url($url) . '">' . esc_html(semigallia_image_admin_text('Aizvērt', 'Dismiss')) . '</a>';
+        semigallia_render_admin_status_notice_dismiss($url);
     }
     echo '</div>';
 }
@@ -278,10 +289,7 @@ function semigallia_render_image_admin_notice(): void
     $previous_kept = !empty($notice['previous_kept']);
 
     if ($kind === 'upload') {
-        $body = semigallia_image_admin_text(
-            'Attēlu neizdevās augšupielādēt. ' . $mapped['reason'],
-            'The image could not be uploaded. ' . $mapped['reason']
-        );
+        $body = $mapped['reason'];
         if ($previous_kept) {
             $body .= ' ' . semigallia_image_admin_text('Iepriekšējais attēls paliek vietnē.', 'The previous image remains on the website.');
         } else {
@@ -292,6 +300,18 @@ function semigallia_render_image_admin_notice(): void
             semigallia_image_admin_text('Attēlu neizdevās augšupielādēt', 'The image could not be uploaded'),
             $body,
             $mapped['next']
+        );
+        return;
+    }
+
+    if ($mapped['code'] === 'webp_encode') {
+        semigallia_render_admin_status_notice(
+            'error',
+            semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
+            semigallia_image_admin_text(
+                'Attēls tika saglabāts, bet optimizācija neizdevās. WebP failu neizdevās izveidot. Vietnē paliek pašreizējais derīgais attēla fails.',
+                'The image was saved, but optimization failed. The WebP file could not be created. The website keeps the current valid image file.'
+            )
         );
         return;
     }

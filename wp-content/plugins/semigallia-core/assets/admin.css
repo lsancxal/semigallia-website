@@ -159,24 +159,19 @@ body.post-type-semigallia_event #titlediv {
     color: inherit;
 }
 
-.semigallia-image-notice__dismiss,
 .semigallia-image-notice .notice-dismiss {
+    position: static;
     margin-left: auto;
+    padding: 0.15rem;
     color: inherit;
     font-weight: 600;
     text-decoration: none;
-}
-
-.semigallia-image-notice .notice-dismiss {
-    position: static;
-    padding: 0.15rem;
 }
 
 .semigallia-image-notice .notice-dismiss::before {
     color: inherit;
 }
 
-.semigallia-image-notice__dismiss:focus,
 .semigallia-image-notice .notice-dismiss:focus {
     outline: 2px solid currentColor;
     outline-offset: 2px;
@@ -195,7 +190,6 @@ body.post-type-semigallia_event #titlediv {
         gap: 0.5rem;
     }
 
-    .semigallia-image-notice__dismiss,
     .semigallia-image-notice .notice-dismiss {
         margin-left: 2.25rem;
     }

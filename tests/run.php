@@ -282,7 +282,10 @@ semigallia_assert_same('Attēla optimizācija neizdevās nezināma iemesla dēļ
 $semigallia_encode = semigallia_image_admin_reason('The WebP output file was not written.', 'webp_encode');
 semigallia_assert_same('webp_encode', $semigallia_encode['code'], 'a WebP encoding failure maps to the encode admin reason');
 semigallia_assert_same('WebP failu neizdevās izveidot.', $semigallia_encode['reason'], 'a mapped failure keeps the localized reason without the raw English detail');
+semigallia_assert_same('', $semigallia_encode['next'], 'a WebP encoding failure does not repeat the fallback instruction');
 semigallia_assert_same(false, str_contains($semigallia_encode['reason'], 'The WebP output file was not written.'), 'a mapped failure does not append the raw English pipeline message');
+$semigallia_invalid_output = semigallia_image_admin_reason('The generated WebP file was not valid.', 'output_invalid');
+semigallia_assert_same('Saglabājiet attēlu vēlreiz.', $semigallia_invalid_output['next'], 'an invalid generated file keeps the retry instruction without repeating the fallback');
 
 ob_start();
 semigallia_render_admin_status_notice(
@@ -295,8 +298,10 @@ $semigallia_error_html = (string) ob_get_clean();
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'role="alert"'), 'an optimization error is announced as an alert');
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice--error'), 'an optimization error uses the error notice component');
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice__icon'), 'an optimization error includes the shared status icon');
-semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice__dismiss'), 'an optimization error keeps the dismiss control');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'notice-dismiss'), 'an optimization error reuses the success dismiss control');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'screen-reader-text'), 'an optimization error keeps a screen-reader dismiss label');
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'Aizvērt'), 'an optimization error dismiss label is Latvian');
+semigallia_assert_same(false, str_contains($semigallia_error_html, '>Aizvērt</a>'), 'an optimization error does not show the dismiss label as visible text');
 semigallia_assert_same(false, str_contains($semigallia_error_html, '/var/www/html'), 'an admin error notice does not expose an absolute path');
 
 ob_start();
@@ -323,6 +328,24 @@ semigallia_render_admin_status_notice(
 $semigallia_upload_html = (string) ob_get_clean();
 semigallia_assert_same(true, str_contains($semigallia_upload_html, 'Attēlu neizdevās augšupielādēt'), 'the upload failure notice uses the approved Latvian title');
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'Attēlu neizdevās optimizēt'), 'the optimization failure notice uses the approved Latvian title');
+
+semigallia_store_image_admin_notice(
+    array(
+        'kind' => 'optimize',
+        'code' => 'webp_encode',
+        'detail' => 'The WebP output file was not written.',
+        'attachment_id' => 0,
+        'fallback' => true,
+    )
+);
+ob_start();
+semigallia_render_image_admin_notice();
+$semigallia_webp_html = (string) ob_get_clean();
+delete_transient('semigallia_image_admin_notice_' . get_current_user_id());
+semigallia_assert_same(true, str_contains($semigallia_webp_html, 'Attēlu neizdevās optimizēt'), 'the WebP encoding failure notice uses the approved Latvian title');
+semigallia_assert_same(true, str_contains($semigallia_webp_html, 'Attēls tika saglabāts, bet optimizācija neizdevās. WebP failu neizdevās izveidot. Vietnē paliek pašreizējais derīgais attēla fails.'), 'the WebP encoding failure notice uses the approved Latvian description');
+semigallia_assert_same(false, str_contains($semigallia_webp_html, 'Saglabājiet attēlu vēlreiz. Vietnē paliek pašreizējais derīgais fails.'), 'the WebP encoding failure notice omits the repeated fallback instruction');
+semigallia_assert_same(true, str_contains($semigallia_webp_html, 'notice-dismiss'), 'the WebP encoding failure notice reuses the success dismiss control');
 
 list($semigallia_wide_id) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-wide.jpg', 2200, 1400);
 $semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
