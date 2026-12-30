@@ -121,7 +121,8 @@ semigallia_assert_same('', semigallia_sponsor_sanitize_url('not-a-url'), 'an inv
 semigallia_assert_same(true, semigallia_image_src_is_uncropped(array('wide.webp', 320, 80), array('wide.png', 640, 160)), 'an uncropped sponsor preview keeps the original aspect ratio');
 semigallia_assert_same(false, semigallia_image_src_is_uncropped(array('square.webp', 150, 150), array('wide.png', 640, 160)), 'a cropped thumbnail is rejected for the sponsor preview');
 semigallia_assert_same('', semigallia_uncropped_image_url(0, 'semigallia-sponsor-320'), 'a missing sponsor logo has no preview URL');
-semigallia_assert_same(false, semigallia_image_debug_enabled(), 'image diagnostics stay off unless they are enabled');
+$semigallia_debug_expected = defined('SEMIGALLIA_IMAGE_DEBUG') && SEMIGALLIA_IMAGE_DEBUG;
+semigallia_assert_same($semigallia_debug_expected, semigallia_image_debug_enabled(), 'image diagnostics follow the debug constant');
 semigallia_assert_same('[path]photo.jpg', semigallia_image_log_safe_text(ABSPATH . 'photo.jpg'), 'diagnostic logs hide the WordPress filesystem root');
 $semigallia_upload_dir = wp_get_upload_dir();
 if (!empty($semigallia_upload_dir['basedir'])) {
@@ -140,6 +141,272 @@ $_GET['lang'] = 'en';
 semigallia_assert_same(true, str_contains(semigallia_seo_language_url('en'), 'lang=en'), 'the English homepage address keeps the language query');
 semigallia_assert_same(true, str_contains(semigallia_seo_language_url('lv'), 'lang=lv'), 'the Latvian homepage address keeps the language query');
 semigallia_assert_same(false, wp_is_random_content_redirect_enabled(), 'WordPress random content redirects stay off');
+
+semigallia_assert_same(true, semigallia_webp_meets_size_threshold(1000, 950), 'a WebP that is exactly 5 percent smaller meets the threshold');
+semigallia_assert_same(false, semigallia_webp_meets_size_threshold(1000, 951), 'a WebP that is smaller but under the 5 percent threshold is rejected');
+semigallia_assert_same(false, semigallia_webp_meets_size_threshold(1000, 1000), 'a WebP that is not smaller is rejected');
+semigallia_assert_same(false, semigallia_webp_meets_size_threshold(1000, 1100), 'a larger WebP is rejected');
+semigallia_assert_same(true, semigallia_webp_meets_size_threshold(984555, 890086), 'the scaled Hero full size meets the 5 percent threshold');
+semigallia_assert_same(false, semigallia_webp_meets_size_threshold(201743, 197492), 'the shared 768 Hero size stays below the 5 percent threshold');
+
+$semigallia_upload_dir = wp_get_upload_dir();
+$semigallia_test_dir = trailingslashit($semigallia_upload_dir['basedir']) . 'semigallia-tests';
+if (!is_dir($semigallia_test_dir)) {
+    wp_mkdir_p($semigallia_test_dir);
+}
+
+/**
+ * @return array{0: int, 1: string}
+ */
+function semigallia_test_create_jpeg_attachment(string $directory, string $basename, int $width, int $height): array
+{
+    $path = trailingslashit($directory) . $basename;
+    $image = imagecreatetruecolor($width, $height);
+    $color = imagecolorallocate($image, 80, 90, 70);
+    imagefilledrectangle($image, 0, 0, $width - 1, $height - 1, $color);
+    imagejpeg($image, $path, 82);
+    imagedestroy($image);
+
+    $attachment_id = wp_insert_attachment(
+        array(
+            'post_mime_type' => 'image/jpeg',
+            'post_title' => $basename,
+            'post_status' => 'inherit',
+        ),
+        $path
+    );
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    $metadata = wp_generate_attachment_metadata($attachment_id, $path);
+    wp_update_attachment_metadata($attachment_id, $metadata);
+
+    return array((int) $attachment_id, $path);
+}
+
+function semigallia_test_delete_attachment(int $attachment_id): void
+{
+    if ($attachment_id > 0) {
+        wp_delete_attachment($attachment_id, true);
+    }
+}
+
+$semigallia_empty = $semigallia_test_dir . '/empty.jpg';
+file_put_contents($semigallia_empty, '');
+$semigallia_empty_result = semigallia_write_webp_variant($semigallia_empty);
+semigallia_assert_same('failed', $semigallia_empty_result['status'], 'an empty image file is an optimization failure');
+semigallia_assert_same(false, semigallia_image_file_status($semigallia_empty)['valid'], 'an empty image file is not valid');
+
+$semigallia_corrupt = $semigallia_test_dir . '/corrupt.jpg';
+file_put_contents($semigallia_corrupt, 'not-an-image');
+$semigallia_corrupt_result = semigallia_write_webp_variant($semigallia_corrupt);
+semigallia_assert_same('failed', $semigallia_corrupt_result['status'], 'a corrupt image file is an optimization failure');
+
+$semigallia_missing_result = semigallia_write_webp_variant($semigallia_test_dir . '/missing.jpg');
+semigallia_assert_same('failed', $semigallia_missing_result['status'], 'a missing source file is an optimization failure');
+semigallia_assert_same('missing_source', $semigallia_missing_result['reason'], 'a missing source file reports the missing_source reason');
+
+$semigallia_previous_hero = semigallia_content_option();
+list($semigallia_small_id, $semigallia_small_path) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-small.jpg', 640, 800);
+$semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
+$semigallia_hero_group['image_id'] = $semigallia_small_id;
+semigallia_save_content_group('hero', $semigallia_hero_group);
+semigallia_optimize_attachment($semigallia_small_id);
+$semigallia_small_meta = wp_get_attachment_metadata($semigallia_small_id);
+semigallia_assert_same(true, isset($semigallia_small_meta['sizes']['semigallia-hero-480']), 'a 640 pixel Hero image receives the 480 Hero size');
+semigallia_assert_same(false, isset($semigallia_small_meta['sizes']['semigallia-hero-1920']), 'an image smaller than 1920 does not get a 1920 Hero subsize');
+semigallia_assert_same(true, semigallia_prepare_hero_image($semigallia_small_id, true), 'an image smaller than 1920 can become Hero-ready');
+$semigallia_small_meta = wp_get_attachment_metadata($semigallia_small_id);
+semigallia_assert_same(true, isset($semigallia_small_meta['sizes']['semigallia-hero-640']['file']), 'a 640 pixel Hero source satisfies the 640 size from the full-size attachment');
+semigallia_assert_same(false, isset($semigallia_small_meta['sizes']['semigallia-hero-768']), 'an image smaller than 768 does not get a 768 Hero subsize');
+
+$semigallia_small_outcomes = semigallia_image_outcomes($semigallia_small_id);
+$semigallia_small_has_decision = false;
+foreach ($semigallia_small_outcomes as $semigallia_outcome) {
+    if (in_array($semigallia_outcome['status'] ?? '', array('webp', 'retained'), true)) {
+        $semigallia_small_has_decision = true;
+        break;
+    }
+}
+semigallia_assert_same(true, $semigallia_small_has_decision, 'optimization records a successful WebP or retained-source outcome');
+
+$semigallia_unprocessed_ready = false;
+if (!empty($semigallia_small_meta['sizes']['medium']['file'])) {
+    $semigallia_medium_file = (string) $semigallia_small_meta['sizes']['medium']['file'];
+    $semigallia_medium_outcome = $semigallia_small_outcomes[$semigallia_medium_file]['status'] ?? '';
+    $semigallia_unprocessed_ready = ($semigallia_medium_outcome === '');
+}
+semigallia_assert_same(false, $semigallia_unprocessed_ready, 'processed sizes are not left without an optimization outcome');
+
+delete_post_meta($semigallia_small_id, SEMIGALLIA_IMAGE_OUTCOME_META);
+$semigallia_small_meta = wp_get_attachment_metadata($semigallia_small_id);
+if (!empty($semigallia_small_meta['sizes']['medium'])) {
+    $semigallia_medium_path_ready = semigallia_optimized_size_ready(
+        $semigallia_small_meta['sizes']['medium'],
+        dirname($semigallia_small_path),
+        array(),
+        $semigallia_small_id,
+        'medium'
+    );
+    $semigallia_medium_mime = (string) ($semigallia_small_meta['sizes']['medium']['mime-type'] ?? '');
+    if ($semigallia_medium_mime === 'image/jpeg') {
+        semigallia_assert_same(false, $semigallia_medium_path_ready, 'an unprocessed JPEG is not treated as optimized');
+    } else {
+        semigallia_assert_same(true, $semigallia_medium_path_ready, 'an existing WebP without older outcome metadata stays ready');
+    }
+}
+
+semigallia_optimize_attachment($semigallia_small_id);
+$semigallia_repeat_meta = wp_get_attachment_metadata($semigallia_small_id);
+semigallia_assert_same($semigallia_small_meta['sizes']['medium']['file'] ?? '', $semigallia_repeat_meta['sizes']['medium']['file'] ?? '', 'repeated optimization reuses the existing medium file');
+
+set_transient('semigallia_image_failed_' . $semigallia_small_id, 'failed', 12 * HOUR_IN_SECONDS);
+semigallia_assert_same(false, semigallia_optimize_saved_image($semigallia_small_id, false), 'the failure cooldown blocks an ordinary retry');
+semigallia_assert_same(true, semigallia_optimize_saved_image($semigallia_small_id, true), 'an explicit retry ignores the failure cooldown');
+
+semigallia_store_image_source_fingerprint($semigallia_small_id);
+update_post_meta($semigallia_small_id, SEMIGALLIA_IMAGE_SOURCE_META, 'old-source');
+set_transient('semigallia_image_failed_' . $semigallia_small_id, 'failed', 12 * HOUR_IN_SECONDS);
+semigallia_assert_same(true, semigallia_image_source_changed($semigallia_small_id), 'a replaced source is detected from the stored fingerprint');
+semigallia_assert_same(true, semigallia_optimize_saved_image($semigallia_small_id, false), 'a replaced source is not blocked by a stale failure cooldown');
+
+$semigallia_reason = semigallia_image_admin_reason('corrupt', 'corrupt');
+semigallia_assert_same('corrupt', $semigallia_reason['code'], 'a corrupt image maps to the corrupt admin reason');
+$semigallia_unknown = semigallia_image_admin_reason('something unexpected', 'not-a-real-code');
+semigallia_assert_same('unknown', $semigallia_unknown['code'], 'an unmapped failure uses the generic admin reason');
+$semigallia_encode = semigallia_image_admin_reason('The WebP output file was not written.', 'webp_encode');
+semigallia_assert_same('webp_encode', $semigallia_encode['code'], 'a WebP encoding failure maps to the encode admin reason');
+
+ob_start();
+semigallia_render_admin_status_notice(
+    'error',
+    semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
+    'The image was saved, but optimization failed.',
+    'Save the image again.'
+);
+$semigallia_error_html = (string) ob_get_clean();
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'role="alert"'), 'an optimization error is announced as an alert');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice--error'), 'an optimization error uses the error notice component');
+semigallia_assert_same(false, str_contains($semigallia_error_html, '/var/www/html'), 'an admin error notice does not expose an absolute path');
+
+ob_start();
+semigallia_render_admin_status_notice(
+    'success',
+    semigallia_image_admin_text('Attēls veiksmīgi saglabāts', 'Image saved successfully'),
+    semigallia_image_admin_text('Attēls ir optimizēts un pieejams mājaslapā.', 'The image is optimized and available on the website.')
+);
+$semigallia_success_html = (string) ob_get_clean();
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'Attēls veiksmīgi saglabāts') || str_contains($semigallia_success_html, 'Image saved successfully'), 'the success notice uses the approved title');
+
+ob_start();
+semigallia_render_admin_status_notice(
+    'error',
+    semigallia_image_admin_text('Attēlu neizdevās augšupielādēt', 'The image could not be uploaded'),
+    'The image could not be uploaded. The previous image remains on the website.',
+    'Choose a JPEG, PNG, or WebP image.'
+);
+$semigallia_upload_html = (string) ob_get_clean();
+semigallia_assert_same(true, str_contains($semigallia_upload_html, 'Attēlu neizdevās augšupielādēt') || str_contains($semigallia_upload_html, 'The image could not be uploaded'), 'the upload failure notice uses the approved title');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'Attēlu neizdevās optimizēt') || str_contains($semigallia_error_html, 'The image could not be optimized'), 'the optimization failure notice uses the approved title');
+
+list($semigallia_wide_id) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-wide.jpg', 2200, 1400);
+$semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
+$semigallia_hero_group['image_id'] = $semigallia_wide_id;
+semigallia_save_content_group('hero', $semigallia_hero_group);
+semigallia_optimize_attachment($semigallia_wide_id);
+$semigallia_wide_meta = wp_get_attachment_metadata($semigallia_wide_id);
+semigallia_assert_same(true, isset($semigallia_wide_meta['sizes']['semigallia-hero-1920']['file']), 'an image wider than 1920 receives a 1920 Hero subsize');
+semigallia_assert_same(1920, (int) ($semigallia_wide_meta['sizes']['semigallia-hero-1920']['width'] ?? 0), 'the wider image Hero 1920 size is not upscaled past 1920');
+semigallia_assert_same(true, semigallia_prepare_hero_image($semigallia_wide_id, true), 'a wider Hero image becomes ready');
+
+list($semigallia_equal_id) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-equal.jpg', 1920, 1200);
+$semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
+$semigallia_hero_group['image_id'] = $semigallia_equal_id;
+semigallia_save_content_group('hero', $semigallia_hero_group);
+semigallia_optimize_attachment($semigallia_equal_id);
+semigallia_assert_same(true, semigallia_prepare_hero_image($semigallia_equal_id, true), 'a 1920 pixel Hero source becomes ready');
+$semigallia_equal_meta = wp_get_attachment_metadata($semigallia_equal_id);
+semigallia_assert_same(true, isset($semigallia_equal_meta['sizes']['semigallia-hero-1920']['file']), 'a 1920 pixel source satisfies the 1920 Hero size');
+semigallia_assert_same(1920, (int) ($semigallia_equal_meta['sizes']['semigallia-hero-1920']['width'] ?? 0), 'the equal-width Hero size is not upscaled');
+$semigallia_equal_1920 = (string) ($semigallia_equal_meta['sizes']['semigallia-hero-1920']['file'] ?? '');
+semigallia_assert_same(true, str_starts_with($semigallia_equal_1920, 'hero-equal'), 'the 1920 Hero size reuses the full-size attachment');
+
+if (isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero'])) {
+    semigallia_save_content_group('hero', $semigallia_previous_hero['hero']);
+}
+
+if (get_post(100) instanceof WP_Post && wp_attachment_is_image(100) && semigallia_hero_image_id() === 100) {
+    $semigallia_original_before = '/var/www/html/wp-content/uploads/2026/12/IMG-20261025-WA0276.jpg';
+    semigallia_assert_same(true, is_file($semigallia_original_before), 'the original Hero upload is present before optimization');
+    delete_transient('semigallia_hero_webp_failed_100');
+    $semigallia_prepared = semigallia_prepare_hero_image(100, true);
+    semigallia_assert_same(true, $semigallia_prepared, 'attachment 100 becomes ready after the permanent fix');
+    semigallia_assert_same(true, semigallia_hero_variants_ready(100), 'attachment 100 Hero variants are ready');
+    $semigallia_hero_meta = wp_get_attachment_metadata(100);
+    semigallia_assert_same(true, is_file($semigallia_original_before), 'the original Hero upload is preserved');
+    semigallia_assert_same('IMG-20261025-WA0276.jpg', (string) ($semigallia_hero_meta['original_image'] ?? ''), 'scaled Hero metadata keeps the original image name');
+    semigallia_assert_same(true, isset($semigallia_hero_meta['sizes']['semigallia-hero-1920']['file']), 'a 1920 pixel Hero source satisfies the 1920 size');
+    $semigallia_hero_1920 = (string) $semigallia_hero_meta['sizes']['semigallia-hero-1920']['file'];
+    semigallia_assert_same(true, str_starts_with($semigallia_hero_1920, 'IMG-20261025-WA0276-scaled'), 'the 1920 Hero size reuses the full-size attachment instead of a duplicate resize');
+    semigallia_assert_same(
+        (string) ($semigallia_hero_meta['sizes']['large']['file'] ?? ''),
+        (string) ($semigallia_hero_meta['sizes']['semigallia-hero-768']['file'] ?? ''),
+        'shared 768 files stay shared after optimization'
+    );
+    $semigallia_srcset = (string) wp_get_attachment_image_srcset(100, 'semigallia-hero-1920');
+    semigallia_assert_same(true, str_contains($semigallia_srcset, '.jpg') && str_contains($semigallia_srcset, '.webp'), 'the Hero srcset can mix JPEG and WebP files');
+    $semigallia_outcomes_100 = semigallia_image_outcomes(100);
+    $semigallia_retained_jpeg = false;
+    foreach (array('semigallia-hero-480', 'semigallia-hero-640', 'semigallia-hero-768') as $semigallia_hero_size) {
+        $semigallia_file = (string) ($semigallia_hero_meta['sizes'][$semigallia_hero_size]['file'] ?? '');
+        if (str_ends_with($semigallia_file, '.jpg') && (($semigallia_outcomes_100[$semigallia_file]['status'] ?? '') === 'retained')) {
+            $semigallia_retained_jpeg = true;
+        }
+        if ($semigallia_file !== '') {
+            semigallia_assert_same(
+                true,
+                semigallia_optimized_size_ready(
+                    $semigallia_hero_meta['sizes'][$semigallia_hero_size],
+                    dirname((string) get_attached_file(100)),
+                    $semigallia_outcomes_100,
+                    100,
+                    $semigallia_hero_size
+                ),
+                $semigallia_hero_size . ' is ready after optimization'
+            );
+        }
+    }
+    semigallia_assert_same(true, $semigallia_retained_jpeg, 'attachment 100 keeps at least one Hero JPEG when WebP misses the 5 percent threshold');
+    $semigallia_retained_size = $semigallia_hero_meta['sizes']['semigallia-hero-480'] ?? array();
+    semigallia_assert_same(
+        true,
+        semigallia_optimized_size_ready(
+            $semigallia_retained_size,
+            dirname((string) get_attached_file(100)),
+            $semigallia_outcomes_100,
+            100,
+            'semigallia-hero-480'
+        ),
+        'an intentionally retained JPEG is ready'
+    );
+    semigallia_assert_same(
+        false,
+        semigallia_optimized_size_ready(
+            $semigallia_retained_size,
+            dirname((string) get_attached_file(100)),
+            array(),
+            100,
+            'semigallia-hero-480'
+        ),
+        'an unprocessed JPEG is not treated as optimized'
+    );
+    semigallia_assert_same(true, semigallia_prepare_hero_image(100, false), 'a later ordinary Hero check reuses the successful result');
+    update_option('semigallia_hero_sizes_ready', '100:' . SEMIGALLIA_IMAGE_VARIANT_VERSION, false);
+}
+
+semigallia_test_delete_attachment($semigallia_small_id);
+semigallia_test_delete_attachment($semigallia_wide_id);
+semigallia_test_delete_attachment($semigallia_equal_id);
+@unlink($semigallia_empty);
+@unlink($semigallia_corrupt);
 
 if ($semigallia_failures > 0) {
     fwrite(STDERR, $semigallia_failures . " check(s) failed.\n");

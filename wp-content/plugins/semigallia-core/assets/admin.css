@@ -94,8 +94,64 @@ body.post-type-semigallia_event #titlediv {
     margin-bottom: 0;
 }
 
+.semigallia-image-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid #442e1d;
+    background: #f6eadc;
+    color: #3b2618;
+}
+
+.semigallia-image-notice--success {
+    border-color: #514a1f;
+    background: #f4e6d6;
+    color: #2d2113;
+}
+
+.semigallia-image-notice--error {
+    border-left-width: 4px;
+}
+
+.semigallia-image-notice__icon {
+    flex: 0 0 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid #442e1d;
+    border-radius: 50%;
+    color: #442e1d;
+    font-weight: 700;
+    line-height: 1.3rem;
+    text-align: center;
+}
+
+.semigallia-image-notice__title {
+    margin: 0 0 0.35rem;
+}
+
+.semigallia-image-notice__content p {
+    margin: 0.25rem 0;
+}
+
+.semigallia-image-notice__dismiss {
+    margin-left: auto;
+    color: #3b2618;
+    font-weight: 700;
+}
+
+.semigallia-image-notice__dismiss:focus {
+    outline: 2px solid #aa601d;
+    outline-offset: 2px;
+}
+
 @media (max-width: 960px) {
     .semigallia-languages {
         grid-template-columns: 1fr;
+    }
+
+    .semigallia-image-notice {
+        flex-wrap: wrap;
     }
 }

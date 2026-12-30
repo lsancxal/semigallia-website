@@ -341,14 +341,35 @@ function semigallia_save_sponsor(int $post_id, $post): void
     }
 
     $logo_id = isset($_POST['semigallia_logo_id']) ? absint(wp_unslash($_POST['semigallia_logo_id'])) : 0;
+    $previous_logo_id = (int) get_post_meta($post_id, '_semigallia_logo_id', true);
     if ($logo_id && !wp_attachment_is_image($logo_id)) {
-        $logo_id = 0;
-        set_transient('semigallia_sponsor_notice_' . get_current_user_id(), 'image', 30);
+        $logo_id = $previous_logo_id && wp_attachment_is_image($previous_logo_id) ? $previous_logo_id : 0;
+        semigallia_store_image_admin_notice(
+            array(
+                'kind' => 'upload',
+                'code' => 'unsupported',
+                'detail' => 'The selected file is not a valid image.',
+                'previous_kept' => $logo_id > 0,
+                'attachment_id' => $logo_id,
+            )
+        );
     }
     update_post_meta($post_id, '_semigallia_logo_id', $logo_id);
     if ($logo_id) {
-        delete_post_meta($logo_id, '_semigallia_variants');
-        semigallia_optimize_saved_image($logo_id);
+        $optimized = semigallia_optimize_saved_image($logo_id, true);
+        if (!$optimized) {
+            $error = semigallia_image_error($logo_id);
+            semigallia_store_image_admin_notice(
+                array_merge(
+                    $error,
+                    array(
+                        'kind' => 'optimize',
+                        'attachment_id' => $logo_id,
+                        'fallback' => true,
+                    )
+                )
+            );
+        }
     }
 
     $raw_url = isset($_POST['semigallia_sponsor_url']) ? (string) wp_unslash($_POST['semigallia_sponsor_url']) : '';
@@ -383,6 +404,8 @@ function semigallia_sponsor_admin_notice(): void
         return;
     }
 
+    semigallia_render_image_admin_notice();
+
     $notice = get_transient('semigallia_sponsor_notice_' . get_current_user_id());
     if (!is_string($notice) || $notice === '') {
         return;
@@ -393,7 +416,6 @@ function semigallia_sponsor_admin_notice(): void
         'name' => 'Sponsora nosaukums ir obligāts. Ieraksts palika melnraksts.',
         'logo' => 'Logotips ir obligāts. Ieraksts palika melnraksts.',
         'url' => 'Vietnes adresei jābūt derīgai http vai https adresei. Ieraksts palika melnraksts.',
-        'image' => 'Logotips netika pievienots, jo izvēlētais fails nav attēls.',
     );
     if (!isset($messages[$notice])) {
         return;

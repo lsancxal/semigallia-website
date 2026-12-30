@@ -143,10 +143,24 @@ function semigallia_save_hero(): void
         )
     );
 
-    $webp_failed = false;
+    $previous_id = isset($previous['image_id']) ? absint($previous['image_id']) : 0;
+    if ($image_error) {
+        semigallia_store_image_admin_notice(
+            array(
+                'kind' => 'upload',
+                'code' => 'unsupported',
+                'detail' => 'The selected file is not a valid image.',
+                'previous_kept' => $previous_id > 0,
+                'attachment_id' => $previous_id,
+            )
+        );
+        semigallia_admin_redirect('semigallia', 'image');
+    }
+
+    $optimized = true;
     if ($image_id && function_exists('semigallia_prepare_hero_image')) {
         try {
-            $webp_failed = !semigallia_prepare_hero_image($image_id);
+            $optimized = semigallia_prepare_hero_image($image_id, true);
         } catch (Throwable $error) {
             error_log('Semigallia WebP: ' . $error->getMessage());
             if (function_exists('semigallia_image_log_exception')) {
@@ -156,10 +170,38 @@ function semigallia_save_hero(): void
                     function_exists('semigallia_image_attachment_context') ? semigallia_image_attachment_context($image_id) : array('attachment_id' => $image_id)
                 );
             }
-            $webp_failed = true;
+            semigallia_store_image_error(
+                $image_id,
+                array(
+                    'kind' => 'optimize',
+                    'code' => 'unknown',
+                    'detail' => $error->getMessage(),
+                    'fallback' => true,
+                )
+            );
+            $optimized = false;
         }
     }
 
-    semigallia_admin_redirect('semigallia', $image_error ? 'image' : ($webp_failed ? 'webp' : 'saved'));
+    if ($image_id && !$optimized) {
+        $error = semigallia_image_error($image_id);
+        semigallia_store_image_admin_notice(
+            array_merge(
+                $error,
+                array(
+                    'kind' => 'optimize',
+                    'attachment_id' => $image_id,
+                    'fallback' => true,
+                )
+            )
+        );
+        semigallia_admin_redirect('semigallia', 'optimize');
+    }
+
+    if ($image_id) {
+        semigallia_admin_redirect('semigallia', 'image_saved');
+    }
+
+    semigallia_admin_redirect('semigallia', 'saved');
 }
 add_action('admin_post_semigallia_save_hero', 'semigallia_save_hero');
