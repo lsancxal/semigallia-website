@@ -305,6 +305,10 @@ body.album-lightbox-open {
 }
 
 @media (max-width: 767px) {
+    .album-page__back {
+        text-align: center;
+    }
+
     .gallery:not(.is-paged) .album-card:nth-child(n + 2),
     .album-page:not(.is-paged) .album-photo:nth-child(n + 4) {
         display: none;
