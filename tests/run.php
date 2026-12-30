@@ -121,6 +121,12 @@ semigallia_assert_same('', semigallia_sponsor_sanitize_url('not-a-url'), 'an inv
 semigallia_assert_same(true, semigallia_image_src_is_uncropped(array('wide.webp', 320, 80), array('wide.png', 640, 160)), 'an uncropped sponsor preview keeps the original aspect ratio');
 semigallia_assert_same(false, semigallia_image_src_is_uncropped(array('square.webp', 150, 150), array('wide.png', 640, 160)), 'a cropped thumbnail is rejected for the sponsor preview');
 semigallia_assert_same('', semigallia_uncropped_image_url(0, 'semigallia-sponsor-320'), 'a missing sponsor logo has no preview URL');
+semigallia_assert_same(false, semigallia_image_debug_enabled(), 'image diagnostics stay off unless they are enabled');
+semigallia_assert_same('[path]photo.jpg', semigallia_image_log_safe_text(ABSPATH . 'photo.jpg'), 'diagnostic logs hide the WordPress filesystem root');
+$semigallia_upload_dir = wp_get_upload_dir();
+if (!empty($semigallia_upload_dir['basedir'])) {
+    semigallia_assert_same('[path]/hero.jpg', semigallia_image_log_safe_text($semigallia_upload_dir['basedir'] . '/hero.jpg'), 'diagnostic logs hide the uploads directory');
+}
 $semigallia_sponsor_preview_post = new WP_Post((object) array('ID' => 0, 'post_type' => SEMIGALLIA_SPONSOR_TYPE, 'menu_order' => 0));
 ob_start();
 semigallia_sponsor_meta_box($semigallia_sponsor_preview_post);
