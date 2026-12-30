@@ -285,13 +285,15 @@ function semigallia_can_make_webp(): bool
 }
 
 /**
- * Administration language for image notices. Latvian is the fallback.
+ * Administration language for image notices.
+ *
+ * Semigallia administration screens are Latvian, including when WordPress
+ * reports an English locale. Latvian is the fallback. English copy remains in
+ * the same helper so both languages stay available.
  */
 function semigallia_image_admin_language(): string
 {
-    $locale = function_exists('get_user_locale') ? (string) get_user_locale() : '';
-
-    return str_starts_with(strtolower($locale), 'en') ? 'en' : 'lv';
+    return 'lv';
 }
 
 /**
@@ -577,14 +579,10 @@ function semigallia_image_admin_reason($error, string $fallback_code = 'unknown'
     }
 
     $language = semigallia_image_admin_language();
-    $reason = $messages[$code][$language];
-    if ($detail !== '' && $code !== 'unknown' && !str_contains(strtolower($reason), strtolower($detail))) {
-        $reason .= ' ' . $detail;
-    }
 
     return array(
         'code' => $code,
-        'reason' => $reason,
+        'reason' => $messages[$code][$language],
         'next' => $messages[$code]['next_' . $language],
     );
 }

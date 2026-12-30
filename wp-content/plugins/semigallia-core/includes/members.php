@@ -394,7 +394,7 @@ add_action('manage_' . SEMIGALLIA_MEMBER_TYPE . '_posts_custom_column', 'semigal
  */
 function semigallia_member_admin_assets(string $hook_suffix): void
 {
-    if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
+    if (!in_array($hook_suffix, array('post.php', 'post-new.php', 'edit.php'), true)) {
         return;
     }
 
@@ -409,6 +409,10 @@ function semigallia_member_admin_assets(string $hook_suffix): void
         array(),
         semigallia_plugin_asset_version('assets/admin.css')
     );
+    if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
+        return;
+    }
+
     wp_enqueue_media();
     wp_enqueue_script(
         'semigallia-admin',
