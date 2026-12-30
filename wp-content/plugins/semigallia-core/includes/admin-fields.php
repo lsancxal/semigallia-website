@@ -148,6 +148,8 @@ function semigallia_render_language_fields(string $group, array $fields, callabl
  */
 function semigallia_admin_notices(array $extra = array()): void
 {
+    semigallia_render_image_admin_notice();
+
     if (!isset($_GET['semigallia_notice'])) {
         return;
     }
@@ -156,8 +158,9 @@ function semigallia_admin_notices(array $extra = array()): void
     $messages = array_merge(
         array(
             'saved' => array('notice-success', 'Izmaiņas ir saglabātas.'),
-            'image' => array('notice-error', 'Izvēlētais fails nav derīgs attēls. Teksts ir saglabāts, bet attēls nav nomainīts.'),
-            'webp' => array('notice-warning', 'Hero attēls ir saglabāts, bet WebP variantus neizdevās izveidot. Vietnē paliek iepriekšējais attēla formāts, un saites uz tukšiem failiem nav pievienotas.'),
+            'image_saved' => array('notice-success', ''),
+            'image' => array('notice-error', ''),
+            'optimize' => array('notice-error', ''),
         ),
         $extra
     );
@@ -165,7 +168,133 @@ function semigallia_admin_notices(array $extra = array()): void
         return;
     }
 
+    if ($notice === 'image_saved') {
+        semigallia_render_admin_status_notice(
+            'success',
+            semigallia_image_admin_text('Attēls veiksmīgi saglabāts', 'Image saved successfully'),
+            semigallia_image_admin_text('Attēls ir optimizēts un pieejams mājaslapā.', 'The image is optimized and available on the website.')
+        );
+        return;
+    }
+
+    if ($notice === 'image' || $notice === 'optimize') {
+        return;
+    }
+
     echo '<div class="notice ' . esc_attr($messages[$notice][0]) . ' is-dismissible"><p>' . esc_html($messages[$notice][1]) . '</p></div>';
+}
+
+/**
+ * Render a success or error notice with a title and body.
+ */
+function semigallia_render_admin_status_notice(string $kind, string $title, string $body, string $next = ''): void
+{
+    $is_error = $kind === 'error';
+    $class = $is_error ? 'semigallia-image-notice semigallia-image-notice--error' : 'semigallia-image-notice semigallia-image-notice--success notice notice-success is-dismissible';
+    $role = $is_error ? 'alert' : 'status';
+    echo '<div class="' . esc_attr($class) . '" role="' . esc_attr($role) . '">';
+    if ($is_error) {
+        echo '<span class="semigallia-image-notice__icon" aria-hidden="true">!</span>';
+    }
+    echo '<div class="semigallia-image-notice__content">';
+    echo '<p class="semigallia-image-notice__title"><strong>' . esc_html($title) . '</strong></p>';
+    echo '<p>' . esc_html($body) . '</p>';
+    if ($next !== '') {
+        echo '<p>' . esc_html($next) . '</p>';
+    }
+    echo '</div>';
+    if ($is_error) {
+        $url = wp_nonce_url(add_query_arg('semigallia_dismiss_image_error', '1'), 'semigallia_dismiss_image_error');
+        echo '<a class="semigallia-image-notice__dismiss" href="' . esc_url($url) . '">' . esc_html(semigallia_image_admin_text('Aizvērt', 'Dismiss')) . '</a>';
+    }
+    echo '</div>';
+}
+
+/**
+ * Keep an actual image error visible until it is dismissed or resolved.
+ */
+function semigallia_render_image_admin_notice(): void
+{
+    if (isset($_GET['semigallia_dismiss_image_error']) && check_admin_referer('semigallia_dismiss_image_error')) {
+        $ids = array(semigallia_hero_image_id(), semigallia_contacts_image_id(), semigallia_seo_image_id());
+        foreach ($ids as $attachment_id) {
+            if ($attachment_id > 0) {
+                update_user_meta(get_current_user_id(), 'semigallia_image_error_dismissed_' . $attachment_id, '1');
+            }
+        }
+        $posted = get_transient('semigallia_image_admin_notice_' . get_current_user_id());
+        if (is_array($posted) && !empty($posted['attachment_id'])) {
+            update_user_meta(get_current_user_id(), 'semigallia_image_error_dismissed_' . (int) $posted['attachment_id'], '1');
+        }
+        delete_transient('semigallia_image_admin_notice_' . get_current_user_id());
+    }
+
+    $notice = get_transient('semigallia_image_admin_notice_' . get_current_user_id());
+    if (!is_array($notice)) {
+        $hero_id = function_exists('semigallia_hero_image_id') ? semigallia_hero_image_id() : 0;
+        $error = $hero_id > 0 ? semigallia_image_error($hero_id) : array();
+        if ($error === array()) {
+            return;
+        }
+        $notice = array_merge($error, array('attachment_id' => $hero_id, 'kind' => $error['kind'] ?? 'optimize'));
+    }
+
+    $attachment_id = isset($notice['attachment_id']) ? (int) $notice['attachment_id'] : 0;
+    if ($attachment_id > 0 && get_user_meta(get_current_user_id(), 'semigallia_image_error_dismissed_' . $attachment_id, true) === '1') {
+        return;
+    }
+
+    $kind = isset($notice['kind']) && is_string($notice['kind']) ? $notice['kind'] : 'optimize';
+    $mapped = semigallia_image_admin_reason($notice['detail'] ?? ($notice['code'] ?? 'unknown'), isset($notice['code']) && is_string($notice['code']) ? $notice['code'] : 'unknown');
+    $previous_kept = !empty($notice['previous_kept']);
+
+    if ($kind === 'upload') {
+        $body = semigallia_image_admin_text(
+            'Attēlu neizdevās augšupielādēt. ' . $mapped['reason'],
+            'The image could not be uploaded. ' . $mapped['reason']
+        );
+        if ($previous_kept) {
+            $body .= ' ' . semigallia_image_admin_text('Iepriekšējais attēls paliek vietnē.', 'The previous image remains on the website.');
+        } else {
+            $body .= ' ' . semigallia_image_admin_text('Attēls netika pievienots.', 'The image was not added.');
+        }
+        semigallia_render_admin_status_notice(
+            'error',
+            semigallia_image_admin_text('Attēlu neizdevās augšupielādēt', 'The image could not be uploaded'),
+            $body,
+            $mapped['next']
+        );
+        return;
+    }
+
+    $fallback = !empty($notice['fallback']);
+    $body = semigallia_image_admin_text(
+        'Attēls tika saglabāts, bet optimizācija neizdevās. ' . $mapped['reason'],
+        'The image was saved, but optimization failed. ' . $mapped['reason']
+    );
+    $body .= ' ' . ($fallback
+        ? semigallia_image_admin_text('Vietnē paliek pašreizējais derīgais attēla fails.', 'The website keeps the current valid image file.')
+        : semigallia_image_admin_text('Vietne nerāda saites uz trūkstošiem failiem.', 'The website does not link to missing files.'));
+
+    semigallia_render_admin_status_notice(
+        'error',
+        semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
+        $body,
+        $mapped['next']
+    );
+}
+
+/**
+ * Store the admin notice for the next screen.
+ *
+ * @param array<string, mixed> $notice
+ */
+function semigallia_store_image_admin_notice(array $notice): void
+{
+    set_transient('semigallia_image_admin_notice_' . get_current_user_id(), $notice, 10 * MINUTE_IN_SECONDS);
+    if (!empty($notice['attachment_id'])) {
+        delete_user_meta(get_current_user_id(), 'semigallia_image_error_dismissed_' . (int) $notice['attachment_id']);
+    }
 }
 
 /**

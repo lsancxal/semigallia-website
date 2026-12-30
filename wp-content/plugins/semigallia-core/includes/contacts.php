@@ -484,8 +484,36 @@ function semigallia_save_contacts(): void
         )
     );
 
-    if ($image_id) {
-        semigallia_optimize_saved_image($image_id);
+    if ($notice === 'image') {
+        semigallia_store_image_admin_notice(
+            array(
+                'kind' => 'upload',
+                'code' => 'unsupported',
+                'detail' => 'The selected file is not a valid image.',
+                'previous_kept' => !empty($previous['image_id']),
+                'attachment_id' => $image_id,
+            )
+        );
+    } elseif ($image_id) {
+        $optimized = semigallia_optimize_saved_image($image_id, true);
+        if ($optimized) {
+            if ($notice === 'saved') {
+                $notice = 'image_saved';
+            }
+        } else {
+            $error = semigallia_image_error($image_id);
+            semigallia_store_image_admin_notice(
+                array_merge(
+                    $error,
+                    array(
+                        'kind' => 'optimize',
+                        'attachment_id' => $image_id,
+                        'fallback' => true,
+                    )
+                )
+            );
+            $notice = 'optimize';
+        }
     }
 
     semigallia_admin_redirect('semigallia-contacts', $notice);

@@ -269,13 +269,35 @@ function semigallia_save_member(int $post_id, $post): void
     }
 
     $photo_id = isset($_POST['semigallia_photo_id']) ? absint(wp_unslash($_POST['semigallia_photo_id'])) : 0;
+    $previous_photo_id = (int) get_post_meta($post_id, '_semigallia_photo_id', true);
     if ($photo_id && !wp_attachment_is_image($photo_id)) {
-        $photo_id = 0;
-        set_transient('semigallia_member_notice_' . get_current_user_id(), 'image', 30);
+        $photo_id = $previous_photo_id && wp_attachment_is_image($previous_photo_id) ? $previous_photo_id : 0;
+        semigallia_store_image_admin_notice(
+            array(
+                'kind' => 'upload',
+                'code' => 'unsupported',
+                'detail' => 'The selected file is not a valid image.',
+                'previous_kept' => $photo_id > 0,
+                'attachment_id' => $photo_id,
+            )
+        );
     }
     update_post_meta($post_id, '_semigallia_photo_id', $photo_id);
     if ($photo_id) {
-        semigallia_optimize_saved_image($photo_id);
+        $optimized = semigallia_optimize_saved_image($photo_id, true);
+        if (!$optimized) {
+            $error = semigallia_image_error($photo_id);
+            semigallia_store_image_admin_notice(
+                array_merge(
+                    $error,
+                    array(
+                        'kind' => 'optimize',
+                        'attachment_id' => $photo_id,
+                        'fallback' => true,
+                    )
+                )
+            );
+        }
     }
 
     foreach (array('lv', 'en') as $language) {
@@ -301,6 +323,8 @@ function semigallia_member_admin_notice(): void
         return;
     }
 
+    semigallia_render_image_admin_notice();
+
     $notice = get_transient('semigallia_member_notice_' . get_current_user_id());
     if (!is_string($notice) || $notice === '') {
         return;
@@ -309,10 +333,6 @@ function semigallia_member_admin_notice(): void
 
     if ($notice === 'name') {
         echo '<div class="notice notice-error"><p>Biedra vārds ir obligāts. Ieraksts palika melnraksts.</p></div>';
-        return;
-    }
-    if ($notice === 'image') {
-        echo '<div class="notice notice-error"><p>Fotogrāfija netika pievienota, jo izvēlētais fails nav attēls.</p></div>';
     }
 }
 add_action('admin_notices', 'semigallia_member_admin_notice');
