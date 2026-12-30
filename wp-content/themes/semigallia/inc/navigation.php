@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
  */
 function semigallia_nav_keys(): array
 {
-    return array('home', 'about', 'members', 'events', 'instagram', 'sponsors', 'contact');
+    return array('home', 'about', 'members', 'events', 'gallery', 'instagram', 'sponsors', 'contact');
 }
 
 /**
@@ -42,6 +42,7 @@ function semigallia_seed_primary_menu(): void
         'about' => home_url('/#par-mums'),
         'members' => home_url('/#biedri'),
         'events' => home_url('/#events'),
+        'gallery' => home_url('/#galerija'),
         'instagram' => home_url('/#instagram'),
         'sponsors' => home_url('/#draugi'),
         'contact' => home_url('/#kontakti'),
@@ -136,6 +137,73 @@ function semigallia_ensure_events_nav_item(): void
 add_action('init', 'semigallia_ensure_events_nav_item', 20);
 
 /**
+ * Add the gallery item to an already seeded menu, directly after events.
+ *
+ * New installs receive the item from the seed. This runs once for existing menus.
+ */
+function semigallia_ensure_gallery_nav_item(): void
+{
+    if (get_option('semigallia_gallery_nav_added')) {
+        return;
+    }
+
+    $locations = get_theme_mod('nav_menu_locations', array());
+    $menu_id = isset($locations['primary']) ? (int) $locations['primary'] : 0;
+    if ($menu_id <= 0) {
+        return;
+    }
+
+    $items = wp_get_nav_menu_items($menu_id);
+    if (!is_array($items)) {
+        return;
+    }
+
+    foreach ($items as $item) {
+        if (in_array('semigallia-nav-gallery', (array) $item->classes, true)) {
+            update_option('semigallia_gallery_nav_added', 1, false);
+            return;
+        }
+    }
+
+    $events_order = 0;
+    foreach ($items as $item) {
+        if (in_array('semigallia-nav-events', (array) $item->classes, true)) {
+            $events_order = (int) $item->menu_order;
+            break;
+        }
+    }
+
+    foreach ($items as $item) {
+        if ((int) $item->menu_order > $events_order) {
+            wp_update_post(
+                array(
+                    'ID' => (int) $item->ID,
+                    'menu_order' => (int) $item->menu_order + 1,
+                )
+            );
+        }
+    }
+
+    $item_id = wp_update_nav_menu_item(
+        $menu_id,
+        0,
+        array(
+            'menu-item-title' => 'Galerija',
+            'menu-item-url' => home_url('/#galerija'),
+            'menu-item-status' => 'publish',
+            'menu-item-position' => $events_order + 1,
+        )
+    );
+    if (is_wp_error($item_id) || !$item_id) {
+        return;
+    }
+
+    update_post_meta($item_id, '_menu_item_classes', array('semigallia-nav-gallery'));
+    update_option('semigallia_gallery_nav_added', 1, false);
+}
+add_action('init', 'semigallia_ensure_gallery_nav_item', 21);
+
+/**
  * Add the Instagram item to an already seeded menu, directly after events.
  *
  * New installs receive the item from the seed. This runs once for existing menus.
@@ -200,7 +268,7 @@ function semigallia_ensure_instagram_nav_item(): void
     update_post_meta($item_id, '_menu_item_classes', array('semigallia-nav-instagram'));
     update_option('semigallia_instagram_nav_added', 1, false);
 }
-add_action('init', 'semigallia_ensure_instagram_nav_item', 21);
+add_action('init', 'semigallia_ensure_instagram_nav_item', 22);
 
 /**
  * Add the sponsors item to an already seeded menu, directly after Instagram.
@@ -267,7 +335,7 @@ function semigallia_ensure_sponsors_nav_item(): void
     update_post_meta($item_id, '_menu_item_classes', array('semigallia-nav-sponsors'));
     update_option('semigallia_sponsors_nav_added', 1, false);
 }
-add_action('init', 'semigallia_ensure_sponsors_nav_item', 22);
+add_action('init', 'semigallia_ensure_sponsors_nav_item', 23);
 
 /**
  * Show the label for the active language.
@@ -340,6 +408,10 @@ function semigallia_menu_current_class(array $classes, $item): array
     );
 
     if ($key === 'home' && (is_front_page() || is_home())) {
+        $classes[] = 'current-menu-item';
+    }
+
+    if ($key === 'gallery' && defined('SEMIGALLIA_ALBUM_TYPE') && is_singular(SEMIGALLIA_ALBUM_TYPE)) {
         $classes[] = 'current-menu-item';
     }
 

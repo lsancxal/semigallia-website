@@ -29,6 +29,13 @@ function semigallia_button_label_groups(): array
             'more' => 'events_more',
             'less' => 'events_less',
         ),
+        'gallery' => array(
+            'capability' => 'edit_semigallia_albums',
+            'post_type' => SEMIGALLIA_ALBUM_TYPE,
+            'title' => 'gallery_title',
+            'more' => 'gallery_more',
+            'less' => 'gallery_less',
+        ),
     );
 }
 

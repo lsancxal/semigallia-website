@@ -69,6 +69,20 @@
                 <element value="edit_private_semigallia_sponsors"/>
                 <element value="edit_published_semigallia_sponsors"/>
                 <element value="create_semigallia_sponsors"/>
+                <element value="edit_semigallia_album"/>
+                <element value="read_semigallia_album"/>
+                <element value="delete_semigallia_album"/>
+                <element value="edit_semigallia_albums"/>
+                <element value="edit_others_semigallia_albums"/>
+                <element value="publish_semigallia_albums"/>
+                <element value="read_private_semigallia_albums"/>
+                <element value="delete_semigallia_albums"/>
+                <element value="delete_private_semigallia_albums"/>
+                <element value="delete_published_semigallia_albums"/>
+                <element value="delete_others_semigallia_albums"/>
+                <element value="edit_private_semigallia_albums"/>
+                <element value="edit_published_semigallia_albums"/>
+                <element value="create_semigallia_albums"/>
             </property>
         </properties>
     </rule>

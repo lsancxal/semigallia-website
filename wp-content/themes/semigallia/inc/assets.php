@@ -29,6 +29,42 @@ function semigallia_enqueue_assets(): void
         return;
     }
 
+    if (defined('SEMIGALLIA_ALBUM_TYPE') && is_singular(SEMIGALLIA_ALBUM_TYPE)) {
+        wp_enqueue_style(
+            'semigallia-base',
+            $theme_uri . '/assets/css/base.css',
+            array(),
+            semigallia_asset_version('/assets/css/base.css')
+        );
+        wp_enqueue_style(
+            'semigallia-header',
+            $theme_uri . '/assets/css/header.css',
+            array('semigallia-base'),
+            semigallia_asset_version('/assets/css/header.css')
+        );
+        wp_enqueue_style(
+            'semigallia-toggle',
+            $theme_uri . '/assets/css/toggle.css',
+            array('semigallia-header'),
+            semigallia_asset_version('/assets/css/toggle.css')
+        );
+        wp_enqueue_style(
+            'semigallia-gallery',
+            $theme_uri . '/assets/css/gallery.css',
+            array('semigallia-toggle'),
+            semigallia_asset_version('/assets/css/gallery.css')
+        );
+        wp_enqueue_style(
+            'semigallia-loader',
+            $theme_uri . '/assets/css/loader.css',
+            array('semigallia-base'),
+            semigallia_asset_version('/assets/css/loader.css')
+        );
+        semigallia_enqueue_front_scripts($theme_uri);
+
+        return;
+    }
+
     $styles = array(
         'semigallia-base' => '/assets/css/base.css',
         'semigallia-header' => '/assets/css/header.css',
@@ -36,6 +72,7 @@ function semigallia_enqueue_assets(): void
         'semigallia-about' => '/assets/css/about.css',
         'semigallia-members' => '/assets/css/members.css',
         'semigallia-events' => '/assets/css/events.css',
+        'semigallia-gallery' => '/assets/css/gallery.css',
         'semigallia-instagram' => '/assets/css/instagram.css',
         'semigallia-sponsors' => '/assets/css/sponsors.css',
         'semigallia-contacts' => '/assets/css/contacts.css',
@@ -48,7 +85,7 @@ function semigallia_enqueue_assets(): void
     );
 
     $previous = array();
-    $toggle_styles = array('semigallia-members', 'semigallia-events', 'semigallia-instagram');
+    $toggle_styles = array('semigallia-members', 'semigallia-events', 'semigallia-gallery', 'semigallia-instagram');
 
     foreach ($styles as $handle => $path) {
         $dependencies = $previous;
@@ -87,7 +124,12 @@ function semigallia_enqueue_front_scripts(string $theme_uri): void
     $scripts = array(
         'semigallia-navigation' => '/assets/js/navigation.js',
         'semigallia-sections' => '/assets/js/sections.js',
+        'semigallia-gallery' => '/assets/js/gallery.js',
     );
+
+    if (defined('SEMIGALLIA_ALBUM_TYPE') && is_singular(SEMIGALLIA_ALBUM_TYPE)) {
+        $scripts['semigallia-gallery-album'] = '/assets/js/gallery-album.js';
+    }
 
     if (is_front_page() && semigallia_back_to_top_enabled()) {
         $scripts['semigallia-back-to-top'] = '/assets/js/back-to-top.js';
@@ -121,6 +163,7 @@ function semigallia_dequeue_hidden_section_assets(): void
         'about' => 'semigallia-about',
         'members' => 'semigallia-members',
         'events' => 'semigallia-events',
+        'gallery' => 'semigallia-gallery',
         'instagram' => 'semigallia-instagram',
         'sponsors' => 'semigallia-sponsors',
         'contacts' => 'semigallia-contacts',
@@ -128,7 +171,7 @@ function semigallia_dequeue_hidden_section_assets(): void
 
     $hidden = array();
     foreach ($styles as $section => $handle) {
-        $visible = $section === 'sponsors' ? semigallia_sponsors_visible() : semigallia_section_enabled($section);
+        $visible = $section === 'sponsors' ? semigallia_sponsors_visible() : ($section === 'gallery' ? semigallia_gallery_visible() : semigallia_section_enabled($section));
         if (!$visible) {
             $hidden[] = $handle;
             wp_dequeue_style($handle);
@@ -158,10 +201,14 @@ function semigallia_dequeue_hidden_section_assets(): void
 
     $members_visible = semigallia_section_enabled('members')
         && semigallia_members_for_front() !== array();
+    $gallery_visible = semigallia_gallery_visible();
     if (!$members_visible && !semigallia_section_enabled('events')) {
         wp_dequeue_script('semigallia-sections');
     }
-    if (!$members_visible && !semigallia_section_enabled('events') && !semigallia_section_enabled('instagram')) {
+    if (!$gallery_visible) {
+        wp_dequeue_script('semigallia-gallery');
+    }
+    if (!$members_visible && !semigallia_section_enabled('events') && !$gallery_visible && !semigallia_section_enabled('instagram')) {
         wp_dequeue_style('semigallia-toggle');
     }
 }
@@ -172,7 +219,8 @@ add_action('wp_enqueue_scripts', 'semigallia_dequeue_hidden_section_assets', 999
  */
 function semigallia_trim_front_assets(): void
 {
-    if (!is_front_page()) {
+    $album_page = defined('SEMIGALLIA_ALBUM_TYPE') && is_singular(SEMIGALLIA_ALBUM_TYPE);
+    if (!is_front_page() && !$album_page) {
         return;
     }
 
