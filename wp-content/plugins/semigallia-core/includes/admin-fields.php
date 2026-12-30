@@ -185,19 +185,48 @@ function semigallia_admin_notices(array $extra = array()): void
 }
 
 /**
+ * Inline check-circle or alert-circle icon for an administration status notice.
+ */
+function semigallia_admin_status_notice_icon(string $kind): string
+{
+    $path = $kind === 'error'
+        ? 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'
+        : 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z';
+
+    return wp_kses(
+        '<svg class="semigallia-image-notice__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="' . $path . '"/></svg>',
+        array(
+            'svg' => array(
+                'class' => true,
+                'viewBox' => true,
+                'viewbox' => true,
+                'width' => true,
+                'height' => true,
+                'aria-hidden' => true,
+                'focusable' => true,
+            ),
+            'path' => array(
+                'fill' => true,
+                'd' => true,
+            ),
+        )
+    );
+}
+
+/**
  * Render a success or error notice with a title and body.
  */
 function semigallia_render_admin_status_notice(string $kind, string $title, string $body, string $next = ''): void
 {
     $is_error = $kind === 'error';
-    $class = $is_error ? 'semigallia-image-notice semigallia-image-notice--error' : 'semigallia-image-notice semigallia-image-notice--success notice notice-success is-dismissible';
+    $class = $is_error
+        ? 'semigallia-image-notice semigallia-image-notice--error'
+        : 'semigallia-image-notice semigallia-image-notice--success notice is-dismissible';
     $role = $is_error ? 'alert' : 'status';
     echo '<div class="' . esc_attr($class) . '" role="' . esc_attr($role) . '">';
-    if ($is_error) {
-        echo '<span class="semigallia-image-notice__icon" aria-hidden="true">!</span>';
-    }
+    echo semigallia_admin_status_notice_icon($is_error ? 'error' : 'success');
     echo '<div class="semigallia-image-notice__content">';
-    echo '<p class="semigallia-image-notice__title"><strong>' . esc_html($title) . '</strong></p>';
+    echo '<p class="semigallia-image-notice__title">' . esc_html($title) . '</p>';
     echo '<p>' . esc_html($body) . '</p>';
     if ($next !== '') {
         echo '<p>' . esc_html($next) . '</p>';

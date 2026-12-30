@@ -268,12 +268,21 @@ set_transient('semigallia_image_failed_' . $semigallia_small_id, 'failed', 12 * 
 semigallia_assert_same(true, semigallia_image_source_changed($semigallia_small_id), 'a replaced source is detected from the stored fingerprint');
 semigallia_assert_same(true, semigallia_optimize_saved_image($semigallia_small_id, false), 'a replaced source is not blocked by a stale failure cooldown');
 
+semigallia_assert_same('lv', semigallia_image_admin_language(), 'image admin notices follow the Latvian administration screens');
+semigallia_assert_same('Attēls veiksmīgi saglabāts', semigallia_image_admin_text('Attēls veiksmīgi saglabāts', 'Image saved successfully'), 'the success title stays Latvian in the Latvian administration');
+semigallia_assert_same('Attēls ir optimizēts un pieejams mājaslapā.', semigallia_image_admin_text('Attēls ir optimizēts un pieejams mājaslapā.', 'The image is optimized and available on the website.'), 'the success description stays Latvian in the Latvian administration');
+
 $semigallia_reason = semigallia_image_admin_reason('corrupt', 'corrupt');
 semigallia_assert_same('corrupt', $semigallia_reason['code'], 'a corrupt image maps to the corrupt admin reason');
+semigallia_assert_same('Attēla failu neizdevās nolasīt. Fails var būt bojāts.', $semigallia_reason['reason'], 'a corrupt image reason is Latvian');
+semigallia_assert_same('Augšupielādējiet attēlu vēlreiz no oriģinālā faila.', $semigallia_reason['next'], 'a corrupt image keeps the Latvian next step');
 $semigallia_unknown = semigallia_image_admin_reason('something unexpected', 'not-a-real-code');
 semigallia_assert_same('unknown', $semigallia_unknown['code'], 'an unmapped failure uses the generic admin reason');
+semigallia_assert_same('Attēla optimizācija neizdevās nezināma iemesla dēļ.', $semigallia_unknown['reason'], 'an unmapped failure uses the Latvian generic reason');
 $semigallia_encode = semigallia_image_admin_reason('The WebP output file was not written.', 'webp_encode');
 semigallia_assert_same('webp_encode', $semigallia_encode['code'], 'a WebP encoding failure maps to the encode admin reason');
+semigallia_assert_same('WebP failu neizdevās izveidot.', $semigallia_encode['reason'], 'a mapped failure keeps the localized reason without the raw English detail');
+semigallia_assert_same(false, str_contains($semigallia_encode['reason'], 'The WebP output file was not written.'), 'a mapped failure does not append the raw English pipeline message');
 
 ob_start();
 semigallia_render_admin_status_notice(
@@ -285,6 +294,9 @@ semigallia_render_admin_status_notice(
 $semigallia_error_html = (string) ob_get_clean();
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'role="alert"'), 'an optimization error is announced as an alert');
 semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice--error'), 'an optimization error uses the error notice component');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice__icon'), 'an optimization error includes the shared status icon');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'semigallia-image-notice__dismiss'), 'an optimization error keeps the dismiss control');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'Aizvērt'), 'an optimization error dismiss label is Latvian');
 semigallia_assert_same(false, str_contains($semigallia_error_html, '/var/www/html'), 'an admin error notice does not expose an absolute path');
 
 ob_start();
@@ -294,7 +306,12 @@ semigallia_render_admin_status_notice(
     semigallia_image_admin_text('Attēls ir optimizēts un pieejams mājaslapā.', 'The image is optimized and available on the website.')
 );
 $semigallia_success_html = (string) ob_get_clean();
-semigallia_assert_same(true, str_contains($semigallia_success_html, 'Attēls veiksmīgi saglabāts') || str_contains($semigallia_success_html, 'Image saved successfully'), 'the success notice uses the approved title');
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'Attēls veiksmīgi saglabāts'), 'the success notice uses the approved Latvian title');
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'Attēls ir optimizēts un pieejams mājaslapā.'), 'the success notice uses the approved Latvian description');
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'semigallia-image-notice--success'), 'the success notice uses the shared notice component');
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'semigallia-image-notice__icon'), 'the success notice includes the shared status icon');
+semigallia_assert_same(true, str_contains($semigallia_success_html, 'is-dismissible'), 'the success notice keeps the dismissible control');
+semigallia_assert_same(false, str_contains($semigallia_success_html, 'Image saved successfully'), 'the success notice does not fall back to English in the Latvian administration');
 
 ob_start();
 semigallia_render_admin_status_notice(
@@ -304,8 +321,8 @@ semigallia_render_admin_status_notice(
     'Choose a JPEG, PNG, or WebP image.'
 );
 $semigallia_upload_html = (string) ob_get_clean();
-semigallia_assert_same(true, str_contains($semigallia_upload_html, 'Attēlu neizdevās augšupielādēt') || str_contains($semigallia_upload_html, 'The image could not be uploaded'), 'the upload failure notice uses the approved title');
-semigallia_assert_same(true, str_contains($semigallia_error_html, 'Attēlu neizdevās optimizēt') || str_contains($semigallia_error_html, 'The image could not be optimized'), 'the optimization failure notice uses the approved title');
+semigallia_assert_same(true, str_contains($semigallia_upload_html, 'Attēlu neizdevās augšupielādēt'), 'the upload failure notice uses the approved Latvian title');
+semigallia_assert_same(true, str_contains($semigallia_error_html, 'Attēlu neizdevās optimizēt'), 'the optimization failure notice uses the approved Latvian title');
 
 list($semigallia_wide_id) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-wide.jpg', 2200, 1400);
 $semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
