@@ -332,7 +332,7 @@ function semigallia_member_admin_notice(): void
     delete_transient('semigallia_member_notice_' . get_current_user_id());
 
     if ($notice === 'name') {
-        echo '<div class="notice notice-error"><p>Biedra vārds ir obligāts. Ieraksts palika melnraksts.</p></div>';
+        semigallia_render_admin_notice_message('error', 'Biedra vārds ir obligāts. Ieraksts palika melnraksts.');
     }
 }
 add_action('admin_notices', 'semigallia_member_admin_notice');
@@ -409,11 +409,6 @@ function semigallia_member_admin_assets(string $hook_suffix): void
         array(),
         semigallia_plugin_asset_version('assets/admin.css')
     );
-    if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
-        return;
-    }
-
-    wp_enqueue_media();
     wp_enqueue_script(
         'semigallia-admin',
         plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
@@ -421,6 +416,11 @@ function semigallia_member_admin_assets(string $hook_suffix): void
         semigallia_plugin_asset_version('assets/admin.js'),
         true
     );
+    if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
+        return;
+    }
+
+    wp_enqueue_media();
 }
 add_action('admin_enqueue_scripts', 'semigallia_member_admin_assets');
 

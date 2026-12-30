@@ -43,7 +43,7 @@ function semigallia_render_seo_page(): void
         <?php
         semigallia_admin_notices(
             array(
-                'reset' => array('notice-success', 'Noklusējuma vērtības ir atjaunotas.'),
+                'reset' => array('success', 'Noklusējuma vērtības ir atjaunotas.'),
             )
         );
         ?>

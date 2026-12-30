@@ -45,13 +45,23 @@
             window.alert(messages.join(" "));
             return;
         }
-        errorBox.hidden = false;
-        errorBox.replaceChildren();
-        messages.forEach(function (message) {
-            const line = document.createElement("p");
-            line.textContent = message;
-            errorBox.appendChild(line);
+        const title = errorBox.querySelector(".semigallia-admin-notice__title");
+        const content = errorBox.querySelector(".semigallia-admin-notice__content");
+        if (!title || !content) {
+            window.alert(messages.join(" "));
+            return;
+        }
+        title.textContent = messages[0] || "";
+        content.querySelectorAll(".semigallia-admin-notice__description").forEach(function (line) {
+            line.remove();
         });
+        messages.slice(1).forEach(function (message) {
+            const line = document.createElement("p");
+            line.className = "semigallia-admin-notice__description";
+            line.textContent = message;
+            content.appendChild(line);
+        });
+        errorBox.hidden = false;
         errorBox.scrollIntoView({ block: "nearest" });
     }
 
@@ -105,7 +115,6 @@
             showErrors(messages);
         } else if (errorBox) {
             errorBox.hidden = true;
-            errorBox.replaceChildren();
         }
     });
 }());

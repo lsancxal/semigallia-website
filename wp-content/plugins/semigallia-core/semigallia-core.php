@@ -20,6 +20,7 @@ require __DIR__ . '/includes/language.php';
 require __DIR__ . '/includes/content.php';
 require __DIR__ . '/includes/images.php';
 require __DIR__ . '/includes/admin-menu.php';
+require __DIR__ . '/includes/admin-notices.php';
 require __DIR__ . '/includes/admin-fields.php';
 require __DIR__ . '/includes/admin-hero.php';
 require __DIR__ . '/includes/admin-about.php';

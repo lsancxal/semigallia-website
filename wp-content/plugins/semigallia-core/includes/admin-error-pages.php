@@ -25,11 +25,11 @@ function semigallia_render_error_pages_page(): void
         <?php
         semigallia_admin_notices(
             array(
-                'reset' => array('notice-success', 'Noklusējuma vērtības ir atjaunotas.'),
-                'invalid' => array('notice-error', 'Virsraksts, apraksts un pogas teksts ir jāaizpilda latviešu un angļu valodā.'),
-                'url' => array('notice-error', 'Pogas saite nav derīga. Atļautas ir iekšējās relatīvās saites un http vai https adreses.'),
-                'length' => array('notice-error', 'Teksts ir pārāk garš. Virsraksts var būt līdz 500 rakstzīmēm, pogas teksts līdz 200 un apraksts līdz 5000.'),
-                'sync' => array('notice-error', '503 lapas saturs nav saglabāts, jo atsevišķās lapas neizdevās atjaunināt. Paliek iepriekšējās sekmīgi izveidotās lapas.'),
+                'reset' => array('success', 'Noklusējuma vērtības ir atjaunotas.'),
+                'invalid' => array('error', 'Virsraksts, apraksts un pogas teksts ir jāaizpilda latviešu un angļu valodā.'),
+                'url' => array('error', 'Pogas saite nav derīga. Atļautas ir iekšējās relatīvās saites un http vai https adreses.'),
+                'length' => array('error', 'Teksts ir pārāk garš. Virsraksts var būt līdz 500 rakstzīmēm, pogas teksts līdz 200 un apraksts līdz 5000.'),
+                'sync' => array('error', '503 lapas saturs nav saglabāts, jo atsevišķās lapas neizdevās atjaunināt. Paliek iepriekšējās sekmīgi izveidotās lapas.'),
             )
         );
         semigallia_error_page_admin_notices();

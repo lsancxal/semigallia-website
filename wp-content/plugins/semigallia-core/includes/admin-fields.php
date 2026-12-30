@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared administration fields and notices.
+ * Shared administration fields and screen-level notices.
  */
 
 if (!defined('ABSPATH')) {
@@ -144,7 +144,7 @@ function semigallia_render_language_fields(string $group, array $fields, callabl
 /**
  * Success and validation messages for the current screen.
  *
- * @param array<string, array{0: string, 1: string}> $extra Notice key to CSS class and message.
+ * @param array<string, array{0: string, 1: string}> $extra Notice key to type and message.
  */
 function semigallia_admin_notices(array $extra = array()): void
 {
@@ -157,10 +157,10 @@ function semigallia_admin_notices(array $extra = array()): void
     $notice = sanitize_key(wp_unslash($_GET['semigallia_notice']));
     $messages = array_merge(
         array(
-            'saved' => array('notice-success', 'Izmaiņas ir saglabātas.'),
-            'image_saved' => array('notice-success', ''),
-            'image' => array('notice-error', ''),
-            'optimize' => array('notice-error', ''),
+            'saved' => array('success', 'Izmaiņas ir saglabātas.'),
+            'image_saved' => array('success', ''),
+            'image' => array('error', ''),
+            'optimize' => array('error', ''),
         ),
         $extra
     );
@@ -169,10 +169,12 @@ function semigallia_admin_notices(array $extra = array()): void
     }
 
     if ($notice === 'image_saved') {
-        semigallia_render_admin_status_notice(
-            'success',
-            semigallia_image_admin_text('Attēls veiksmīgi saglabāts', 'Image saved successfully'),
-            semigallia_image_admin_text('Attēls ir optimizēts un pieejams mājaslapā.', 'The image is optimized and available on the website.')
+        semigallia_render_admin_notice(
+            array(
+                'type' => 'success',
+                'title' => semigallia_image_admin_text('Attēls veiksmīgi saglabāts', 'Image saved successfully'),
+                'description' => semigallia_image_admin_text('Attēls ir optimizēts un pieejams mājaslapā.', 'The image is optimized and available on the website.'),
+            )
         );
         return;
     }
@@ -181,73 +183,16 @@ function semigallia_admin_notices(array $extra = array()): void
         return;
     }
 
-    echo '<div class="notice ' . esc_attr($messages[$notice][0]) . ' is-dismissible"><p>' . esc_html($messages[$notice][1]) . '</p></div>';
+    $type = $messages[$notice][0] === 'error' ? 'error' : 'success';
+    semigallia_render_admin_notice_message($type, $messages[$notice][1]);
 }
 
 /**
- * Inline check-circle or alert-circle icon for an administration status notice.
+ * Stored-dismissal URL for an image error notice.
  */
-function semigallia_admin_status_notice_icon(string $kind): string
+function semigallia_image_admin_error_dismiss_url(): string
 {
-    $path = $kind === 'error'
-        ? 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'
-        : 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z';
-
-    return wp_kses(
-        '<svg class="semigallia-image-notice__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="' . $path . '"/></svg>',
-        array(
-            'svg' => array(
-                'class' => true,
-                'viewBox' => true,
-                'viewbox' => true,
-                'width' => true,
-                'height' => true,
-                'aria-hidden' => true,
-                'focusable' => true,
-            ),
-            'path' => array(
-                'fill' => true,
-                'd' => true,
-            ),
-        )
-    );
-}
-
-/**
- * Dismiss control matching the WordPress success notice button.
- */
-function semigallia_render_admin_status_notice_dismiss(string $url): void
-{
-    $label = semigallia_image_admin_text('Aizvērt', 'Dismiss');
-    echo '<a class="notice-dismiss" href="' . esc_url($url) . '">';
-    echo '<span class="screen-reader-text">' . esc_html($label) . '</span>';
-    echo '</a>';
-}
-
-/**
- * Render a success or error notice with a title and body.
- */
-function semigallia_render_admin_status_notice(string $kind, string $title, string $body, string $next = ''): void
-{
-    $is_error = $kind === 'error';
-    $class = $is_error
-        ? 'semigallia-image-notice semigallia-image-notice--error'
-        : 'semigallia-image-notice semigallia-image-notice--success notice is-dismissible';
-    $role = $is_error ? 'alert' : 'status';
-    echo '<div class="' . esc_attr($class) . '" role="' . esc_attr($role) . '">';
-    echo semigallia_admin_status_notice_icon($is_error ? 'error' : 'success');
-    echo '<div class="semigallia-image-notice__content">';
-    echo '<p class="semigallia-image-notice__title">' . esc_html($title) . '</p>';
-    echo '<p>' . esc_html($body) . '</p>';
-    if ($next !== '') {
-        echo '<p>' . esc_html($next) . '</p>';
-    }
-    echo '</div>';
-    if ($is_error) {
-        $url = wp_nonce_url(add_query_arg('semigallia_dismiss_image_error', '1'), 'semigallia_dismiss_image_error');
-        semigallia_render_admin_status_notice_dismiss($url);
-    }
-    echo '</div>';
+    return wp_nonce_url(add_query_arg('semigallia_dismiss_image_error', '1'), 'semigallia_dismiss_image_error');
 }
 
 /**
@@ -295,22 +240,31 @@ function semigallia_render_image_admin_notice(): void
         } else {
             $body .= ' ' . semigallia_image_admin_text('Attēls netika pievienots.', 'The image was not added.');
         }
-        semigallia_render_admin_status_notice(
-            'error',
-            semigallia_image_admin_text('Attēlu neizdevās augšupielādēt', 'The image could not be uploaded'),
-            $body,
-            $mapped['next']
+        $descriptions = array($body);
+        if ($mapped['next'] !== '') {
+            $descriptions[] = $mapped['next'];
+        }
+        semigallia_render_admin_notice(
+            array(
+                'type' => 'error',
+                'title' => semigallia_image_admin_text('Attēlu neizdevās augšupielādēt', 'The image could not be uploaded'),
+                'descriptions' => $descriptions,
+                'dismiss_url' => semigallia_image_admin_error_dismiss_url(),
+            )
         );
         return;
     }
 
     if ($mapped['code'] === 'webp_encode') {
-        semigallia_render_admin_status_notice(
-            'error',
-            semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
-            semigallia_image_admin_text(
-                'Attēls tika saglabāts, bet optimizācija neizdevās. WebP failu neizdevās izveidot. Vietnē paliek pašreizējais derīgais attēla fails.',
-                'The image was saved, but optimization failed. The WebP file could not be created. The website keeps the current valid image file.'
+        semigallia_render_admin_notice(
+            array(
+                'type' => 'error',
+                'title' => semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
+                'description' => semigallia_image_admin_text(
+                    'Attēls tika saglabāts, bet optimizācija neizdevās. WebP failu neizdevās izveidot. Vietnē paliek pašreizējais derīgais attēla fails.',
+                    'The image was saved, but optimization failed. The WebP file could not be created. The website keeps the current valid image file.'
+                ),
+                'dismiss_url' => semigallia_image_admin_error_dismiss_url(),
             )
         );
         return;
@@ -325,11 +279,17 @@ function semigallia_render_image_admin_notice(): void
         ? semigallia_image_admin_text('Vietnē paliek pašreizējais derīgais attēla fails.', 'The website keeps the current valid image file.')
         : semigallia_image_admin_text('Vietne nerāda saites uz trūkstošiem failiem.', 'The website does not link to missing files.'));
 
-    semigallia_render_admin_status_notice(
-        'error',
-        semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
-        $body,
-        $mapped['next']
+    $descriptions = array($body);
+    if ($mapped['next'] !== '') {
+        $descriptions[] = $mapped['next'];
+    }
+    semigallia_render_admin_notice(
+        array(
+            'type' => 'error',
+            'title' => semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
+            'descriptions' => $descriptions,
+            'dismiss_url' => semigallia_image_admin_error_dismiss_url(),
+        )
     );
 }
 
