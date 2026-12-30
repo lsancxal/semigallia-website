@@ -228,7 +228,6 @@
     max-height: calc(100dvh - 1.5rem);
     padding: var(--album-lightbox-top) 0 var(--album-lightbox-bottom);
     border-radius: 8px;
-    background: var(--color-olive-section);
 }
 
 .album-lightbox__stage {

@@ -153,7 +153,7 @@ get_header();
         </div>
         <div class="album-lightbox" data-album-lightbox hidden>
             <div class="album-lightbox__backdrop" data-album-lightbox-close></div>
-            <div class="album-lightbox__dialog" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr($title); ?>">
+            <div class="album-lightbox__dialog bg-instagram" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr($title); ?>">
                 <button type="button" class="album-lightbox__close" data-album-lightbox-close>
                     <span class="screen-reader-text"><?php echo esc_html($strings['close']); ?></span>
                     <span aria-hidden="true">×</span>
