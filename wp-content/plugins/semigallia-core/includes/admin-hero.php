@@ -149,6 +149,13 @@ function semigallia_save_hero(): void
             $webp_failed = !semigallia_prepare_hero_image($image_id);
         } catch (Throwable $error) {
             error_log('Semigallia WebP: ' . $error->getMessage());
+            if (function_exists('semigallia_image_log_exception')) {
+                semigallia_image_log_exception(
+                    'save_hero.exception',
+                    $error,
+                    function_exists('semigallia_image_attachment_context') ? semigallia_image_attachment_context($image_id) : array('attachment_id' => $image_id)
+                );
+            }
             $webp_failed = true;
         }
     }

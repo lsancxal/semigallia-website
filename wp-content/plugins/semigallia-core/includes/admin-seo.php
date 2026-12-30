@@ -120,6 +120,13 @@ function semigallia_save_seo(): void
         try {
             semigallia_optimize_attachment($image_id);
         } catch (Throwable $error) {
+            if (function_exists('semigallia_image_log_exception')) {
+                semigallia_image_log_exception(
+                    'save_seo.exception',
+                    $error,
+                    function_exists('semigallia_image_attachment_context') ? semigallia_image_attachment_context($image_id) : array('attachment_id' => $image_id)
+                );
+            }
             update_post_meta($image_id, '_semigallia_variants', SEMIGALLIA_IMAGE_VARIANT_VERSION);
         }
     }
