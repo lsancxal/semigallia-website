@@ -138,6 +138,10 @@
     .members:not(.is-paged) .member-card:nth-child(n + 3) {
         display: none;
     }
+
+    .members__ornament {
+        display: none;
+    }
 }
 
 @media (min-width: 768px) {

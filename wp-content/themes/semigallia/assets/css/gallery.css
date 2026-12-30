@@ -134,8 +134,7 @@
     gap: 0.35rem;
 }
 
-.album-card__icon,
-.album-page__share-icon {
+.album-card__icon {
     width: 1rem;
     height: 1rem;
     flex: 0 0 auto;
@@ -305,8 +304,10 @@ body.album-lightbox-open {
 }
 
 @media (max-width: 767px) {
-    .album-page__back {
-        text-align: center;
+    .album-page__back,
+    .album-page__share,
+    .album-page__more {
+        width: 100%;
     }
 
     .gallery:not(.is-paged) .album-card:nth-child(n + 2),

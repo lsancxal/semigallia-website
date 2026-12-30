@@ -125,16 +125,8 @@
 }
 
 .button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    min-height: 3.25rem;
-    padding: 0.8rem 1.4rem;
     border: 1px solid transparent;
     border-radius: 0.5rem;
-    font-size: 1.05rem;
-    font-weight: 600;
     line-height: 1;
     text-decoration: none;
 }
@@ -156,17 +148,6 @@
 .button--secondary:hover,
 .button--secondary:focus-visible {
     background: rgba(255, 248, 238, 0.12);
-}
-
-.icon {
-    width: 1.05rem;
-    height: 1.05rem;
-    flex: 0 0 auto;
-}
-
-.icon--mail {
-    width: 1.6rem;
-    height: 1.6rem;
 }
 
 .icon--forward {
@@ -247,7 +228,7 @@
         position: static;
         z-index: auto;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
         width: 100%;
         margin: 1.15rem 0 0;
         padding: 0;
@@ -255,10 +236,7 @@
     }
 
     .button {
-        width: 100%;
-        min-height: 3.4rem;
         border-radius: 0.45rem;
-        font-size: 1.08rem;
     }
 
     .button--secondary {
@@ -289,11 +267,5 @@
     .hero__intro {
         max-width: 20rem;
         font-size: 1.05rem;
-    }
-
-    .button {
-        min-height: 2.9rem;
-        padding: 0.65rem 1rem;
-        font-size: 0.95rem;
     }
 }
