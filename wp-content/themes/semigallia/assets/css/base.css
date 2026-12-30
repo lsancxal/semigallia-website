@@ -50,6 +50,7 @@
     --color-text: #2d2113;
     --color-heading: #3b2618;
     --color-text-light: #fff8ee;
+    --color-card: var(--color-text-light);
     --color-ornament: #c5a88b;
     --color-border: #d8c4ab;
     --color-black: #101010;

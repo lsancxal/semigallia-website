@@ -23,7 +23,7 @@
     padding: 0;
     overflow: hidden;
     border-radius: 8px;
-    background-color: var(--color-on-bronze);
+    background-color: var(--color-card);
     gap: 0.85rem;
 }
 
