@@ -43,7 +43,7 @@ Kad teksts ir gatavs, nospiediet **Saglabāt hero sadaļu**. Zaļš paziņojums 
 1. Nospiediet **Izvēlēties attēlu**.
 2. Augšupielādējiet jaunu fotogrāfiju vai izvēlieties jau esošu no bibliotēkas.
 3. Nospiediet **Izmantot šo attēlu**. Priekšskatījums parādās uzreiz, bet lapa vēl nav publicēta.
-4. Ja vajag, pabīdiet fokusa slīdņus. Horizontālais slīdnis izvēlas kreiso vai labo pusi, vertikālais — augšu vai apakšu. Vērtība 50 ir centrs.
+4. Ja vajag, pabīdiet fokusa slīdņus vai ierakstiet skaitli no 0 līdz 100. Horizontālais lauks izvēlas kreiso vai labo pusi, vertikālais — augšu vai apakšu. Vērtība 50 ir centrs. Poga **Atjaunot centru** atgriež abas vērtības uz 50, bet vēl nesaglabā lapu. Priekšskatījums rāda plato datora kadru, tāpēc horizontālā nobīde ir redzama tikai tad, kad kadrs apgriež fotogrāfijas malas.
 5. Nospiediet **Saglabāt hero sadaļu**.
 
 Lai atgrieztu vienkrāsaino vietturu, nospiediet **Noņemt attēlu** un saglabājiet lapu. Fotogrāfija paliek bibliotēkā, bet vairs netiek rādīta sākumā.

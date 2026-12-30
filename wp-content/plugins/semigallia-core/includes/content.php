@@ -430,6 +430,42 @@ function semigallia_hero_image_id(): int
 }
 
 /**
+ * Sanitize one Hero focal percentage.
+ *
+ * Integers from 0 to 100 are kept. Out-of-range numbers are clamped.
+ * Empty and non-integer values keep the fallback so a stored point is not replaced with 0.
+ *
+ * @param mixed $value Posted or stored value.
+ */
+function semigallia_sanitize_hero_focal_value($value, int $fallback = 50): int
+{
+    $fallback = max(0, min(100, $fallback));
+
+    if (is_int($value)) {
+        return max(0, min(100, $value));
+    }
+
+    if (is_float($value)) {
+        if (!is_finite($value) || floor($value) !== $value) {
+            return $fallback;
+        }
+
+        return max(0, min(100, (int) $value));
+    }
+
+    if (!is_string($value) && !is_numeric($value)) {
+        return $fallback;
+    }
+
+    $text = trim((string) $value);
+    if ($text === '' || !preg_match('/^-?\d+$/', $text)) {
+        return $fallback;
+    }
+
+    return max(0, min(100, (int) $text));
+}
+
+/**
  * Hero crop focus, in percentages. The default is the center.
  *
  * @return array{0: int, 1: int}
@@ -440,15 +476,16 @@ function semigallia_hero_focal(): array
     $horizontal = 50;
     $vertical = 50;
 
-    if (is_array($stored)) {
-        $horizontal = isset($stored['hero']['focal_x']) ? (int) $stored['hero']['focal_x'] : 50;
-        $vertical = isset($stored['hero']['focal_y']) ? (int) $stored['hero']['focal_y'] : 50;
+    if (is_array($stored) && isset($stored['hero']) && is_array($stored['hero'])) {
+        $horizontal = array_key_exists('focal_x', $stored['hero'])
+            ? semigallia_sanitize_hero_focal_value($stored['hero']['focal_x'], 50)
+            : 50;
+        $vertical = array_key_exists('focal_y', $stored['hero'])
+            ? semigallia_sanitize_hero_focal_value($stored['hero']['focal_y'], 50)
+            : 50;
     }
 
-    return array(
-        max(0, min(100, $horizontal)),
-        max(0, min(100, $vertical)),
-    );
+    return array($horizontal, $vertical);
 }
 
 /**

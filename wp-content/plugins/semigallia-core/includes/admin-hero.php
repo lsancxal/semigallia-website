@@ -20,8 +20,9 @@ function semigallia_render_hero_page(): void
     if ($image_id && !wp_attachment_is_image($image_id)) {
         $image_id = 0;
     }
-    $focal_x = isset($hero['focal_x']) ? (int) $hero['focal_x'] : 50;
-    $focal_y = isset($hero['focal_y']) ? (int) $hero['focal_y'] : 50;
+    $focal = semigallia_hero_focal();
+    $focal_x = $focal[0];
+    $focal_y = $focal[1];
     $preview = $image_id ? wp_get_attachment_image_url($image_id, 'medium') : '';
 
     $fields = array(
@@ -65,16 +66,37 @@ function semigallia_render_hero_page(): void
                 <img id="semigallia-hero-preview" alt="" src="<?php echo esc_url($preview ? $preview : ''); ?>" <?php echo $preview ? '' : 'hidden'; ?> style="object-position: <?php echo esc_attr($focal_x . '% ' . $focal_y . '%'); ?>;" data-semigallia-media-preview>
             </div>
 
+            <div class="semigallia-focal" data-semigallia-focal>
             <h2>Attēla fokusa punkts</h2>
-            <p class="description">Nosaka, kura fotogrāfijas daļa paliek redzama, kad kadrs to apgriež. 50 un 50 ir centrs. Kamēr attēls nav izvēlēts, šis iestatījums neko nemaina.</p>
+            <p class="description" id="semigallia-focal-help">Nosaka, kura fotogrāfijas daļa paliek redzama, kad kadrs to apgriež. 50 un 50 ir centrs. Priekšskatījums rāda plato datora kadru, tāpēc horizontālā nobīde ir redzama tikai tad, kad kadrs apgriež fotogrāfijas malas. Kamēr attēls nav izvēlēts, šis iestatījums neko nemaina.</p>
+            <div class="semigallia-focal-row">
+                <label for="semigallia-focal-x">Horizontāli</label>
+                <div class="semigallia-focal-controls">
+                    <input type="range" id="semigallia-focal-x" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" data-semigallia-focal-x aria-describedby="semigallia-focal-help">
+                    <span class="semigallia-focal-value">
+                        <label class="screen-reader-text" for="semigallia-focal-x-input">Horizontāli procentos</label>
+                        <input type="number" name="hero[focal_x]" id="semigallia-focal-x-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" inputmode="numeric" required data-semigallia-focal-x-input aria-describedby="semigallia-focal-help semigallia-focal-x-error">
+                        <span class="semigallia-focal-unit" aria-hidden="true">%</span>
+                    </span>
+                </div>
+                <p class="semigallia-focal-error" id="semigallia-focal-x-error" data-semigallia-focal-x-error hidden></p>
+            </div>
+            <div class="semigallia-focal-row">
+                <label for="semigallia-focal-y">Vertikāli</label>
+                <div class="semigallia-focal-controls">
+                    <input type="range" id="semigallia-focal-y" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" data-semigallia-focal-y aria-describedby="semigallia-focal-help">
+                    <span class="semigallia-focal-value">
+                        <label class="screen-reader-text" for="semigallia-focal-y-input">Vertikāli procentos</label>
+                        <input type="number" name="hero[focal_y]" id="semigallia-focal-y-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" inputmode="numeric" required data-semigallia-focal-y-input aria-describedby="semigallia-focal-help semigallia-focal-y-error">
+                        <span class="semigallia-focal-unit" aria-hidden="true">%</span>
+                    </span>
+                </div>
+                <p class="semigallia-focal-error" id="semigallia-focal-y-error" data-semigallia-focal-y-error hidden></p>
+            </div>
             <p>
-                <label for="semigallia-focal-x">Horizontāli: <strong id="semigallia-focal-x-label" data-semigallia-focal-x-label><?php echo esc_html((string) $focal_x); ?></strong></label><br>
-                <input type="range" name="hero[focal_x]" id="semigallia-focal-x" min="0" max="100" value="<?php echo esc_attr((string) $focal_x); ?>" data-semigallia-focal-x>
+                <button type="button" class="button" data-semigallia-focal-reset>Atjaunot centru</button>
             </p>
-            <p>
-                <label for="semigallia-focal-y">Vertikāli: <strong id="semigallia-focal-y-label" data-semigallia-focal-y-label><?php echo esc_html((string) $focal_y); ?></strong></label><br>
-                <input type="range" name="hero[focal_y]" id="semigallia-focal-y" min="0" max="100" value="<?php echo esc_attr((string) $focal_y); ?>" data-semigallia-focal-y>
-            </p>
+            </div>
             </div>
 
             <?php submit_button('Saglabāt hero sadaļu'); ?>
@@ -122,8 +144,18 @@ function semigallia_save_hero(): void
         }
     }
 
-    $focal_x = isset($posted['focal_x']) ? (int) $posted['focal_x'] : 50;
-    $focal_y = isset($posted['focal_y']) ? (int) $posted['focal_y'] : 50;
+    $previous_focal_x = array_key_exists('focal_x', $previous)
+        ? semigallia_sanitize_hero_focal_value($previous['focal_x'], 50)
+        : 50;
+    $previous_focal_y = array_key_exists('focal_y', $previous)
+        ? semigallia_sanitize_hero_focal_value($previous['focal_y'], 50)
+        : 50;
+    $focal_x = array_key_exists('focal_x', $posted)
+        ? semigallia_sanitize_hero_focal_value($posted['focal_x'], $previous_focal_x)
+        : $previous_focal_x;
+    $focal_y = array_key_exists('focal_y', $posted)
+        ? semigallia_sanitize_hero_focal_value($posted['focal_y'], $previous_focal_y)
+        : $previous_focal_y;
 
     semigallia_save_content_group(
         'hero',
@@ -137,8 +169,8 @@ function semigallia_save_hero(): void
                 'primary_label' => semigallia_posted_pair($posted, 'primary_label', false),
                 'secondary_label' => semigallia_posted_pair($posted, 'secondary_label', false),
                 'image_id' => $image_id,
-                'focal_x' => max(0, min(100, $focal_x)),
-                'focal_y' => max(0, min(100, $focal_y)),
+                'focal_x' => $focal_x,
+                'focal_y' => $focal_y,
             )
         )
     );
