@@ -62,6 +62,7 @@ function semigallia_render_button_label_section(): void
         semigallia_render_button_labels($group, $config);
         if ($group === 'gallery') {
             semigallia_render_gallery_album_labels();
+            semigallia_render_gallery_lightbox_labels();
         }
         return;
     }
@@ -261,6 +262,17 @@ function semigallia_gallery_album_label_fields(): array
         'photographer' => array('Fotogrāfa uzraksts', 'gallery_photographer'),
         'loading' => array('Ielādes paziņojums', 'gallery_loading'),
         'error' => array('Kļūdas paziņojums', 'gallery_error'),
+    );
+}
+
+/**
+ * Lightbox control labels for screen readers, edited on the gallery list.
+ *
+ * @return array<string, array{0: string, 1: string}>
+ */
+function semigallia_gallery_lightbox_label_fields(): array
+{
+    return array(
         'close' => array('Aizvērt fotogrāfiju', 'gallery_close'),
         'prev' => array('Iepriekšējā fotogrāfija', 'gallery_prev'),
         'next' => array('Nākamā fotogrāfija', 'gallery_next'),
@@ -279,7 +291,7 @@ function semigallia_render_gallery_album_labels(): void
     ?>
     <div class="semigallia-button-labels">
         <h2>Albuma lapas teksti</h2>
-        <p>Šeit varat mainīt albuma lapas saites, pogas, skaita un progresa tekstus, fotogrāfa uzrakstu, ielādes un kļūdas paziņojumus, kā arī fotogrāfiju skatītāja uzrakstus. Skaita un progresa tekstos paliek vietturis {count}, {shown} vai {total}. Ja lauku atstājat tukšu, lapā redzams sākotnējais teksts.</p>
+        <p>Šeit varat mainīt albuma lapas saites, pogas, skaita un progresa tekstus, fotogrāfa uzrakstu, kā arī ielādes un kļūdas paziņojumus. Skaita un progresa tekstos paliek vietturis {count}, {shown} vai {total}. Ja lauku atstājat tukšu, lapā redzams sākotnējais teksts.</p>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_gallery_album_labels', 'semigallia_gallery_labels_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_gallery_album_labels">
@@ -302,16 +314,52 @@ function semigallia_render_gallery_album_labels(): void
 }
 
 /**
- * Save album-page labels without changing the gallery heading or homepage buttons.
+ * Screen-reader labels for the photograph lightbox.
  */
-function semigallia_save_gallery_album_labels(): void
+function semigallia_render_gallery_lightbox_labels(): void
+{
+    $fields = array();
+    foreach (semigallia_gallery_lightbox_label_fields() as $name => $field) {
+        $fields[$name] = array($field[0], 'text');
+    }
+    ?>
+    <div class="semigallia-button-labels">
+        <h2>Ekrāna lasītāja teksti</h2>
+        <p>Šie teksti ir paredzēti ekrāna lasītājiem un lapā netiek rādīti. Tie nosauc fotogrāfijas aizvēršanas, iepriekšējās un nākamās fotogrāfijas pogas. Ja lauku atstājat tukšu, paliek sākotnējais teksts.</p>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+            <?php wp_nonce_field('semigallia_save_gallery_lightbox_labels', 'semigallia_gallery_lightbox_nonce'); ?>
+            <input type="hidden" name="action" value="semigallia_save_gallery_lightbox_labels">
+            <?php
+            semigallia_render_language_fields(
+                'gallery',
+                $fields,
+                static function (string $name, string $language): string {
+                    $fields = semigallia_gallery_lightbox_label_fields();
+
+                    return semigallia_admin_value('gallery', $name, $language, $fields[$name][1]);
+                },
+                'semigallia-gallery-lightbox'
+            );
+            ?>
+            <?php submit_button('Saglabāt ekrāna lasītāja tekstus'); ?>
+        </form>
+    </div>
+    <?php
+}
+
+/**
+ * Save one gallery label group without changing the other gallery fields.
+ *
+ * @param array<string, array{0: string, 1: string}> $label_fields
+ */
+function semigallia_save_gallery_label_fields(array $label_fields, string $nonce_action, string $nonce_name): void
 {
     semigallia_require_cap('edit_semigallia_albums');
-    check_admin_referer('semigallia_save_gallery_album_labels', 'semigallia_gallery_labels_nonce');
+    check_admin_referer($nonce_action, $nonce_name);
 
     $posted = isset($_POST['gallery']) && is_array($_POST['gallery']) ? wp_unslash($_POST['gallery']) : array();
     $fields = array();
-    foreach (array_keys(semigallia_gallery_album_label_fields()) as $name) {
+    foreach (array_keys($label_fields) as $name) {
         $fields[$name] = semigallia_posted_pair($posted, $name, false);
     }
     semigallia_merge_content_group('gallery', $fields);
@@ -327,4 +375,29 @@ function semigallia_save_gallery_album_labels(): void
     );
     exit;
 }
+
+/**
+ * Save album-page labels without changing the gallery heading, homepage buttons, or lightbox labels.
+ */
+function semigallia_save_gallery_album_labels(): void
+{
+    semigallia_save_gallery_label_fields(
+        semigallia_gallery_album_label_fields(),
+        'semigallia_save_gallery_album_labels',
+        'semigallia_gallery_labels_nonce'
+    );
+}
 add_action('admin_post_semigallia_save_gallery_album_labels', 'semigallia_save_gallery_album_labels');
+
+/**
+ * Save lightbox screen-reader labels without changing the other gallery texts.
+ */
+function semigallia_save_gallery_lightbox_labels(): void
+{
+    semigallia_save_gallery_label_fields(
+        semigallia_gallery_lightbox_label_fields(),
+        'semigallia_save_gallery_lightbox_labels',
+        'semigallia_gallery_lightbox_nonce'
+    );
+}
+add_action('admin_post_semigallia_save_gallery_lightbox_labels', 'semigallia_save_gallery_lightbox_labels');

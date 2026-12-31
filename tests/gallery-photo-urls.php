@@ -161,6 +161,7 @@ $gallery_php = (string) file_get_contents($semigallia_root . '/wp-content/plugin
 $admin_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-gallery.php');
 $album_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/single-semigallia_album.php');
 $album_js = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/assets/js/gallery-album.js');
+$labels_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-labels.php');
 
 semigallia_photo_assert_same(true, str_contains($gallery_php, "'_semigallia_gallery_photo_id'"), 'photograph identifiers are stored as attachment metadata');
 semigallia_photo_assert_same(true, str_contains($gallery_php, 'semigallia_gallery_assign_missing_photo_ids'), 'existing photographs receive identifiers through a migration');
@@ -175,6 +176,21 @@ semigallia_photo_assert_same(true, str_contains($album_js, 'history.replaceState
 semigallia_photo_assert_same(true, str_contains($album_js, 'popstate'), 'browser Back and Forward stay tied to the lightbox');
 semigallia_photo_assert_same(true, str_contains($album_js, 'searchParams.delete("photo")'), 'closing the lightbox removes only the photo query argument');
 semigallia_photo_assert_same(true, str_contains($album_js, 'photo.dataset.full'), 'the lightbox still loads the high-resolution file only for the opened photograph');
+$album_fields_start = strpos($labels_php, 'function semigallia_gallery_album_label_fields');
+$lightbox_fields_start = strpos($labels_php, 'function semigallia_gallery_lightbox_label_fields');
+$album_fields = ($album_fields_start !== false && $lightbox_fields_start !== false)
+    ? substr($labels_php, $album_fields_start, $lightbox_fields_start - $album_fields_start)
+    : '';
+semigallia_photo_assert_same(true, str_contains($labels_php, 'function semigallia_gallery_lightbox_label_fields'), 'lightbox screen-reader labels have their own gallery field list');
+semigallia_photo_assert_same(false, str_contains($album_fields, 'gallery_close'), 'the album page text list no longer includes the close label');
+semigallia_photo_assert_same(false, str_contains($album_fields, 'gallery_prev'), 'the album page text list no longer includes the previous label');
+semigallia_photo_assert_same(false, str_contains($album_fields, 'gallery_next'), 'the album page text list no longer includes the next label');
+semigallia_photo_assert_same(true, str_contains($labels_php, 'Šie teksti ir paredzēti ekrāna lasītājiem un lapā netiek rādīti.'), 'the lightbox label section says the texts are for screen readers');
+semigallia_photo_assert_same(true, str_contains($labels_php, 'semigallia_save_gallery_lightbox_labels'), 'saving lightbox labels does not reuse the album page text form');
+semigallia_photo_assert_same(true, str_contains($album_php, 'screen-reader-text'), 'the public lightbox still keeps the control labels for screen readers');
+semigallia_photo_assert_same(true, str_contains($album_php, "semigallia_content('gallery_close')"), 'the public lightbox still reads the saved close label');
+semigallia_photo_assert_same(true, str_contains($album_php, "semigallia_content('gallery_prev')"), 'the public lightbox still reads the saved previous label');
+semigallia_photo_assert_same(true, str_contains($album_php, "semigallia_content('gallery_next')"), 'the public lightbox still reads the saved next label');
 
 if ($semigallia_failures > 0) {
     fwrite(STDERR, $semigallia_failures . " check(s) failed.\n");
