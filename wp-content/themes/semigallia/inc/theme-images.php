@@ -27,7 +27,7 @@ function semigallia_write_logo_variants(): void
     }
 
     $source_time = (int) filemtime($source);
-    foreach (array(80, 160, 320) as $width) {
+    foreach (semigallia_logo_variant_widths() as $width) {
         $webp = $directory . '/logo-' . $width . '.webp';
         $png = $directory . '/logo-' . $width . '.png';
         $webp_ready = is_file($webp) && filemtime($webp) >= $source_time;
@@ -183,6 +183,38 @@ function semigallia_write_static_photo_variants(): void
 }
 
 /**
+ * Write a lossless WebP. Lossy encoding made this grain larger than the PNG.
+ */
+function semigallia_write_lossless_webp(string $source, string $target): bool
+{
+    if (!is_file($source) || !function_exists('imagecreatefromstring') || !function_exists('imagewebp')) {
+        return false;
+    }
+
+    $bytes = file_get_contents($source);
+    if (!is_string($bytes) || $bytes === '') {
+        return false;
+    }
+
+    $image = @imagecreatefromstring($bytes);
+    if ($image === false) {
+        return false;
+    }
+
+    if (!imageistruecolor($image)) {
+        imagepalettetotruecolor($image);
+    }
+    imagealphablending($image, false);
+    imagesavealpha($image, true);
+
+    $quality = defined('IMG_WEBP_LOSSLESS') ? IMG_WEBP_LOSSLESS : 100;
+    $saved = imagewebp($image, $target, $quality);
+    imagedestroy($image);
+
+    return $saved && is_file($target);
+}
+
+/**
  * Repeating linen grain. The PNG source stays; WebP is used only when smaller.
  */
 function semigallia_write_linen_grain(): void
@@ -198,22 +230,25 @@ function semigallia_write_linen_grain(): void
     if (!is_file($source)) {
         return;
     }
-    if (is_file($checked) && filemtime($checked) >= filemtime($source)) {
-        return;
-    }
     if (is_file($target) && filemtime($target) >= filemtime($source) && filesize($target) < filesize($source)) {
+        touch($checked);
+        return;
+    }
+    if (is_file($checked) && filemtime($checked) >= filemtime($source) && !is_file($target)) {
         return;
     }
 
-    $editor = wp_get_image_editor($source);
-    if (is_wp_error($editor)) {
-        return;
-    }
+    if (!semigallia_write_lossless_webp($source, $target)) {
+        $editor = wp_get_image_editor($source);
+        if (is_wp_error($editor)) {
+            return;
+        }
 
-    $editor->set_quality(90);
-    $saved = $editor->save($target, 'image/webp');
-    if (is_wp_error($saved) || !is_file($target)) {
-        return;
+        $editor->set_quality(90);
+        $saved = $editor->save($target, 'image/webp');
+        if (is_wp_error($saved) || !is_file($target)) {
+            return;
+        }
     }
 
     if (filesize($target) >= (int) (filesize($source) * 0.95)) {

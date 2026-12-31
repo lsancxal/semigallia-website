@@ -28,6 +28,16 @@ function semigallia_versioned_theme_url(string $relative_path, bool $root_relati
 }
 
 /**
+ * Logo widths written from logo.png. 132 and 198 cover the 66px header at 2x and 3x.
+ *
+ * @return array<int, int>
+ */
+function semigallia_logo_variant_widths(): array
+{
+    return array(80, 132, 160, 198, 320);
+}
+
+/**
  * WebP logo candidates. The 320px PNG remains the fallback image.
  *
  * @return array<int, string> Width to public URL.
@@ -35,7 +45,7 @@ function semigallia_versioned_theme_url(string $relative_path, bool $root_relati
 function semigallia_logo_srcset_parts(bool $root_relative = false): array
 {
     $parts = array();
-    foreach (array(80, 160, 320) as $width) {
+    foreach (semigallia_logo_variant_widths() as $width) {
         $relative = '/assets/images/logo-' . $width . '.webp';
         $path = get_theme_file_path($relative);
         if (!is_string($path) || !is_readable($path)) {
@@ -45,6 +55,47 @@ function semigallia_logo_srcset_parts(bool $root_relative = false): array
     }
 
     return $parts;
+}
+
+/**
+ * Full-bleed Hero photograph. Mobile, tablet, and desktop frames all span the viewport.
+ */
+function semigallia_hero_image_sizes(): string
+{
+    return '100vw';
+}
+
+/**
+ * Srcset from the registered Hero widths that exist on the attachment.
+ */
+function semigallia_hero_image_srcset(int $attachment_id): string
+{
+    if ($attachment_id <= 0) {
+        return '';
+    }
+
+    $parts = array();
+    $widths = function_exists('semigallia_hero_variant_widths')
+        ? semigallia_hero_variant_widths()
+        : array(480, 640, 768, 1280, 1920);
+
+    foreach ($widths as $width) {
+        $src = wp_get_attachment_image_src($attachment_id, 'semigallia-hero-' . (int) $width);
+        if (!is_array($src) || empty($src[0]) || empty($src[1])) {
+            continue;
+        }
+        $parts[(int) $src[1]] = $src[0] . ' ' . (int) $src[1] . 'w';
+    }
+
+    if ($parts === array()) {
+        $fallback = wp_get_attachment_image_srcset($attachment_id, 'semigallia-hero-1920');
+
+        return is_string($fallback) ? $fallback : '';
+    }
+
+    ksort($parts);
+
+    return implode(', ', $parts);
 }
 
 /**

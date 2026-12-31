@@ -18,19 +18,24 @@ $hero_focal = semigallia_hero_focal();
     <div class="hero__photo"<?php echo $hero_image_id ? '' : ' role="img" aria-label="' . esc_attr(semigallia_content('hero_alt')) . '"'; ?>>
         <?php if ($hero_image_id) : ?>
             <?php
+            $hero_srcset = semigallia_hero_image_srcset($hero_image_id);
+            $hero_attrs = array(
+                'class' => 'hero__image',
+                'alt' => semigallia_content('hero_alt'),
+                'loading' => 'eager',
+                'fetchpriority' => 'high',
+                'decoding' => 'async',
+                'sizes' => semigallia_hero_image_sizes(),
+                'style' => sprintf('object-position: %1$d%% %2$d%%;', $hero_focal[0], $hero_focal[1]),
+            );
+            if ($hero_srcset !== '') {
+                $hero_attrs['srcset'] = $hero_srcset;
+            }
             echo wp_get_attachment_image(
                 $hero_image_id,
                 'semigallia-hero-1920',
                 false,
-                array(
-                    'class' => 'hero__image',
-                    'alt' => semigallia_content('hero_alt'),
-                    'loading' => 'eager',
-                    'fetchpriority' => 'high',
-                    'decoding' => 'async',
-                    'sizes' => '100vw',
-                    'style' => sprintf('object-position: %1$d%% %2$d%%;', $hero_focal[0], $hero_focal[1]),
-                )
+                $hero_attrs
             );
             ?>
         <?php else : ?>

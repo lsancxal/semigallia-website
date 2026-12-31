@@ -929,6 +929,28 @@ function semigallia_gallery_image_src(int $attachment_id, string $size): ?array
 }
 
 /**
+ * Cover candidates for homepage album cards.
+ *
+ * @return array<int, string>
+ */
+function semigallia_gallery_cover_size_names(): array
+{
+    return array(
+        'semigallia-gallery-cover-360',
+        'semigallia-gallery-cover-480',
+        'semigallia-gallery-cover-800',
+    );
+}
+
+/**
+ * Rendered album-card width at the current layout breakpoints.
+ */
+function semigallia_gallery_cover_sizes_attr(): string
+{
+    return '(max-width: 767px) calc(100vw - 32px), (max-width: 1099px) calc((min(72rem, 100vw - 48px) - 1.25rem) / 2), calc((min(72rem, 100vw - 48px) - 2.5rem) / 3)';
+}
+
+/**
  * Srcset from the named sizes that exist on the attachment.
  *
  * @param string[] $sizes

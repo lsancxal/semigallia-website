@@ -1,0 +1,97 @@
+<?php
+/**
+ * Standalone checks for homepage performance markup and assets.
+ *
+ * These checks do not need WordPress. Run with:
+ * php tests/homepage-performance.php
+ */
+
+$semigallia_failures = 0;
+$semigallia_root = dirname(__DIR__);
+$semigallia_theme = $semigallia_root . '/wp-content/themes/semigallia';
+
+/**
+ * @param mixed $expected
+ * @param mixed $actual
+ */
+function semigallia_perf_assert_same($expected, $actual, string $label): void
+{
+    global $semigallia_failures;
+
+    if ($expected === $actual) {
+        echo "ok  {$label}\n";
+        return;
+    }
+
+    $semigallia_failures++;
+    echo "fail  {$label}\n";
+    echo '  expected ' . var_export($expected, true) . "\n";
+    echo '  actual   ' . var_export($actual, true) . "\n";
+}
+
+function semigallia_perf_read(string $path): string
+{
+    $contents = file_get_contents($path);
+
+    return is_string($contents) ? $contents : '';
+}
+
+$hero = semigallia_perf_read($semigallia_theme . '/template-parts/hero.php');
+$gallery = semigallia_perf_read($semigallia_theme . '/template-parts/gallery.php');
+$loader = semigallia_perf_read($semigallia_theme . '/inc/loader.php');
+$performance = semigallia_perf_read($semigallia_theme . '/inc/performance.php');
+$logo = semigallia_perf_read($semigallia_theme . '/inc/logo.php');
+$theme_images = semigallia_perf_read($semigallia_theme . '/inc/theme-images.php');
+$base = semigallia_perf_read($semigallia_theme . '/assets/css/base.css');
+$gallery_css = semigallia_perf_read($semigallia_theme . '/assets/css/gallery.css');
+$sponsors_css = semigallia_perf_read($semigallia_theme . '/assets/css/sponsors.css');
+$images = semigallia_perf_read($semigallia_root . '/wp-content/plugins/semigallia-core/includes/images.php');
+$gallery_php = semigallia_perf_read($semigallia_root . '/wp-content/plugins/semigallia-core/includes/gallery.php');
+$cache = semigallia_perf_read($semigallia_root . '/docker/apache/favicon.conf');
+$album = semigallia_perf_read($semigallia_theme . '/single-semigallia_album.php');
+
+semigallia_perf_assert_same(true, str_contains($hero, "'loading' => 'eager'"), 'the Hero photograph is not lazy-loaded');
+semigallia_perf_assert_same(true, str_contains($hero, "'fetchpriority' => 'high'"), 'the Hero photograph keeps fetchpriority high');
+semigallia_perf_assert_same(true, str_contains($hero, 'semigallia_hero_image_srcset'), 'the Hero photograph uses the registered responsive candidates');
+semigallia_perf_assert_same(true, str_contains($hero, 'object-position: %1$d%% %2$d%%'), 'the Hero photograph still applies the saved focal point');
+semigallia_perf_assert_same(false, str_contains($hero, "'loading' => 'lazy'"), 'the Hero photograph is not marked lazy');
+semigallia_perf_assert_same(true, str_contains($performance, 'function semigallia_hero_image_sizes'), 'Hero sizes stay in one helper');
+semigallia_perf_assert_same(true, str_contains($loader, 'imagesrcset'), 'the Hero preload uses the same responsive candidate list');
+semigallia_perf_assert_same(true, str_contains($loader, 'semigallia_hero_image_srcset'), 'the Hero preload reuses the Hero srcset helper');
+semigallia_perf_assert_same(true, str_contains($gallery, 'semigallia_gallery_cover_size_names'), 'album covers use the shared cover size list');
+semigallia_perf_assert_same(true, str_contains($gallery, 'loading="lazy"'), 'homepage album covers stay lazy-loaded');
+semigallia_perf_assert_same(true, str_contains($gallery_php, 'semigallia-gallery-cover-360'), 'album covers include a 360 pixel candidate');
+semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-gallery-cover-360', 360, 270, true)"), 'the 360 pixel album cover size is registered');
+semigallia_perf_assert_same(true, str_contains($images, "semigallia-gallery-lightbox"), 'lightbox images keep the existing 1600 pixel size');
+semigallia_perf_assert_same(true, str_contains($album, 'semigallia-gallery-lightbox'), 'album pages still request the lightbox size');
+semigallia_perf_assert_same(true, str_contains($performance, '132, 160, 198, 320'), 'logo candidates include 2x and 3x header sizes');
+semigallia_perf_assert_same(true, is_file($semigallia_theme . '/assets/images/logo-132.webp'), 'the 132 pixel logo file is present');
+semigallia_perf_assert_same(true, is_file($semigallia_theme . '/assets/images/logo-198.webp'), 'the 198 pixel logo file is present');
+semigallia_perf_assert_same(true, is_file($semigallia_theme . '/assets/images/linen-grain.webp'), 'the linen WebP file is present');
+semigallia_perf_assert_same(true, is_file($semigallia_theme . '/assets/images/linen-grain.png'), 'the linen PNG source stays available');
+semigallia_perf_assert_same(true, filesize($semigallia_theme . '/assets/images/linen-grain.webp') < filesize($semigallia_theme . '/assets/images/linen-grain.png'), 'the linen WebP is smaller than the PNG source');
+semigallia_perf_assert_same(true, str_contains($base, 'linen-grain.webp'), 'public CSS references the linen WebP');
+semigallia_perf_assert_same(true, str_contains($base, 'linen-grain.png'), 'public CSS keeps the linen PNG fallback');
+semigallia_perf_assert_same(true, str_contains($theme_images, 'semigallia_write_lossless_webp'), 'linen conversion can write a lossless WebP');
+semigallia_perf_assert_same(true, str_contains($base, 'unicode-range: U+0000-00FF'), 'the latin Cormorant face declares a unicode range');
+semigallia_perf_assert_same(true, str_contains($base, 'font-display: swap'), 'font faces keep swap display');
+semigallia_perf_assert_same(true, str_contains($loader, 'cormorant-garamond-latin-ext-700-normal.woff2'), 'Latvian pages still preload the latin-ext heading font');
+semigallia_perf_assert_same(false, str_contains($loader, 'preconnect'), 'font delivery does not add a preconnect');
+semigallia_perf_assert_same(false, str_contains($gallery_css, 'transition: box-shadow'), 'album cards no longer animate box-shadow');
+semigallia_perf_assert_same(false, str_contains($sponsors_css, 'transition: box-shadow'), 'sponsor cards no longer animate box-shadow');
+semigallia_perf_assert_same(false, str_contains($gallery_css, 'transition: all'), 'album cards do not use transition all');
+semigallia_perf_assert_same(false, str_contains($sponsors_css, 'transition: all'), 'sponsor cards do not use transition all');
+semigallia_perf_assert_same(true, str_contains($gallery_css, 'transition: opacity 200ms ease'), 'album card hover uses an opacity transition');
+semigallia_perf_assert_same(true, str_contains($sponsors_css, 'prefers-reduced-motion: reduce'), 'sponsor cards still honour reduced motion');
+semigallia_perf_assert_same(true, str_contains($cache, 'max-age=31536000, immutable'), 'versioned static files keep the long cache');
+semigallia_perf_assert_same(true, str_contains($cache, 'max-age=604800'), 'unversioned static files keep the one-week cache');
+semigallia_perf_assert_same(true, str_contains($cache, 'critical|deferred'), 'hashed front-page stylesheets use the long cache');
+semigallia_perf_assert_same(true, str_contains($cache, 'private, no-store'), 'maintenance responses stay uncached');
+semigallia_perf_assert_same(true, str_contains($logo, 'sizes='), 'logo markup keeps a sizes attribute');
+
+if ($semigallia_failures > 0) {
+    fwrite(STDERR, $semigallia_failures . " check(s) failed.\n");
+    exit(1);
+}
+
+echo "All homepage performance checks passed.\n";
