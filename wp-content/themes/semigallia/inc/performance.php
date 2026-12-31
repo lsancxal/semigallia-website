@@ -59,6 +59,8 @@ function semigallia_logo_srcset_parts(bool $root_relative = false): array
 
 /**
  * Full-bleed Hero photograph. Mobile, tablet, and desktop frames all span the viewport.
+ * Cover crops are width-limited for the current 3:2 mobile frame and the wide desktop frame,
+ * so the selected candidate follows the viewport width and device pixel ratio.
  */
 function semigallia_hero_image_sizes(): string
 {
@@ -79,9 +81,19 @@ function semigallia_hero_image_srcset(int $attachment_id): string
         ? semigallia_hero_variant_widths()
         : array(480, 640, 768, 1280, 1920);
 
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    $sizes = is_array($metadata) && isset($metadata['sizes']) && is_array($metadata['sizes']) ? $metadata['sizes'] : array();
+
     foreach ($widths as $width) {
-        $src = wp_get_attachment_image_src($attachment_id, 'semigallia-hero-' . (int) $width);
+        $size_name = 'semigallia-hero-' . (int) $width;
+        if (empty($sizes[$size_name]['file']) || empty($sizes[$size_name]['width'])) {
+            continue;
+        }
+        $src = wp_get_attachment_image_src($attachment_id, $size_name);
         if (!is_array($src) || empty($src[0]) || empty($src[1])) {
+            continue;
+        }
+        if ((int) $src[1] !== (int) $sizes[$size_name]['width']) {
             continue;
         }
         $parts[(int) $src[1]] = $src[0] . ' ' . (int) $src[1] . 'w';
@@ -104,14 +116,14 @@ function semigallia_hero_image_srcset(int $attachment_id): string
 function semigallia_logo_sizes(string $class): string
 {
     if ($class === 'error-page__logo') {
-        return '7.25rem';
+        return '116px';
     }
 
     if ($class === 'semigallia-loader__logo') {
-        return '(min-width: 1100px) 8.35rem, 9rem';
+        return '(min-width: 1100px) 136px, 96px';
     }
 
-    return '(min-width: 1100px) 4.4rem, 4.15rem';
+    return '(min-width: 1100px) 70px, 66px';
 }
 
 /**

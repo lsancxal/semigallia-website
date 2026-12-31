@@ -61,7 +61,14 @@ semigallia_perf_assert_same(true, str_contains($loader, 'semigallia_hero_image_s
 semigallia_perf_assert_same(true, str_contains($gallery, 'semigallia_gallery_cover_size_names'), 'album covers use the shared cover size list');
 semigallia_perf_assert_same(true, str_contains($gallery, 'loading="lazy"'), 'homepage album covers stay lazy-loaded');
 semigallia_perf_assert_same(true, str_contains($gallery_php, 'semigallia-gallery-cover-360'), 'album covers include a 360 pixel candidate');
+semigallia_perf_assert_same(true, str_contains($gallery_php, 'semigallia-gallery-cover-720'), 'album covers include a 720 pixel candidate');
+semigallia_perf_assert_same(true, str_contains($gallery_php, 'semigallia_gallery_registered_size_src'), 'album srcset uses only registered cover files');
 semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-gallery-cover-360', 360, 270, true)"), 'the 360 pixel album cover size is registered');
+semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-gallery-cover-720', 720, 540, true)"), 'the 720 pixel album cover size is registered');
+semigallia_perf_assert_same(true, str_contains($images, "SEMIGALLIA_IMAGE_VARIANT_VERSION = '5'"), 'album cover regeneration uses variant version 5');
+semigallia_perf_assert_same(true, str_contains($performance, "empty(\$sizes[\$size_name]['file'])"), 'Hero srcset skips missing registered sizes');
+semigallia_perf_assert_same(true, str_contains($performance, '(min-width: 1100px) 70px, 66px'), 'header logo sizes match the 66 pixel mobile slot');
+semigallia_perf_assert_same(true, str_contains($logo, 'loading="lazy"'), 'the hidden loader logo is lazy-loaded');
 semigallia_perf_assert_same(true, str_contains($images, "semigallia-gallery-lightbox"), 'lightbox images keep the existing 1600 pixel size');
 semigallia_perf_assert_same(true, str_contains($album, 'semigallia-gallery-lightbox'), 'album pages still request the lightbox size');
 semigallia_perf_assert_same(true, str_contains($performance, '132, 160, 198, 320'), 'logo candidates include 2x and 3x header sizes');

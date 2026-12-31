@@ -60,6 +60,7 @@ function semigallia_logo_allowed_html(): array
             'width' => true,
             'height' => true,
             'decoding' => true,
+            'loading' => true,
         ),
     );
 }
@@ -70,13 +71,15 @@ function semigallia_logo_allowed_html(): array
 function semigallia_logo_markup(string $class, bool $root_relative = false): string
 {
     $sources = semigallia_logo_sources($class, $root_relative);
+    $loading = $class === 'semigallia-loader__logo' ? ' loading="lazy"' : '';
     $image = sprintf(
-        '<img class="%1$s" src="%2$s" alt="" width="%3$d" height="%4$d" decoding="async"%5$s>',
+        '<img class="%1$s" src="%2$s" alt="" width="%3$d" height="%4$d" decoding="async"%5$s%6$s>',
         esc_attr($class),
         esc_url($sources['png']),
         $sources['width'],
         $sources['height'],
-        $sources['srcset'] === '' ? '' : ' sizes="' . esc_attr($sources['sizes']) . '"'
+        $sources['srcset'] === '' ? '' : ' sizes="' . esc_attr($sources['sizes']) . '"',
+        $loading
     );
     if ($sources['srcset'] === '') {
         return $image;

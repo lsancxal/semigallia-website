@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-const SEMIGALLIA_IMAGE_VARIANT_VERSION = '4';
+const SEMIGALLIA_IMAGE_VARIANT_VERSION = '5';
 const SEMIGALLIA_IMAGE_OUTCOME_META = '_semigallia_image_outcomes';
 const SEMIGALLIA_IMAGE_ERROR_META = '_semigallia_image_error';
 const SEMIGALLIA_IMAGE_SOURCE_META = '_semigallia_image_source';
@@ -643,6 +643,7 @@ function semigallia_register_image_sizes(): void
     add_image_size('semigallia-sponsor-480', 480, 0, false);
     add_image_size('semigallia-gallery-cover-360', 360, 270, true);
     add_image_size('semigallia-gallery-cover-480', 480, 360, true);
+    add_image_size('semigallia-gallery-cover-720', 720, 540, true);
     add_image_size('semigallia-gallery-cover-800', 800, 600, true);
     add_image_size('semigallia-gallery-preview-480', 480, 0, false);
     add_image_size('semigallia-gallery-preview-960', 960, 0, false);
@@ -1354,6 +1355,7 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
         unset(
             $sizes['semigallia-gallery-cover-360'],
             $sizes['semigallia-gallery-cover-480'],
+            $sizes['semigallia-gallery-cover-720'],
             $sizes['semigallia-gallery-cover-800'],
             $sizes['semigallia-gallery-preview-480'],
             $sizes['semigallia-gallery-preview-960'],

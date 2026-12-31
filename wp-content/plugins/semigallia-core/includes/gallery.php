@@ -910,14 +910,45 @@ function semigallia_gallery_image_src(int $attachment_id, string $size): ?array
         return null;
     }
 
-    $src = wp_get_attachment_image_src($attachment_id, $size);
-    if (!is_array($src) || empty($src[0])) {
-        $src = wp_get_attachment_image_src($attachment_id, 'large');
+    $registered = semigallia_gallery_registered_size_src($attachment_id, $size);
+    if ($registered !== null) {
+        return $registered;
     }
+
+    $src = wp_get_attachment_image_src($attachment_id, 'large');
     if (!is_array($src) || empty($src[0])) {
         $src = wp_get_attachment_image_src($attachment_id, 'full');
     }
     if (!is_array($src) || empty($src[0])) {
+        return null;
+    }
+
+    return array(
+        'url' => (string) $src[0],
+        'width' => (int) $src[1],
+        'height' => (int) $src[2],
+    );
+}
+
+/**
+ * Intermediate file for one registered size. Missing sizes do not fall back to the original.
+ *
+ * @return array{url: string, width: int, height: int}|null
+ */
+function semigallia_gallery_registered_size_src(int $attachment_id, string $size): ?array
+{
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    if (!is_array($metadata) || empty($metadata['sizes'][$size]['file']) || empty($metadata['sizes'][$size]['width'])) {
+        return null;
+    }
+
+    $src = wp_get_attachment_image_src($attachment_id, $size);
+    if (!is_array($src) || empty($src[0]) || empty($src[1])) {
+        return null;
+    }
+
+    $expected = (int) $metadata['sizes'][$size]['width'];
+    if ((int) $src[1] !== $expected) {
         return null;
     }
 
@@ -938,6 +969,7 @@ function semigallia_gallery_cover_size_names(): array
     return array(
         'semigallia-gallery-cover-360',
         'semigallia-gallery-cover-480',
+        'semigallia-gallery-cover-720',
         'semigallia-gallery-cover-800',
     );
 }
@@ -959,11 +991,11 @@ function semigallia_gallery_image_srcset(int $attachment_id, array $sizes): stri
 {
     $parts = array();
     foreach ($sizes as $size) {
-        $src = wp_get_attachment_image_src($attachment_id, $size);
-        if (!is_array($src) || empty($src[0]) || empty($src[1])) {
+        $src = semigallia_gallery_registered_size_src($attachment_id, $size);
+        if ($src === null) {
             continue;
         }
-        $parts[(int) $src[1]] = $src[0] . ' ' . (int) $src[1] . 'w';
+        $parts[$src['width']] = $src['url'] . ' ' . $src['width'] . 'w';
     }
     ksort($parts);
 
