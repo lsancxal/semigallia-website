@@ -441,13 +441,7 @@ function semigallia_event_admin_assets(string $hook_suffix): void
         array(),
         semigallia_plugin_asset_version('assets/admin.css')
     );
-    wp_enqueue_script(
-        'semigallia-admin',
-        plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
-        array(),
-        semigallia_plugin_asset_version('assets/admin.js'),
-        true
-    );
+    semigallia_enqueue_admin_script();
 
     if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
         return;

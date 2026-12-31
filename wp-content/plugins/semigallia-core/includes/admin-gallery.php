@@ -545,18 +545,11 @@ function semigallia_album_admin_assets(string $hook_suffix): void
         return;
     }
 
-    wp_enqueue_media();
-    wp_enqueue_script(
-        'semigallia-admin',
-        plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
-        array(),
-        semigallia_plugin_asset_version('assets/admin.js'),
-        true
-    );
+    semigallia_enqueue_admin_script(true);
     wp_enqueue_script(
         'semigallia-gallery-admin',
         plugins_url('assets/gallery-admin.js', SEMIGALLIA_CORE_FILE),
-        array(),
+        array('media-editor'),
         semigallia_plugin_asset_version('assets/gallery-admin.js'),
         true
     );
