@@ -1,6 +1,6 @@
 <?php
 /**
- * Homepage loader clock, preloads, and preview script.
+ * Homepage loader clock, Hero preload, and preview script.
  */
 
 if (!defined('ABSPATH')) {
@@ -19,28 +19,8 @@ function semigallia_loader_head(): void
         return;
     }
 
-    $fonts = array(
-        '/assets/fonts/cormorant-garamond-latin-700-normal.woff2',
-        '/assets/fonts/source-sans-3-latin-wght-normal.woff2',
-    );
-    if (semigallia_current_language() !== 'en') {
-        $fonts[] = '/assets/fonts/cormorant-garamond-latin-ext-700-normal.woff2';
-        $fonts[] = '/assets/fonts/source-sans-3-latin-ext-wght-normal.woff2';
-    }
-    foreach ($fonts as $font) {
-        echo '<link rel="preload" href="' . esc_url(semigallia_versioned_theme_url($font)) . '" as="font" type="font/woff2" crossorigin>' . "\n";
-    }
-
     if (is_404()) {
         return;
-    }
-
-    $logo = semigallia_logo_sources('brand__logo');
-    if ($logo['srcset'] !== '') {
-        $fallback = strtok($logo['srcset'], ' ');
-        echo '<link rel="preload" as="image" href="' . esc_url(is_string($fallback) ? $fallback : $logo['png']) . '" imagesrcset="' . esc_attr($logo['srcset']) . '" imagesizes="' . esc_attr($logo['sizes']) . '" type="image/webp">' . "\n";
-    } else {
-        echo '<link rel="preload" as="image" href="' . esc_url($logo['png']) . '">' . "\n";
     }
 
     if (is_front_page() && semigallia_section_enabled('hero')) {

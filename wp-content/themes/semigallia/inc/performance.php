@@ -99,7 +99,7 @@ function semigallia_hero_image_srcset(int $attachment_id): string
 }
 
 /**
- * Rendered logo size for each placement. The header preload uses the header size.
+ * Rendered logo size for each placement.
  */
 function semigallia_logo_sizes(string $class): string
 {
