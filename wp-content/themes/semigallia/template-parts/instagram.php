@@ -41,8 +41,12 @@ $placeholders = $feed_html === '' ? semigallia_instagram_placeholders() : array(
                         <img
                             src="<?php echo esc_url($item['src']); ?>"
                             alt="<?php echo esc_attr($item['alt']); ?>"
-                            width="800"
-                            height="800"
+                            <?php if (!empty($item['width']) && !empty($item['height'])) : ?>
+                                width="<?php echo esc_attr((string) $item['width']); ?>"
+                                height="<?php echo esc_attr((string) $item['height']); ?>"
+                            <?php else : ?>
+                                style="aspect-ratio: 1 / 1;"
+                            <?php endif; ?>
                             loading="lazy"
                             decoding="async"
                         >

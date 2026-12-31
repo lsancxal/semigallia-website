@@ -16,6 +16,7 @@ $intro = semigallia_content('contacts_intro');
 $items = semigallia_contacts_items();
 $image_id = semigallia_contacts_image_id();
 $placeholder = semigallia_theme_photo_uri('hero.png');
+$placeholder_size = semigallia_theme_photo_dimensions('hero.png');
 ?>
 <section class="contacts <?php echo esc_attr(semigallia_section_background('contacts')); ?>" id="kontakti">
     <div class="contacts__inner page-container">
@@ -37,7 +38,7 @@ $placeholder = semigallia_theme_photo_uri('hero.png');
                     );
                     ?>
                 <?php else : ?>
-                    <img class="contacts__photo" src="<?php echo esc_url($placeholder); ?>" alt="<?php echo esc_attr($title); ?>" width="1200" height="900" loading="lazy" decoding="async">
+                    <img class="contacts__photo" src="<?php echo esc_url($placeholder); ?>" alt="<?php echo esc_attr($title); ?>"<?php echo is_array($placeholder_size) ? ' width="' . esc_attr((string) $placeholder_size['width']) . '" height="' . esc_attr((string) $placeholder_size['height']) . '"' : ''; ?> loading="lazy" decoding="async">
                 <?php endif; ?>
             </div>
             <div class="contacts__content">

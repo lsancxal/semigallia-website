@@ -49,6 +49,15 @@ $images = semigallia_perf_read($semigallia_root . '/wp-content/plugins/semigalli
 $gallery_php = semigallia_perf_read($semigallia_root . '/wp-content/plugins/semigallia-core/includes/gallery.php');
 $cache = semigallia_perf_read($semigallia_root . '/docker/apache/favicon.conf');
 $album = semigallia_perf_read($semigallia_theme . '/single-semigallia_album.php');
+$members = semigallia_perf_read($semigallia_theme . '/template-parts/members.php');
+$sponsors = semigallia_perf_read($semigallia_theme . '/template-parts/sponsors.php');
+$contacts = semigallia_perf_read($semigallia_theme . '/template-parts/contacts.php');
+$instagram = semigallia_perf_read($semigallia_theme . '/template-parts/instagram.php');
+$instagram_php = semigallia_perf_read($semigallia_root . '/wp-content/plugins/semigallia-core/includes/instagram.php');
+$members_css = semigallia_perf_read($semigallia_theme . '/assets/css/members.css');
+$contacts_css = semigallia_perf_read($semigallia_theme . '/assets/css/contacts.css');
+$instagram_css = semigallia_perf_read($semigallia_theme . '/assets/css/instagram.css');
+$loader_css = semigallia_perf_read($semigallia_theme . '/assets/css/loader.css');
 
 semigallia_perf_assert_same(true, str_contains($hero, "'loading' => 'eager'"), 'the Hero photograph is not lazy-loaded');
 semigallia_perf_assert_same(true, str_contains($hero, "'fetchpriority' => 'high'"), 'the Hero photograph keeps fetchpriority high');
@@ -109,6 +118,27 @@ semigallia_perf_assert_same(true, str_contains($cache, 'max-age=604800'), 'unver
 semigallia_perf_assert_same(true, str_contains($cache, 'critical|deferred'), 'hashed front-page stylesheets use the long cache');
 semigallia_perf_assert_same(true, str_contains($cache, 'private, no-store'), 'maintenance responses stay uncached');
 semigallia_perf_assert_same(true, str_contains($logo, 'sizes='), 'logo markup keeps a sizes attribute');
+semigallia_perf_assert_same(true, str_contains($logo, 'width="%3$d" height="%4$d"'), 'the lazy loader logo keeps explicit dimensions');
+semigallia_perf_assert_same(true, str_contains($images, 'function semigallia_attachment_size_dimensions'), 'attachment dimensions come from metadata or the source file');
+semigallia_perf_assert_same(true, str_contains($images, 'wp_get_attachment_image_attributes'), 'attachment images fill missing width and height');
+semigallia_perf_assert_same(true, str_contains($images, 'sponsors__logo'), 'lazy sponsor logos keep each file’s own aspect ratio');
+semigallia_perf_assert_same(true, str_contains($members, "'loading' => 'lazy'"), 'member photographs stay lazy-loaded');
+semigallia_perf_assert_same(true, str_contains($sponsors, "'loading' => 'lazy'"), 'sponsor logos stay lazy-loaded');
+semigallia_perf_assert_same(true, str_contains($contacts, "'loading' => 'lazy'"), 'the contacts photograph stays lazy-loaded');
+semigallia_perf_assert_same(true, str_contains($contacts, 'semigallia_theme_photo_dimensions'), 'the contacts placeholder uses the file dimensions');
+semigallia_perf_assert_same(false, str_contains($contacts, 'width="1200" height="900"'), 'the contacts placeholder no longer hardcodes one size');
+semigallia_perf_assert_same(true, str_contains($gallery, 'width="<?php echo esc_attr((string) $cover[\'width\']); ?>"'), 'album covers keep width from the selected file');
+semigallia_perf_assert_same(true, str_contains($album, 'width="<?php echo esc_attr((string) $preview[\'width\']); ?>"'), 'album photographs keep width from the selected file');
+semigallia_perf_assert_same(true, str_contains($instagram, 'loading="lazy"'), 'Instagram placeholders stay lazy-loaded');
+semigallia_perf_assert_same(false, str_contains($instagram, 'width="800"'), 'Instagram placeholders no longer share one hardcoded size');
+semigallia_perf_assert_same(true, str_contains($instagram_php, 'semigallia_instagram_ensure_image_dimensions'), 'Smash Balloon images receive dimensions when the plugin omitted them');
+semigallia_perf_assert_same(true, str_contains($members_css, 'aspect-ratio: 3 / 4'), 'member photographs keep the 3:4 slot ratio');
+semigallia_perf_assert_same(true, str_contains($gallery_css, 'aspect-ratio: 4 / 3'), 'album images keep the 4:3 slot ratio');
+semigallia_perf_assert_same(true, str_contains($contacts_css, 'aspect-ratio: 4 / 3'), 'the contacts photograph keeps the 4:3 slot ratio');
+semigallia_perf_assert_same(true, str_contains($instagram_css, 'aspect-ratio: 1 / 1'), 'Instagram images keep the square slot ratio');
+semigallia_perf_assert_same(true, str_contains($loader_css, 'aspect-ratio: 1'), 'the loader logo keeps a square ratio');
+semigallia_perf_assert_same(false, str_contains($hero, "'loading' => 'lazy'"), 'the Hero photograph stays eager after the dimension fix');
+semigallia_perf_assert_same(false, str_contains($loader, 'as="font"'), 'font preloads stay removed after the dimension fix');
 
 if ($semigallia_failures > 0) {
     fwrite(STDERR, $semigallia_failures . " check(s) failed.\n");

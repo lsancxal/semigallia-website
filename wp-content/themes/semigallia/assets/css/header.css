@@ -25,6 +25,7 @@
 .brand .custom-logo {
     width: calc(clamp(2.35rem, 3vw, 3.15rem) * 0.9 + 0.32rem + 5px + 0.91rem);
     height: calc(clamp(2.35rem, 3vw, 3.15rem) * 0.9 + 0.32rem + 5px + 0.91rem);
+    aspect-ratio: 1;
     object-fit: contain;
 }
 

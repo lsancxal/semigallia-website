@@ -56,8 +56,10 @@ $count = count($albums);
                                         <?php endif; ?>
                                     <?php endif; ?>
                                     alt=""
-                                    width="<?php echo esc_attr((string) $cover['width']); ?>"
-                                    height="<?php echo esc_attr((string) $cover['height']); ?>"
+                                    <?php if ($cover['width'] > 0 && $cover['height'] > 0) : ?>
+                                        width="<?php echo esc_attr((string) $cover['width']); ?>"
+                                        height="<?php echo esc_attr((string) $cover['height']); ?>"
+                                    <?php endif; ?>
                                     loading="lazy"
                                     decoding="async"
                                 >

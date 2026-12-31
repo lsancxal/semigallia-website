@@ -923,10 +923,20 @@ function semigallia_gallery_image_src(int $attachment_id, string $size): ?array
         return null;
     }
 
+    $width = (int) $src[1];
+    $height = (int) $src[2];
+    if (($width < 1 || $height < 1) && function_exists('semigallia_attachment_size_dimensions')) {
+        $dimensions = semigallia_attachment_size_dimensions($attachment_id, 'full');
+        if ($dimensions !== null) {
+            $width = $dimensions['width'];
+            $height = $dimensions['height'];
+        }
+    }
+
     return array(
         'url' => (string) $src[0],
-        'width' => (int) $src[1],
-        'height' => (int) $src[2],
+        'width' => $width,
+        'height' => $height,
     );
 }
 
@@ -952,10 +962,18 @@ function semigallia_gallery_registered_size_src(int $attachment_id, string $size
         return null;
     }
 
+    $height = (int) $src[2];
+    if ($height < 1 && !empty($metadata['sizes'][$size]['height'])) {
+        $height = (int) $metadata['sizes'][$size]['height'];
+    }
+    if ($height < 1) {
+        return null;
+    }
+
     return array(
         'url' => (string) $src[0],
         'width' => (int) $src[1],
-        'height' => (int) $src[2],
+        'height' => $height,
     );
 }
 

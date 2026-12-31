@@ -281,3 +281,39 @@ function semigallia_theme_photo_uri(string $source_name): string
 
     return $uri;
 }
+
+/**
+ * Pixel size of the theme photograph that semigallia_theme_photo_uri() serves.
+ *
+ * @return array{width: int, height: int}|null
+ */
+function semigallia_theme_photo_dimensions(string $source_name): ?array
+{
+    $directory = get_theme_file_path('/assets/images');
+    if (!is_string($directory)) {
+        return null;
+    }
+
+    $variants = semigallia_static_photo_variants();
+    $path = $directory . '/' . $source_name;
+    if (isset($variants[$source_name])) {
+        $webp = $directory . '/' . $variants[$source_name];
+        if (is_file($webp)) {
+            $path = $webp;
+        }
+    }
+
+    if (!is_file($path)) {
+        return null;
+    }
+
+    $info = function_exists('wp_getimagesize') ? wp_getimagesize($path) : getimagesize($path);
+    if (!is_array($info) || empty($info[0]) || empty($info[1])) {
+        return null;
+    }
+
+    return array(
+        'width' => (int) $info[0],
+        'height' => (int) $info[1],
+    );
+}

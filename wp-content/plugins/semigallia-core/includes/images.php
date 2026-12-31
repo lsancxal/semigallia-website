@@ -652,6 +652,99 @@ function semigallia_register_image_sizes(): void
 add_action('after_setup_theme', 'semigallia_register_image_sizes', 5);
 
 /**
+ * Width and height for one attachment size, from metadata or the source file.
+ *
+ * Missing sizes fall back to the full attachment. A shared ratio is not invented.
+ *
+ * @param string|int[] $size
+ * @return array{width: int, height: int}|null
+ */
+function semigallia_attachment_size_dimensions(int $attachment_id, $size): ?array
+{
+    if ($attachment_id <= 0) {
+        return null;
+    }
+
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    if (is_string($size) && is_array($metadata) && !empty($metadata['sizes'][$size]['width']) && !empty($metadata['sizes'][$size]['height'])) {
+        return array(
+            'width' => (int) $metadata['sizes'][$size]['width'],
+            'height' => (int) $metadata['sizes'][$size]['height'],
+        );
+    }
+
+    $src = wp_get_attachment_image_src($attachment_id, $size);
+    if (is_array($src) && !empty($src[1]) && !empty($src[2])) {
+        return array(
+            'width' => (int) $src[1],
+            'height' => (int) $src[2],
+        );
+    }
+
+    if (is_array($metadata) && !empty($metadata['width']) && !empty($metadata['height'])) {
+        return array(
+            'width' => (int) $metadata['width'],
+            'height' => (int) $metadata['height'],
+        );
+    }
+
+    $file = get_attached_file($attachment_id);
+    if (!is_string($file) || !is_file($file)) {
+        return null;
+    }
+
+    $info = wp_getimagesize($file);
+    if (!is_array($info) || empty($info[0]) || empty($info[1])) {
+        return null;
+    }
+
+    return array(
+        'width' => (int) $info[0],
+        'height' => (int) $info[1],
+    );
+}
+
+/**
+ * Fill missing attachment image dimensions. Lazy sponsor logos also keep their
+ * own aspect ratio, because that image uses height: auto.
+ *
+ * @param array<string, mixed> $attr
+ * @param WP_Post $attachment
+ * @param string|int[] $size
+ * @return array<string, mixed>
+ */
+function semigallia_attachment_image_attributes(array $attr, $attachment, $size): array
+{
+    $attachment_id = $attachment instanceof WP_Post ? (int) $attachment->ID : 0;
+    $width = isset($attr['width']) ? (int) $attr['width'] : 0;
+    $height = isset($attr['height']) ? (int) $attr['height'] : 0;
+    if ($width < 1 || $height < 1) {
+        $dimensions = semigallia_attachment_size_dimensions($attachment_id, $size);
+        if ($dimensions !== null) {
+            $attr['width'] = $dimensions['width'];
+            $attr['height'] = $dimensions['height'];
+            $width = $dimensions['width'];
+            $height = $dimensions['height'];
+        }
+    }
+
+    $class = isset($attr['class']) ? (string) $attr['class'] : '';
+    $loading = isset($attr['loading']) ? (string) $attr['loading'] : '';
+    if ($loading === 'lazy' && $width > 0 && $height > 0 && str_contains($class, 'sponsors__logo')) {
+        $ratio = 'aspect-ratio: ' . $width . ' / ' . $height;
+        $style = isset($attr['style']) ? trim((string) $attr['style']) : '';
+        if ($style === '') {
+            $attr['style'] = $ratio;
+        } elseif (!str_contains($style, 'aspect-ratio')) {
+            $attr['style'] = rtrim($style, ';') . '; ' . $ratio;
+        }
+    }
+
+    return $attr;
+}
+add_filter('wp_get_attachment_image_attributes', 'semigallia_attachment_image_attributes', 10, 3);
+
+/**
  * Lossy WebP quality for generated variants. 1–100.
  */
 function semigallia_webp_quality(): int
