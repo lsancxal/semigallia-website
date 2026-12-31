@@ -80,6 +80,26 @@ function semigallia_plugin_asset_version(string $relative_path): string
 }
 
 /**
+ * Shared administration script. Picker screens load the Media Library first.
+ */
+function semigallia_enqueue_admin_script(bool $with_media = false): void
+{
+    $dependencies = array();
+    if ($with_media) {
+        wp_enqueue_media();
+        $dependencies[] = 'media-editor';
+    }
+
+    wp_enqueue_script(
+        'semigallia-admin',
+        plugins_url('assets/admin.js', SEMIGALLIA_CORE_FILE),
+        $dependencies,
+        semigallia_plugin_asset_version('assets/admin.js'),
+        true
+    );
+}
+
+/**
  * Return to one Semigallia administration screen.
  *
  * @param array<string, string> $args

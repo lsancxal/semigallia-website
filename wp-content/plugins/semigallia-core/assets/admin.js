@@ -217,7 +217,7 @@
         const preview = picker.querySelector("[data-semigallia-media-preview]");
         const focalRoot = picker.querySelector("[data-semigallia-focal]");
 
-        if (!selectButton || !input || !preview || !window.wp || !wp.media) {
+        if (!selectButton || !input || !preview) {
             return;
         }
 
@@ -263,6 +263,9 @@
 
         selectButton.addEventListener("click", function (event) {
             event.preventDefault();
+            if (!window.wp || !wp.media) {
+                return;
+            }
             if (!frame) {
                 frame = wp.media({
                     title: picker.getAttribute("data-semigallia-media-title") || "Izvēlieties attēlu",

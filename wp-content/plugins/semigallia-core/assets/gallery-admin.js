@@ -4,10 +4,6 @@
         return;
     }
 
-    if (!window.wp || !wp.media) {
-        return;
-    }
-
     const input = root.querySelector("[data-semigallia-album-photos]");
     const list = root.querySelector("[data-semigallia-album-list]");
     const addButton = root.querySelector("[data-semigallia-album-add]");
@@ -103,6 +99,9 @@
 
     addButton.addEventListener("click", function (event) {
         event.preventDefault();
+        if (!window.wp || !wp.media) {
+            return;
+        }
         if (!frame) {
             frame = wp.media({
                 title: "Izvēlieties albuma fotogrāfijas",
