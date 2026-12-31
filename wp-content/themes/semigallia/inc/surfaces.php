@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * @param array<int, string> $rendered Section keys in homepage order.
- * @return array{sections: array<string, string>, footer: string}
+ * @return array{sections: array<string, string>}
  */
 function semigallia_background_plan(array $rendered): array
 {
@@ -30,18 +30,8 @@ function semigallia_background_plan(array $rendered): array
         $index++;
     }
 
-    $last = $rendered === array() ? '' : (string) $rendered[array_key_last($rendered)];
-    if ($last === 'instagram') {
-        $footer = 'bg-instagram';
-    } elseif (isset($sections[$last])) {
-        $footer = $sections[$last];
-    } else {
-        $footer = 'bg-linen';
-    }
-
     return array(
         'sections' => $sections,
-        'footer' => $footer,
     );
 }
 
@@ -94,7 +84,7 @@ function semigallia_section_will_render(string $section): bool
 }
 
 /**
- * @return array{sections: array<string, string>, footer: string}
+ * @return array{sections: array<string, string>}
  */
 function semigallia_front_surfaces(): array
 {
@@ -106,7 +96,6 @@ function semigallia_front_surfaces(): array
     if (!is_front_page()) {
         $plan = array(
             'sections' => array(),
-            'footer' => 'bg-linen',
         );
 
         return $plan;
@@ -125,12 +114,4 @@ function semigallia_section_background(string $section): string
     $surfaces = semigallia_front_surfaces();
 
     return $surfaces['sections'][$section] ?? '';
-}
-
-/**
- * Footer surface. It follows the last section that is actually rendered.
- */
-function semigallia_footer_background(): string
-{
-    return semigallia_front_surfaces()['footer'];
 }

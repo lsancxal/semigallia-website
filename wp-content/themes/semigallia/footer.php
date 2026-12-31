@@ -2,11 +2,20 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+
+$semigallia_footer_back_to_top = is_front_page() && semigallia_back_to_top_enabled();
 ?>
-<footer class="site-footer <?php echo esc_attr(semigallia_footer_background()); ?>">
-    <p class="site-legal page-container">© <?php echo esc_html(wp_date('Y')); ?> Semigallia</p>
+<footer class="site-footer bg-instagram<?php echo $semigallia_footer_back_to_top ? ' site-footer--back-to-top' : ''; ?>">
+    <div class="site-footer__inner page-container">
+        <div class="site-footer__mark" aria-hidden="true">
+            <span class="site-footer__rule"></span>
+            <span class="site-footer__ornament"></span>
+            <span class="site-footer__rule"></span>
+        </div>
+        <p class="site-legal">© <?php echo esc_html(wp_date('Y')); ?> Semigallia</p>
+    </div>
 </footer>
-<?php if (is_front_page() && semigallia_back_to_top_enabled()) : ?>
+<?php if ($semigallia_footer_back_to_top) : ?>
     <button class="back-to-top" type="button" hidden aria-hidden="true" aria-label="<?php echo esc_attr(semigallia_content('back_to_top')); ?>">
         <svg class="back-to-top__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
