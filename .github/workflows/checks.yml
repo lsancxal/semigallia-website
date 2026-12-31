@@ -21,3 +21,5 @@ jobs:
           node tests/hero-focal.js
       - name: Admin notice checks
         run: php tests/admin-notices.php
+      - name: Site footer checks
+        run: php tests/site-footer.php
