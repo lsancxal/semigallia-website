@@ -49,9 +49,13 @@ function apply_filters($hook, $value, ...$args)
     return $value;
 }
 
+$semigallia_current_hero_id = 42;
+
 function semigallia_hero_image_id(): int
 {
-    return 42;
+    global $semigallia_current_hero_id;
+
+    return (int) $semigallia_current_hero_id;
 }
 
 $semigallia_hero_meta = array();
@@ -90,6 +94,22 @@ semigallia_hero_webp_assert_same(75, semigallia_variant_webp_quality(42, 768), '
 semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(7, 768), 'a non-Hero 768 pixel file keeps quality 82');
 semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(42, 1024), 'a Hero attachment size outside the Hero widths keeps quality 82');
 semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(0, 768), 'a conversion without an attachment keeps quality 82');
+$semigallia_current_hero_id = 0;
+semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(42, 768), 'a newly uploaded photograph keeps quality 82 before it becomes the Hero');
+$semigallia_current_hero_id = 42;
+semigallia_hero_webp_assert_same(75, semigallia_variant_webp_quality(42, 768), 'the same photograph uses Hero quality 75 after it becomes the Hero');
+semigallia_hero_rebuild_flag(true);
+$semigallia_current_hero_id = 0;
+semigallia_hero_webp_assert_same(75, semigallia_variant_webp_quality(42, 768), 'Hero regeneration uses quality 75 even if the Hero id is not visible yet');
+semigallia_hero_webp_assert_same(80, semigallia_variant_webp_quality(42, 1280), 'Hero regeneration uses quality 80 for the 1280 pixel width');
+semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(42, 1024), 'Hero regeneration leaves a non-Hero width at quality 82');
+semigallia_hero_rebuild_flag(false);
+$semigallia_current_hero_id = 42;
+semigallia_hero_webp_assert_same(true, semigallia_webp_meets_size_threshold(1000, 950), 'a WebP that is exactly 5 percent smaller meets the threshold');
+semigallia_hero_webp_assert_same(false, semigallia_webp_meets_size_threshold(1000, 951), 'a WebP that misses the 5 percent threshold is rejected');
+semigallia_hero_webp_assert_same(false, semigallia_webp_meets_size_threshold(1000, 1000), 'a WebP that is not smaller is rejected');
+semigallia_hero_webp_assert_same(5.0, semigallia_webp_size_reduction_percent(1000, 950), 'the recorded reduction for a 5 percent saving is 5');
+semigallia_hero_webp_assert_same(4.9, semigallia_webp_size_reduction_percent(1000, 951), 'the recorded reduction for a missed threshold stays below 5');
 semigallia_hero_webp_assert_same(
     '1:480q75,640q75,768q75,1280q80,1920q82',
     semigallia_hero_variant_version(),
@@ -106,8 +126,20 @@ semigallia_hero_webp_assert_same(true, str_contains($images, 'function semigalli
 semigallia_hero_webp_assert_same(true, str_contains($images, 'function semigallia_hero_raster_source_path'), 'Hero regeneration looks up the raster original');
 semigallia_hero_webp_assert_same(true, str_contains($images, 'Generated WebP files are never the source'), 'Hero regeneration does not recompress an existing WebP variant');
 semigallia_hero_webp_assert_same(true, str_contains($images, 'already_webp'), 'an existing WebP source is not recompressed');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_hero_rebuild_raster_sibling'), 'Hero regeneration encodes from a JPEG or PNG sibling instead of an older WebP');
 semigallia_hero_webp_assert_same(true, str_contains($images, 'hero_variants_ready.outdated_encoding'), 'readiness rejects outdated Hero encoding');
 semigallia_hero_webp_assert_same(true, str_contains($images, '!semigallia_hero_encoding_is_current($attachment_id)'), 'Hero preparation rebuilds outdated encoding');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_prepare_hero_image($image_id, true)') || str_contains((string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-hero.php'), 'semigallia_prepare_hero_image($image_id, true)'), 'saving a newly uploaded Hero photograph prepares that attachment');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'function semigallia_prefer_valid_hero_webp'), 'a valid Hero WebP is preferred when it meets the 5 percent rule');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'function semigallia_hero_variant_image_src'), 'public Hero candidates can follow the stored optimized file');
+semigallia_hero_webp_assert_same(true, str_contains((string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/inc/performance.php'), 'semigallia_hero_variant_image_src'), 'Hero srcset uses the optimized Hero candidate helper');
+semigallia_hero_webp_assert_same(true, str_contains($images, "'reduction_percent'"), 'diagnostic logs record the percentage reduction');
+semigallia_hero_webp_assert_same(true, str_contains($images, "'threshold_met'"), 'diagnostic logs record the threshold result');
+semigallia_hero_webp_assert_same(true, str_contains($images, "'selected_format'"), 'diagnostic logs record the selected format');
+semigallia_hero_webp_assert_same(true, str_contains($images, "'retain_reason'"), 'diagnostic logs record why a JPEG was retained');
+semigallia_hero_webp_assert_same(true, str_contains($images, "'hero_regeneration'"), 'diagnostic logs record whether Hero regeneration ran');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_hero_variant_decision_summary'), 'Hero preparation can log each variant decision');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'not_smaller'), 'JPEG retention still records the missed-threshold reason');
 semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_backup_attachment_image_files'), 'Hero regeneration backs up current files');
 semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_restore_attachment_image_backup'), 'a failed Hero regeneration restores the previous files');
 semigallia_hero_webp_assert_same(true, str_contains($images, '.rebuild.webp'), 'a replacement WebP is validated before it replaces a valid file');

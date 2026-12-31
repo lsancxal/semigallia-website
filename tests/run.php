@@ -255,14 +255,20 @@ if (isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_he
     semigallia_content_option(true);
 }
 list($semigallia_small_id, $semigallia_small_path) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-small.jpg', 640, 800);
+semigallia_assert_same(82, semigallia_variant_webp_quality($semigallia_small_id, 640), 'a newly uploaded photograph keeps quality 82 before it becomes the Hero');
+semigallia_assert_same(false, semigallia_hero_encoding_is_current($semigallia_small_id), 'a newly uploaded photograph does not yet have the Hero encoding stamp');
 $semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
 $semigallia_hero_group['image_id'] = $semigallia_small_id;
 semigallia_save_content_group('hero', $semigallia_hero_group);
+semigallia_assert_same(75, semigallia_variant_webp_quality($semigallia_small_id, 640), 'the uploaded photograph uses Hero quality after it becomes the Hero');
 semigallia_optimize_attachment($semigallia_small_id);
 $semigallia_small_meta = wp_get_attachment_metadata($semigallia_small_id);
 semigallia_assert_same(true, isset($semigallia_small_meta['sizes']['semigallia-hero-480']), 'a 640 pixel Hero image receives the 480 Hero size');
 semigallia_assert_same(false, isset($semigallia_small_meta['sizes']['semigallia-hero-1920']), 'an image smaller than 1920 does not get a 1920 Hero subsize');
 semigallia_assert_same(true, semigallia_prepare_hero_image($semigallia_small_id, true), 'an image smaller than 1920 can become Hero-ready');
+semigallia_assert_same(true, semigallia_hero_encoding_is_current($semigallia_small_id), 'preparing a newly selected Hero photograph stores the current encoding stamp');
+$semigallia_small_src = semigallia_hero_variant_image_src($semigallia_small_id, 'semigallia-hero-640');
+semigallia_assert_same(true, is_array($semigallia_small_src) && !empty($semigallia_small_src[0]), 'the public Hero candidate helper returns the 640 pixel file');
 $semigallia_small_meta = wp_get_attachment_metadata($semigallia_small_id);
 semigallia_assert_same(true, isset($semigallia_small_meta['sizes']['semigallia-hero-640']['file']), 'a 640 pixel Hero source satisfies the 640 size from the full-size attachment');
 semigallia_assert_same(false, isset($semigallia_small_meta['sizes']['semigallia-hero-768']), 'an image smaller than 768 does not get a 768 Hero subsize');
@@ -468,6 +474,9 @@ semigallia_assert_same(false, str_contains($semigallia_webp_html, 'Saglabājiet 
 semigallia_assert_same(true, str_contains($semigallia_webp_html, 'notice-dismiss'), 'the WebP encoding failure notice reuses the success dismiss control');
 
 list($semigallia_wide_id) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-wide.jpg', 2200, 1400);
+semigallia_optimize_attachment($semigallia_wide_id);
+semigallia_assert_same(false, isset(wp_get_attachment_metadata($semigallia_wide_id)['sizes']['semigallia-hero-1920']), 'an existing library photograph has no Hero sizes before it is selected');
+semigallia_assert_same(false, semigallia_hero_encoding_is_current($semigallia_wide_id), 'an existing library photograph does not have the Hero encoding stamp');
 $semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
 $semigallia_hero_group['image_id'] = $semigallia_wide_id;
 semigallia_save_content_group('hero', $semigallia_hero_group);
@@ -476,6 +485,8 @@ $semigallia_wide_meta = wp_get_attachment_metadata($semigallia_wide_id);
 semigallia_assert_same(true, isset($semigallia_wide_meta['sizes']['semigallia-hero-1920']['file']), 'an image wider than 1920 receives a 1920 Hero subsize');
 semigallia_assert_same(1920, (int) ($semigallia_wide_meta['sizes']['semigallia-hero-1920']['width'] ?? 0), 'the wider image Hero 1920 size is not upscaled past 1920');
 semigallia_assert_same(true, semigallia_prepare_hero_image($semigallia_wide_id, true), 'a wider Hero image becomes ready');
+semigallia_assert_same(true, semigallia_hero_encoding_is_current($semigallia_wide_id), 'an existing attachment stores the Hero encoding stamp after it becomes the Hero');
+semigallia_assert_same(75, semigallia_variant_webp_quality($semigallia_wide_id, 768), 'an existing attachment uses Hero quality 75 for the 768 pixel width');
 
 list($semigallia_equal_id) = semigallia_test_create_jpeg_attachment($semigallia_test_dir, 'hero-equal.jpg', 1920, 1200);
 $semigallia_hero_group = isset($semigallia_previous_hero['hero']) && is_array($semigallia_previous_hero['hero']) ? $semigallia_previous_hero['hero'] : array();
