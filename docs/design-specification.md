@@ -35,7 +35,7 @@ Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`.
 - Ornaments ir `--color-ornament`.
 - Biedru amatu nosaukumi lieto `--color-olive`. Tonis ir paņemts no biedru maketa, jo agrākajā paletē olīvzaļās krāsas nebija un bronzu šiem nosaukumiem lietot nedrīkst. Kontrasts uz `--color-bg` ir 7.7:1.
 - Instagram sadaļa lieto `--color-olive-section` un tumšo lina tekstūru `linen-texture-dark.webp`. Tā ir maketa `instagram-responsive.webp` tumšā olīvzaļā fona krāsa. Virsraksts un apakšvirsraksts uz tās ir `--color-text-light`.
-- `--color-bronze-bright` un `--color-footer-bg` ir paletē, bet pašreizējās sadaļās vēl nav uzkrāsotas. Kājene vēl nav būvēta.
+- `--color-bronze-bright` un `--color-footer-bg` ir paletē, bet pašreizējās sadaļās vēl nav uzkrāsotas. Kājene lieto `--color-olive-section` un tumšo lina tekstūru `linen-texture-dark.webp`.
 
 ## Kontrasts (WCAG AA)
 
