@@ -13,6 +13,9 @@ if (!defined('ABSPATH')) {
 
 const SEMIGALLIA_ALBUM_TYPE = 'semigallia_album';
 const SEMIGALLIA_GALLERY_REWRITE_VERSION = '1';
+const SEMIGALLIA_GALLERY_PHOTO_ID_META = '_semigallia_gallery_photo_id';
+const SEMIGALLIA_GALLERY_PHOTO_ID_VERSION = '1';
+const SEMIGALLIA_GALLERY_PHOTO_ID_LENGTH = 8;
 
 /**
  * Register the album record. Public URLs use the galerija slug.
@@ -88,6 +91,7 @@ add_action('init', 'semigallia_gallery_maybe_flush_rewrites', 20);
 function semigallia_gallery_query_vars(array $vars): array
 {
     $vars[] = 'semigallia_album';
+    $vars[] = 'photo';
 
     return $vars;
 }
@@ -308,6 +312,313 @@ function semigallia_album_photo_ids(int $post_id): array
 
     return $ids;
 }
+
+/**
+ * Whether a public photograph identifier uses the required alphabet and length.
+ *
+ * @param mixed $value Candidate identifier.
+ */
+function semigallia_gallery_photo_id_is_valid($value): bool
+{
+    return is_string($value) && preg_match('/^[a-z0-9]{' . SEMIGALLIA_GALLERY_PHOTO_ID_LENGTH . '}$/', $value) === 1;
+}
+
+/**
+ * Sanitize a requested photograph identifier. Invalid values become an empty string.
+ *
+ * @param mixed $value Raw query or stored value.
+ */
+function semigallia_gallery_sanitize_photo_id($value): string
+{
+    if (!is_string($value) && !is_int($value)) {
+        return '';
+    }
+
+    $value = strtolower(trim((string) $value));
+
+    return semigallia_gallery_photo_id_is_valid($value) ? $value : '';
+}
+
+/**
+ * Photograph identifier named by this request, or an empty string.
+ */
+function semigallia_gallery_requested_photo_id(): string
+{
+    if (!isset($_GET['photo']) || is_array($_GET['photo'])) {
+        return '';
+    }
+
+    $raw = function_exists('wp_unslash') ? wp_unslash((string) $_GET['photo']) : (string) $_GET['photo'];
+
+    return semigallia_gallery_sanitize_photo_id($raw);
+}
+
+/**
+ * Eight-character lowercase identifier from ASCII letters and digits.
+ */
+function semigallia_gallery_random_photo_id(): string
+{
+    $alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    $max = strlen($alphabet) - 1;
+    $id = '';
+    for ($index = 0; $index < SEMIGALLIA_GALLERY_PHOTO_ID_LENGTH; $index++) {
+        $id .= $alphabet[random_int(0, $max)];
+    }
+
+    return $id;
+}
+
+/**
+ * Unused photograph identifier. Collisions regenerate until a free value is found.
+ *
+ * @param array<string, true> $taken Identifiers already used in the gallery.
+ */
+function semigallia_gallery_new_photo_id(array $taken = array()): string
+{
+    for ($attempt = 0; $attempt < 32; $attempt++) {
+        $id = semigallia_gallery_random_photo_id();
+        if (!isset($taken[$id]) && !semigallia_gallery_photo_id_in_use($id)) {
+            return $id;
+        }
+    }
+
+    return '';
+}
+
+/**
+ * Whether another attachment already stores this public photograph identifier.
+ */
+function semigallia_gallery_photo_id_in_use(string $photo_id, int $attachment_id = 0): bool
+{
+    if (!semigallia_gallery_photo_id_is_valid($photo_id) || !function_exists('get_posts')) {
+        return false;
+    }
+
+    $matches = get_posts(
+        array(
+            'post_type' => 'attachment',
+            'post_status' => 'inherit',
+            'posts_per_page' => 2,
+            'fields' => 'ids',
+            'no_found_rows' => true,
+            'meta_key' => SEMIGALLIA_GALLERY_PHOTO_ID_META,
+            'meta_value' => $photo_id,
+        )
+    );
+
+    foreach ($matches as $match_id) {
+        if ((int) $match_id !== $attachment_id) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Stored public identifier for one attachment, or an empty string.
+ */
+function semigallia_gallery_stored_photo_id(int $attachment_id): string
+{
+    if ($attachment_id <= 0 || !function_exists('get_post_meta')) {
+        return '';
+    }
+
+    return semigallia_gallery_sanitize_photo_id(get_post_meta($attachment_id, SEMIGALLIA_GALLERY_PHOTO_ID_META, true));
+}
+
+/**
+ * Public identifier for a gallery photograph. Existing valid identifiers stay unchanged.
+ */
+function semigallia_gallery_photo_public_id(int $attachment_id, bool $assign = true): string
+{
+    if ($attachment_id <= 0) {
+        return '';
+    }
+
+    $stored = semigallia_gallery_stored_photo_id($attachment_id);
+    if ($stored !== '' && !semigallia_gallery_photo_id_in_use($stored, $attachment_id)) {
+        return $stored;
+    }
+
+    if (!$assign) {
+        return '';
+    }
+
+    return semigallia_gallery_assign_photo_id($attachment_id);
+}
+
+/**
+ * Persist a unique public identifier. A valid unique identifier is never replaced.
+ */
+function semigallia_gallery_assign_photo_id(int $attachment_id): string
+{
+    if ($attachment_id <= 0 || !function_exists('wp_attachment_is_image') || !wp_attachment_is_image($attachment_id)) {
+        return '';
+    }
+
+    $stored = semigallia_gallery_stored_photo_id($attachment_id);
+    if ($stored !== '' && !semigallia_gallery_photo_id_in_use($stored, $attachment_id)) {
+        return $stored;
+    }
+
+    $photo_id = semigallia_gallery_new_photo_id();
+    if ($photo_id === '') {
+        return '';
+    }
+
+    update_post_meta($attachment_id, SEMIGALLIA_GALLERY_PHOTO_ID_META, $photo_id);
+
+    return $photo_id;
+}
+
+/**
+ * Assign identifiers to every photograph currently stored on gallery albums.
+ * Existing unique identifiers stay unchanged, so the migration is idempotent.
+ */
+function semigallia_gallery_assign_missing_photo_ids(): void
+{
+    if (!function_exists('get_posts')) {
+        return;
+    }
+
+    $albums = get_posts(
+        array(
+            'post_type' => SEMIGALLIA_ALBUM_TYPE,
+            'post_status' => 'any',
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+            'no_found_rows' => true,
+        )
+    );
+
+    $seen = array();
+    foreach ($albums as $album_id) {
+        foreach (semigallia_album_photo_ids((int) $album_id) as $attachment_id) {
+            $stored = semigallia_gallery_stored_photo_id($attachment_id);
+            if ($stored !== '' && !isset($seen[$stored]) && !semigallia_gallery_photo_id_in_use($stored, $attachment_id)) {
+                $seen[$stored] = $attachment_id;
+                continue;
+            }
+
+            $assigned = semigallia_gallery_assign_photo_id($attachment_id);
+            if ($assigned !== '') {
+                $seen[$assigned] = $attachment_id;
+            }
+        }
+    }
+}
+
+/**
+ * Assign photograph identifiers once, then keep later requests on the stored values.
+ */
+function semigallia_gallery_maybe_assign_photo_ids(): void
+{
+    if (get_option('semigallia_gallery_photo_ids') === SEMIGALLIA_GALLERY_PHOTO_ID_VERSION) {
+        return;
+    }
+
+    semigallia_gallery_assign_missing_photo_ids();
+    update_option('semigallia_gallery_photo_ids', SEMIGALLIA_GALLERY_PHOTO_ID_VERSION, false);
+}
+add_action('init', 'semigallia_gallery_maybe_assign_photo_ids', 21);
+
+/**
+ * Album photograph that matches a public identifier, or 0.
+ */
+function semigallia_album_photo_attachment_id(int $album_id, string $photo_id): int
+{
+    $photo_id = semigallia_gallery_sanitize_photo_id($photo_id);
+    if ($album_id <= 0 || $photo_id === '') {
+        return 0;
+    }
+
+    foreach (semigallia_album_photo_ids($album_id) as $attachment_id) {
+        if (semigallia_gallery_photo_public_id($attachment_id) === $photo_id) {
+            return $attachment_id;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * Current album request URL. Other query arguments stay; the photo argument is optional.
+ */
+function semigallia_gallery_album_request_url(int $album_id, string $photo_id = ''): string
+{
+    $url = semigallia_album_url($album_id);
+    if ($url === '') {
+        return '';
+    }
+
+    $query = array();
+    foreach ($_GET as $key => $value) {
+        if (!is_string($key) || $key === 'photo' || is_array($value)) {
+            continue;
+        }
+        $query[$key] = sanitize_text_field(wp_unslash((string) $value));
+    }
+
+    $photo_id = semigallia_gallery_sanitize_photo_id($photo_id);
+    if ($photo_id !== '') {
+        $query['photo'] = $photo_id;
+    }
+
+    return $query === array() ? $url : add_query_arg($query, $url);
+}
+
+/**
+ * Keep a valid photograph query on a public album. Invalid identifiers return to the album URL.
+ */
+function semigallia_gallery_normalize_photo_query(): void
+{
+    if (is_admin() || !is_singular(SEMIGALLIA_ALBUM_TYPE) || is_404() || !isset($_GET['photo'])) {
+        return;
+    }
+
+    $album_id = (int) get_queried_object_id();
+    if ($album_id <= 0) {
+        return;
+    }
+
+    $requested = semigallia_gallery_requested_photo_id();
+    $raw = is_array($_GET['photo']) ? '' : (string) wp_unslash($_GET['photo']);
+    $belongs = $requested !== '' && semigallia_album_photo_attachment_id($album_id, $requested) > 0;
+    if ($belongs && $raw === $requested) {
+        return;
+    }
+
+    $url = semigallia_gallery_album_request_url($album_id, $belongs ? $requested : '');
+    if ($url === '') {
+        return;
+    }
+
+    wp_safe_redirect($url, 302);
+    exit;
+}
+add_action('template_redirect', 'semigallia_gallery_normalize_photo_query', 1);
+
+/**
+ * Keep a photograph query when WordPress rebuilds a canonical album URL.
+ *
+ * @param string $redirect_url  Canonical redirect target.
+ * @param string $requested_url Original request URL.
+ */
+function semigallia_gallery_keep_photo_query_on_canonical(string $redirect_url, string $requested_url): string
+{
+    if ($redirect_url === '' || !is_singular(SEMIGALLIA_ALBUM_TYPE)) {
+        return $redirect_url;
+    }
+
+    $photo_id = semigallia_gallery_requested_photo_id();
+    if ($photo_id === '') {
+        return $redirect_url;
+    }
+
+    return add_query_arg('photo', $photo_id, $redirect_url);
+}
+add_filter('redirect_canonical', 'semigallia_gallery_keep_photo_query_on_canonical', 10, 2);
 
 /**
  * Stored cover attachment, or 0 when none is a valid image.
@@ -779,7 +1090,7 @@ function semigallia_gallery_redirect_old_slug(): void
         return;
     }
 
-    $url = semigallia_album_public_url((int) $albums[0]);
+    $url = semigallia_gallery_album_request_url((int) $albums[0], semigallia_gallery_requested_photo_id());
     if ($url === '') {
         return;
     }

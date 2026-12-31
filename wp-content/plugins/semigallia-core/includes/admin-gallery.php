@@ -356,6 +356,9 @@ function semigallia_save_album(int $post_id, $post): void
         }
     }
     update_post_meta($post_id, '_semigallia_album_photos', $photos);
+    foreach ($photos as $photo_id) {
+        semigallia_gallery_photo_public_id($photo_id);
+    }
 
     $posted_alts = isset($_POST['semigallia_album_photo_alt']) && is_array($_POST['semigallia_album_photo_alt'])
         ? wp_unslash($_POST['semigallia_album_photo_alt'])

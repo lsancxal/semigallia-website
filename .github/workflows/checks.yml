@@ -21,5 +21,9 @@ jobs:
           node tests/hero-focal.js
       - name: Admin notice checks
         run: php tests/admin-notices.php
+      - name: Gallery photograph URL checks
+        run: |
+          php tests/gallery-photo-urls.php
+          node tests/gallery-photo-urls.js
       - name: Site footer checks
         run: php tests/site-footer.php

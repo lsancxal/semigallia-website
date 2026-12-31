@@ -24,6 +24,7 @@ $semigallia_options = array(
     'semigallia_gallery_nav_added',
     'semigallia_gallery_nav_placed',
     'semigallia_gallery_rewrite',
+    'semigallia_gallery_photo_ids',
     'semigallia_caps_version',
     'semigallia_hero_sizes_ready',
 );
