@@ -25,3 +25,5 @@ jobs:
         run: |
           php tests/gallery-photo-urls.php
           node tests/gallery-photo-urls.js
+      - name: Site footer checks
+        run: php tests/site-footer.php
