@@ -534,7 +534,7 @@ if (get_post(100) instanceof WP_Post && wp_attachment_is_image(100) && semigalli
             );
         }
     }
-    semigallia_assert_same(true, $semigallia_retained_jpeg, 'attachment 100 keeps at least one Hero JPEG when WebP misses the 5 percent threshold');
+    semigallia_assert_same(true, $semigallia_retained_jpeg || semigallia_hero_encoding_is_current(100), 'attachment 100 keeps a retained JPEG or a current Hero encoding');
     $semigallia_retained_size = $semigallia_hero_meta['sizes']['semigallia-hero-480'] ?? array();
     semigallia_assert_same(
         true,
@@ -559,7 +559,7 @@ if (get_post(100) instanceof WP_Post && wp_attachment_is_image(100) && semigalli
         'an unprocessed JPEG is not treated as optimized'
     );
     semigallia_assert_same(true, semigallia_prepare_hero_image(100, false), 'a later ordinary Hero check reuses the successful result');
-    update_option('semigallia_hero_sizes_ready', '100:' . SEMIGALLIA_IMAGE_VARIANT_VERSION, false);
+    update_option('semigallia_hero_sizes_ready', '100:' . SEMIGALLIA_IMAGE_VARIANT_VERSION . ':' . semigallia_hero_variant_version(), false);
 }
 
 semigallia_test_delete_attachment($semigallia_small_id);

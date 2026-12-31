@@ -13,6 +13,7 @@ if (!defined('ABSPATH')) {
 }
 
 const SEMIGALLIA_IMAGE_VARIANT_VERSION = '5';
+const SEMIGALLIA_HERO_VARIANT_META = '_semigallia_hero_variants';
 const SEMIGALLIA_IMAGE_OUTCOME_META = '_semigallia_image_outcomes';
 const SEMIGALLIA_IMAGE_ERROR_META = '_semigallia_image_error';
 const SEMIGALLIA_IMAGE_SOURCE_META = '_semigallia_image_source';
@@ -755,6 +756,99 @@ function semigallia_webp_quality(): int
 }
 
 /**
+ * Hero WebP quality for one registered width. Desktop 1920 stays at 82.
+ *
+ * @return array<int, int>
+ */
+function semigallia_hero_webp_quality_map(): array
+{
+    return array(
+        480 => 75,
+        640 => 75,
+        768 => 75,
+        1280 => 80,
+        1920 => 82,
+    );
+}
+
+/**
+ * Lossy WebP quality for one Hero width. 1–100.
+ */
+function semigallia_hero_webp_quality_for_width(int $width): int
+{
+    $map = semigallia_hero_webp_quality_map();
+    $quality = $map[$width] ?? semigallia_webp_quality();
+    $quality = (int) apply_filters('semigallia_hero_webp_quality', $quality, $width);
+
+    return max(1, min(100, $quality));
+}
+
+/**
+ * Encoding fingerprint for Hero variants. A quality change invalidates Hero files only.
+ */
+function semigallia_hero_variant_version(): string
+{
+    $parts = array();
+    foreach (semigallia_hero_variant_widths() as $width) {
+        $parts[] = $width . 'q' . semigallia_hero_webp_quality_for_width($width);
+    }
+
+    return '1:' . implode(',', $parts);
+}
+
+/**
+ * Whether the stored Hero encoding matches the current Hero quality settings.
+ */
+function semigallia_hero_encoding_is_current(int $attachment_id): bool
+{
+    if ($attachment_id <= 0) {
+        return false;
+    }
+
+    return (string) get_post_meta($attachment_id, SEMIGALLIA_HERO_VARIANT_META, true) === semigallia_hero_variant_version();
+}
+
+/**
+ * Remember that the current Hero photograph uses the current encoding settings.
+ */
+function semigallia_store_hero_variant_version(int $attachment_id): void
+{
+    if ($attachment_id > 0) {
+        update_post_meta($attachment_id, SEMIGALLIA_HERO_VARIANT_META, semigallia_hero_variant_version());
+    }
+}
+
+/**
+ * Quality for one generated file. Hero widths use the Hero map. Other images stay at 82.
+ */
+function semigallia_variant_webp_quality(int $attachment_id, int $width): int
+{
+    if (
+        $attachment_id > 0
+        && function_exists('semigallia_hero_image_id')
+        && $attachment_id === semigallia_hero_image_id()
+        && in_array($width, semigallia_hero_variant_widths(), true)
+    ) {
+        return semigallia_hero_webp_quality_for_width($width);
+    }
+
+    return semigallia_webp_quality();
+}
+
+/**
+ * Hero rebuilds replace existing variants. Ordinary optimization reuses them.
+ */
+function semigallia_hero_rebuild_flag(?bool $set = null): bool
+{
+    static $flag = false;
+    if ($set !== null) {
+        $flag = $set;
+    }
+
+    return $flag;
+}
+
+/**
  * Whether a raster image contains transparent pixels.
  */
 function semigallia_image_has_transparency(string $path): bool
@@ -920,31 +1014,38 @@ function semigallia_write_webp_variant(string $path, int $attachment_id = 0): ar
     semigallia_image_log('write_webp_variant.editor_ready', $editor_context);
 
     $transparent = semigallia_image_has_transparency($path);
-    $quality = $transparent ? max(semigallia_webp_quality(), 90) : semigallia_webp_quality();
+    $base_quality = semigallia_variant_webp_quality($attachment_id, (int) $source_status['width']);
+    $quality = $transparent ? max($base_quality, 90) : $base_quality;
     $editor->set_quality($quality);
-    $target = substr($path, 0, -strlen($extension)) . 'webp';
+    $replace_existing = semigallia_hero_rebuild_flag();
+    $final_target = substr($path, 0, -strlen($extension)) . 'webp';
+    $target = $replace_existing ? $final_target . '.rebuild.webp' : $final_target;
     $target_context = array_merge(
         $editor_context,
         array(
             'quality' => $quality,
             'transparent' => $transparent,
-            'output_filename' => basename($target),
-            'output_exists_before' => is_file($target),
-            'output_size_before' => is_file($target) ? (int) filesize($target) : 0,
+            'replace_existing' => $replace_existing,
+            'output_filename' => basename($final_target),
+            'output_exists_before' => is_file($final_target),
+            'output_size_before' => is_file($final_target) ? (int) filesize($final_target) : 0,
         )
     );
     if (is_file($target)) {
-        $existing = semigallia_image_file_status($target);
+        unlink($target);
+    }
+    if (!$replace_existing && is_file($final_target)) {
+        $existing = semigallia_image_file_status($final_target);
         $source_size = (int) $source_status['filesize'];
         if ($existing['valid'] && $existing['mime'] === 'image/webp' && semigallia_webp_meets_size_threshold($source_size, (int) $existing['filesize'])) {
             semigallia_image_log(
                 'write_webp_variant.reuse_existing',
-                array_merge($target_context, semigallia_image_file_context($target))
+                array_merge($target_context, semigallia_image_file_context($final_target))
             );
 
-            return semigallia_image_optimization_result('webp', $target, 'reuse_existing');
+            return semigallia_image_optimization_result('webp', $final_target, 'reuse_existing');
         }
-        unlink($target);
+        unlink($final_target);
         semigallia_image_log('write_webp_variant.removed_invalid_existing', $target_context, true);
     }
 
@@ -996,6 +1097,13 @@ function semigallia_write_webp_variant(string $path, int $attachment_id = 0): ar
         return semigallia_image_optimization_result('failed', $path, 'output_invalid', 'output_invalid', 'The generated WebP file was not valid.');
     }
 
+    if ((int) $info[0] !== (int) $source_status['width'] || (int) $info[1] !== (int) $source_status['height']) {
+        unlink($target);
+        semigallia_image_log('write_webp_variant.dimension_mismatch', $target_context, true);
+
+        return semigallia_image_optimization_result('failed', $path, 'output_invalid', 'output_invalid', 'The generated WebP file was not valid.');
+    }
+
     if ($transparent && !semigallia_image_has_transparency($target)) {
         unlink($target);
         error_log('Semigallia WebP: ' . basename($target) . ' lost transparency.');
@@ -1023,6 +1131,34 @@ function semigallia_write_webp_variant(string $path, int $attachment_id = 0): ar
         );
 
         return semigallia_image_optimization_result('retained', $path, 'not_smaller');
+    }
+
+    if ($replace_existing) {
+        $previous_target = $final_target . '.previous.webp';
+        if (is_file($previous_target)) {
+            unlink($previous_target);
+        }
+        if (is_file($final_target) && !rename($final_target, $previous_target)) {
+            unlink($target);
+            semigallia_image_log('write_webp_variant.replace_failed', $target_context, true);
+
+            return semigallia_image_optimization_result('failed', $path, 'permission', 'permission', 'The existing WebP file could not be replaced.');
+        }
+        if (!rename($target, $final_target)) {
+            if (is_file($previous_target)) {
+                rename($previous_target, $final_target);
+            }
+            if (is_file($target)) {
+                unlink($target);
+            }
+            semigallia_image_log('write_webp_variant.replace_failed', $target_context, true);
+
+            return semigallia_image_optimization_result('failed', $path, 'permission', 'permission', 'The generated WebP file could not be stored.');
+        }
+        if (is_file($previous_target)) {
+            unlink($previous_target);
+        }
+        $target = $final_target;
     }
 
     semigallia_image_log(
@@ -1130,7 +1266,7 @@ function semigallia_convert_subsizes_to_webp(array $metadata, int $attachment_id
 
             if (!is_file($path)) {
                 $replacement = preg_replace('/\.(jpe?g|png)$/i', '.webp', $path);
-                if (is_string($replacement) && semigallia_image_file_status($replacement)['valid']) {
+                if (!semigallia_hero_rebuild_flag() && is_string($replacement) && semigallia_image_file_status($replacement)['valid']) {
                     $result = semigallia_image_optimization_result('webp', $replacement, 'reuse_existing');
                     $results[$size['file']] = $result;
                     $metadata['sizes'][$name] = semigallia_apply_optimization_result_to_size($size, $result);
@@ -1625,6 +1761,7 @@ function semigallia_optimize_attachment(int $attachment_id): bool
         semigallia_clear_image_failure_state($attachment_id);
         delete_post_meta($attachment_id, SEMIGALLIA_IMAGE_OUTCOME_META);
         delete_post_meta($attachment_id, '_semigallia_variants');
+        delete_post_meta($attachment_id, SEMIGALLIA_HERO_VARIANT_META);
     }
 
     $source_status = semigallia_image_file_status($file);
@@ -1653,6 +1790,14 @@ function semigallia_optimize_attachment(int $attachment_id): bool
         );
 
         return false;
+    }
+
+    if (
+        function_exists('semigallia_hero_image_id')
+        && $attachment_id === semigallia_hero_image_id()
+        && !semigallia_hero_encoding_is_current($attachment_id)
+    ) {
+        return semigallia_rebuild_hero_variants($attachment_id);
     }
 
     $stored = $metadata;
@@ -1700,9 +1845,15 @@ function semigallia_optimize_attachment(int $attachment_id): bool
     }
 
     update_post_meta($attachment_id, '_semigallia_variants', SEMIGALLIA_IMAGE_VARIANT_VERSION);
+    if (function_exists('semigallia_hero_image_id') && $attachment_id === semigallia_hero_image_id()) {
+        semigallia_store_hero_variant_version($attachment_id);
+    }
     semigallia_store_image_source_fingerprint($attachment_id);
     delete_post_meta($attachment_id, SEMIGALLIA_IMAGE_ERROR_META);
     delete_transient('semigallia_image_failed_' . $attachment_id);
+    if (function_exists('clean_attachment_cache')) {
+        clean_attachment_cache($attachment_id);
+    }
     semigallia_image_log(
         'optimize_attachment.done',
         semigallia_image_attachment_context($attachment_id)
@@ -1777,10 +1928,556 @@ function semigallia_optimized_size_ready(array $size, string $directory, array $
 }
 
 /**
+ * Raster source used to rebuild Hero variants. Generated WebP files are never the source.
+ */
+function semigallia_hero_raster_source_path(int $attachment_id): string
+{
+    $candidates = array();
+    if (function_exists('wp_get_original_image_path')) {
+        $original = wp_get_original_image_path($attachment_id);
+        if (is_string($original) && $original !== '') {
+            $candidates[] = $original;
+        }
+    }
+
+    $attached = get_attached_file($attachment_id);
+    if (is_string($attached) && $attached !== '') {
+        $candidates[] = $attached;
+        $directory = dirname($attached);
+        $stem = preg_replace('/\.webp$/i', '', $attached);
+        if (is_string($stem) && $stem !== $attached) {
+            $candidates[] = $stem . '.jpg';
+            $candidates[] = $stem . '.jpeg';
+            $candidates[] = $stem . '.png';
+        }
+        $metadata = wp_get_attachment_metadata($attachment_id);
+        if (is_array($metadata) && !empty($metadata['original_image']) && is_string($metadata['original_image'])) {
+            $candidates[] = $directory . '/' . wp_basename($metadata['original_image']);
+        }
+    }
+
+    $webp_fallback = '';
+    foreach (array_unique($candidates) as $candidate) {
+        if (!is_string($candidate) || $candidate === '' || preg_match('/-\d+x\d+\.(jpe?g|png|webp)$/i', $candidate)) {
+            continue;
+        }
+        $status = semigallia_image_file_status($candidate);
+        if (!$status['valid']) {
+            continue;
+        }
+        if (in_array($status['mime'], array('image/jpeg', 'image/png'), true)) {
+            return $candidate;
+        }
+        if ($status['mime'] === 'image/webp' && $webp_fallback === '') {
+            $webp_fallback = $candidate;
+        }
+    }
+
+    return $webp_fallback;
+}
+
+/**
+ * Collect generated attachment files that a rebuild may replace.
+ *
+ * @return array<int, string>
+ */
+function semigallia_attachment_generated_files(int $attachment_id): array
+{
+    $files = array();
+    $attached = get_attached_file($attachment_id);
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    if (!is_string($attached) || $attached === '') {
+        return $files;
+    }
+
+    $directory = dirname($attached);
+    $files[] = $attached;
+    $webp_sibling = preg_replace('/\.(jpe?g|png)$/i', '.webp', $attached);
+    if (is_string($webp_sibling)) {
+        $files[] = $webp_sibling;
+    }
+
+    if (is_array($metadata) && !empty($metadata['sizes']) && is_array($metadata['sizes'])) {
+        foreach ($metadata['sizes'] as $size) {
+            if (empty($size['file']) || !is_string($size['file'])) {
+                continue;
+            }
+            $path = $directory . '/' . $size['file'];
+            $files[] = $path;
+            $jpeg = preg_replace('/\.webp$/i', '.jpg', $path);
+            $png = preg_replace('/\.webp$/i', '.png', $path);
+            $webp = preg_replace('/\.(jpe?g|png)$/i', '.webp', $path);
+            if (is_string($jpeg)) {
+                $files[] = $jpeg;
+            }
+            if (is_string($png)) {
+                $files[] = $png;
+            }
+            if (is_string($webp)) {
+                $files[] = $webp;
+            }
+        }
+    }
+
+    $unique = array();
+    foreach ($files as $file) {
+        if (is_string($file) && $file !== '' && is_file($file)) {
+            $unique[$file] = $file;
+        }
+    }
+
+    return array_values($unique);
+}
+
+/**
+ * Copy current generated files so a failed rebuild can restore them.
+ *
+ * @return array<string, string>|false
+ */
+function semigallia_backup_attachment_image_files(int $attachment_id)
+{
+    $attached = get_attached_file($attachment_id);
+    if (!is_string($attached) || $attached === '') {
+        return false;
+    }
+
+    $backup_dir = dirname($attached) . '/.semigallia-hero-backup-' . $attachment_id;
+    if (!wp_mkdir_p($backup_dir)) {
+        return false;
+    }
+
+    $backup = array();
+    foreach (semigallia_attachment_generated_files($attachment_id) as $file) {
+        $copy = $backup_dir . '/' . basename($file);
+        if (!copy($file, $copy)) {
+            semigallia_discard_attachment_image_backup($backup, $backup_dir);
+
+            return false;
+        }
+        $backup[$file] = $copy;
+    }
+
+    $backup['__dir'] = $backup_dir;
+
+    return $backup;
+}
+
+/**
+ * Restore generated files and metadata after a failed rebuild.
+ *
+ * @param array<string, string> $backup
+ * @param array<string, mixed>|false $metadata
+ */
+function semigallia_restore_attachment_image_backup(array $backup, int $attachment_id, $metadata): void
+{
+    $directory = isset($backup['__dir']) ? (string) $backup['__dir'] : '';
+    unset($backup['__dir']);
+
+    foreach (semigallia_attachment_generated_files($attachment_id) as $current) {
+        if (!isset($backup[$current]) && is_file($current)) {
+            $source = semigallia_hero_raster_source_path($attachment_id);
+            if ($source !== '' && realpath($current) === realpath($source)) {
+                continue;
+            }
+            $attached = get_attached_file($attachment_id);
+            if (is_string($attached) && realpath($current) === realpath($attached)) {
+                continue;
+            }
+            unlink($current);
+        }
+    }
+
+    $attached = get_attached_file($attachment_id);
+    if (is_string($attached) && $attached !== '') {
+        $temps = glob(dirname($attached) . '/*.{rebuild.webp,previous.webp}', GLOB_BRACE);
+        if (is_array($temps)) {
+            foreach ($temps as $temp) {
+                if (is_file($temp)) {
+                    unlink($temp);
+                }
+            }
+        }
+    }
+
+    foreach ($backup as $original => $copy) {
+        if (is_string($copy) && is_file($copy)) {
+            copy($copy, $original);
+        }
+    }
+
+    if (is_array($metadata)) {
+        wp_update_attachment_metadata($attachment_id, $metadata);
+    }
+
+    semigallia_discard_attachment_image_backup($backup, $directory);
+}
+
+/**
+ * Remove a rebuild backup directory.
+ *
+ * @param array<string, string> $backup
+ */
+function semigallia_discard_attachment_image_backup(array $backup, string $directory = ''): void
+{
+    if ($directory === '' && isset($backup['__dir'])) {
+        $directory = (string) $backup['__dir'];
+    }
+    unset($backup['__dir']);
+
+    foreach ($backup as $copy) {
+        if (is_string($copy) && is_file($copy)) {
+            unlink($copy);
+        }
+    }
+
+    if ($directory !== '' && is_dir($directory)) {
+        $leftovers = glob($directory . '/*');
+        if (is_array($leftovers)) {
+            foreach ($leftovers as $leftover) {
+                if (is_file($leftover)) {
+                    unlink($leftover);
+                }
+            }
+        }
+        @rmdir($directory);
+    }
+}
+
+/**
+ * Delete generated variants so WordPress can recreate them from the raster source.
+ */
+function semigallia_delete_generated_attachment_files(int $attachment_id, string $source): void
+{
+    $attached = get_attached_file($attachment_id);
+    $protected = array();
+    if ($source !== '' && is_file($source)) {
+        $protected[] = realpath($source);
+    }
+    if (is_string($attached) && is_file($attached)) {
+        $protected[] = realpath($attached);
+    }
+    if (function_exists('wp_get_original_image_path')) {
+        $original = wp_get_original_image_path($attachment_id);
+        if (is_string($original) && is_file($original)) {
+            $protected[] = realpath($original);
+        }
+    }
+
+    foreach (semigallia_attachment_generated_files($attachment_id) as $file) {
+        $real = realpath($file);
+        if ($real !== false && in_array($real, $protected, true)) {
+            continue;
+        }
+        if (is_file($file)) {
+            unlink($file);
+        }
+    }
+}
+
+/**
+ * Confirm rebuilt Hero sizes keep the previous width, height, and aspect ratio.
+ *
+ * @param array<string, mixed> $previous
+ */
+function semigallia_hero_rebuild_geometry_matches(int $attachment_id, array $previous): bool
+{
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    if (!is_array($metadata)) {
+        return false;
+    }
+
+    $full = wp_get_attachment_image_src($attachment_id, 'full');
+    $width = isset($metadata['width']) ? (int) $metadata['width'] : 0;
+
+    foreach (semigallia_hero_variant_widths() as $target) {
+        if ($width > 0 && $width < $target) {
+            continue;
+        }
+
+        $size_name = 'semigallia-hero-' . $target;
+        $size = $metadata['sizes'][$size_name] ?? null;
+        if (!is_array($size)) {
+            return false;
+        }
+
+        $src = wp_get_attachment_image_src($attachment_id, $size_name);
+        if (!semigallia_image_src_is_uncropped($src, $full)) {
+            return false;
+        }
+
+        $previous_size = isset($previous['sizes'][$size_name]) && is_array($previous['sizes'][$size_name])
+            ? $previous['sizes'][$size_name]
+            : array();
+        $previous_width = isset($previous_size['width']) ? (int) $previous_size['width'] : 0;
+        $previous_height = isset($previous_size['height']) ? (int) $previous_size['height'] : 0;
+        $current_width = isset($size['width']) ? (int) $size['width'] : 0;
+        $current_height = isset($size['height']) ? (int) $size['height'] : 0;
+        if ($previous_width > 0 && $previous_height > 0 && ($current_width !== $previous_width || $current_height !== $previous_height)) {
+            return false;
+        }
+        if ($current_width !== $target && !semigallia_hero_width_uses_full_size($metadata, $target)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * Resize a WebP original into Hero sizes at the Hero quality. The original file is not rewritten.
+ *
+ * @param array<string, mixed> $metadata
+ * @return array<string, mixed>
+ */
+function semigallia_reencode_hero_webp_sizes_from_original(array $metadata, int $attachment_id, string $source): array
+{
+    $source_status = semigallia_image_file_status($source);
+    if (($source_status['mime'] ?? '') !== 'image/webp') {
+        return $metadata;
+    }
+
+    $attached = get_attached_file($attachment_id);
+    if (!is_string($attached) || $attached === '') {
+        return $metadata;
+    }
+
+    $directory = dirname($attached);
+    $width = isset($metadata['width']) ? (int) $metadata['width'] : 0;
+    if (!isset($metadata['sizes']) || !is_array($metadata['sizes'])) {
+        $metadata['sizes'] = array();
+    }
+
+    foreach (semigallia_hero_variant_widths() as $target) {
+        if ($width > 0 && $width < $target) {
+            continue;
+        }
+        if (semigallia_hero_width_uses_full_size($metadata, $target)) {
+            continue;
+        }
+
+        $size_name = 'semigallia-hero-' . $target;
+        $editor = wp_get_image_editor($source);
+        if (is_wp_error($editor)) {
+            continue;
+        }
+        $resized = $editor->resize($target, 0, false);
+        if (is_wp_error($resized)) {
+            continue;
+        }
+
+        $editor->set_quality(semigallia_hero_webp_quality_for_width($target));
+        $current_file = isset($metadata['sizes'][$size_name]['file']) && is_string($metadata['sizes'][$size_name]['file'])
+            ? $metadata['sizes'][$size_name]['file']
+            : '';
+        $final = $current_file !== '' ? $directory . '/' . preg_replace('/\.(jpe?g|png|webp)$/i', '.webp', $current_file) : '';
+        if (!is_string($final) || $final === '') {
+            $final = $directory . '/' . preg_replace('/\.[^.]+$/', '', basename($attached)) . '-' . $target . 'x0.webp';
+        }
+        $temp = $final . '.rebuild.webp';
+        if (is_file($temp)) {
+            unlink($temp);
+        }
+        $saved = $editor->save($temp, 'image/webp');
+        $status = is_file($temp) ? semigallia_image_file_status($temp) : array('valid' => false);
+        if (is_wp_error($saved) || empty($status['valid']) || ($status['mime'] ?? '') !== 'image/webp') {
+            if (is_file($temp)) {
+                unlink($temp);
+            }
+            continue;
+        }
+        if ((int) $status['width'] !== $target) {
+            unlink($temp);
+            continue;
+        }
+        if (is_file($final) && realpath($final) !== realpath($source) && realpath($final) !== realpath($attached)) {
+            unlink($final);
+        }
+        if (!rename($temp, $final)) {
+            if (is_file($temp)) {
+                unlink($temp);
+            }
+            continue;
+        }
+
+        $metadata['sizes'][$size_name] = array(
+            'file' => basename($final),
+            'width' => (int) $status['width'],
+            'height' => (int) $status['height'],
+            'mime-type' => 'image/webp',
+            'filesize' => (int) $status['filesize'],
+        );
+    }
+
+    return $metadata;
+}
+
+/**
+ * Rebuild Hero variants from the original upload. Old files stay if the rebuild fails.
+ */
+function semigallia_rebuild_hero_variants(int $attachment_id): bool
+{
+    $context = semigallia_image_attachment_context($attachment_id);
+    semigallia_image_log('rebuild_hero_variants.start', $context);
+
+    $previous = wp_get_attachment_metadata($attachment_id);
+    $source = semigallia_hero_raster_source_path($attachment_id);
+    if ($source === '' || !is_file($source)) {
+        semigallia_store_image_error(
+            $attachment_id,
+            array(
+                'kind' => 'optimize',
+                'code' => 'missing_source',
+                'detail' => 'The original Hero upload is missing.',
+            )
+        );
+
+        return false;
+    }
+
+    $backup = semigallia_backup_attachment_image_files($attachment_id);
+    if ($backup === false) {
+        semigallia_store_image_error(
+            $attachment_id,
+            array(
+                'kind' => 'optimize',
+                'code' => 'permission',
+                'detail' => 'The current Hero files could not be backed up.',
+            )
+        );
+
+        return false;
+    }
+
+    semigallia_hero_rebuild_flag(true);
+    $failed = false;
+
+    try {
+        semigallia_delete_generated_attachment_files($attachment_id, $source);
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $attached = get_attached_file($attachment_id);
+        $generate_from = is_string($attached) && is_file($attached) ? $attached : $source;
+        $generate_status = semigallia_image_file_status($generate_from);
+        if (!in_array($generate_status['mime'] ?? '', array('image/jpeg', 'image/png', 'image/webp'), true)) {
+            $generate_from = $source;
+        }
+        if (is_array($previous)) {
+            $cleared = $previous;
+            $cleared['sizes'] = array();
+            wp_update_attachment_metadata($attachment_id, $cleared);
+        }
+        $generated = wp_generate_attachment_metadata($attachment_id, $generate_from);
+        if (!is_array($generated)) {
+            $failed = true;
+        } else {
+            $generated = semigallia_preserve_original_image_metadata($generated, $attachment_id, is_array($previous) ? $previous : array());
+            $generated = semigallia_reencode_hero_webp_sizes_from_original($generated, $attachment_id, $source);
+            $generated = semigallia_ensure_hero_full_sizes($generated, $attachment_id);
+            wp_update_attachment_metadata($attachment_id, $generated);
+        }
+
+        if (
+            $failed
+            || (string) get_post_meta($attachment_id, '_semigallia_conversion_failed', true) === '1'
+            || !semigallia_hero_rebuild_geometry_matches($attachment_id, is_array($previous) ? $previous : array())
+        ) {
+            $failed = true;
+        } else {
+            semigallia_hero_rebuild_flag(false);
+            if (!semigallia_hero_variants_ready_files($attachment_id)) {
+                $failed = true;
+            }
+        }
+    } catch (Throwable $error) {
+        $failed = true;
+        semigallia_image_log_exception('rebuild_hero_variants.exception', $error, $context);
+    }
+
+    semigallia_hero_rebuild_flag(false);
+
+    if ($failed) {
+        semigallia_restore_attachment_image_backup($backup, $attachment_id, is_array($previous) ? $previous : false);
+        semigallia_store_image_error(
+            $attachment_id,
+            array(
+                'kind' => 'optimize',
+                'code' => 'webp_encode',
+                'detail' => 'Hero variants could not be rebuilt from the original upload.',
+            )
+        );
+        if (function_exists('clean_attachment_cache')) {
+            clean_attachment_cache($attachment_id);
+        }
+        semigallia_image_log('rebuild_hero_variants.failed', semigallia_image_attachment_context($attachment_id), true);
+
+        return false;
+    }
+
+    update_post_meta($attachment_id, '_semigallia_variants', SEMIGALLIA_IMAGE_VARIANT_VERSION);
+    semigallia_store_hero_variant_version($attachment_id);
+    semigallia_store_image_source_fingerprint($attachment_id);
+    delete_post_meta($attachment_id, SEMIGALLIA_IMAGE_ERROR_META);
+    delete_post_meta($attachment_id, '_semigallia_conversion_failed');
+    delete_transient('semigallia_image_failed_' . $attachment_id);
+    delete_transient('semigallia_hero_webp_failed_' . $attachment_id);
+    semigallia_discard_attachment_image_backup($backup);
+    if (function_exists('clean_attachment_cache')) {
+        clean_attachment_cache($attachment_id);
+    }
+    semigallia_image_log('rebuild_hero_variants.done', semigallia_image_attachment_context($attachment_id));
+
+    return true;
+}
+
+/**
+ * File readiness without the encoding-version gate. Used while a rebuild is finishing.
+ */
+function semigallia_hero_variants_ready_files(int $attachment_id): bool
+{
+    $file = get_attached_file($attachment_id);
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    if (!is_string($file) || !is_file($file) || !is_array($metadata)) {
+        return false;
+    }
+
+    $width = isset($metadata['width']) ? (int) $metadata['width'] : 0;
+    $directory = dirname($file);
+    $sizes = isset($metadata['sizes']) && is_array($metadata['sizes']) ? $metadata['sizes'] : array();
+    $outcomes = semigallia_image_outcomes($attachment_id);
+
+    foreach (semigallia_hero_variant_widths() as $target) {
+        if ($width > 0 && $width < $target) {
+            continue;
+        }
+
+        $size_name = 'semigallia-hero-' . $target;
+        $size = $sizes[$size_name] ?? null;
+        $size_file = is_array($size) && isset($size['file']) && is_string($size['file']) ? $size['file'] : '';
+        if (!is_array($size) || $size_file === '') {
+            return false;
+        }
+
+        if (!semigallia_optimized_size_ready($size, $directory, $outcomes, $attachment_id, $size_name)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
  * Hero sizes are ready when each needed file is a valid WebP or an intentionally retained source file.
  */
 function semigallia_hero_variants_ready(int $attachment_id): bool
 {
+    if (!semigallia_hero_encoding_is_current($attachment_id)) {
+        semigallia_image_log(
+            'hero_variants_ready.outdated_encoding',
+            semigallia_image_attachment_context($attachment_id)
+        );
+
+        return false;
+    }
+
     $file = get_attached_file($attachment_id);
     $metadata = wp_get_attachment_metadata($attachment_id);
     if (!is_string($file) || !is_file($file) || !is_array($metadata)) {
@@ -1875,6 +2572,7 @@ function semigallia_prepare_hero_image(int $attachment_id, bool $explicit = fals
         semigallia_clear_image_failure_state($attachment_id);
         delete_post_meta($attachment_id, SEMIGALLIA_IMAGE_OUTCOME_META);
         delete_post_meta($attachment_id, '_semigallia_variants');
+        delete_post_meta($attachment_id, SEMIGALLIA_HERO_VARIANT_META);
     }
 
     if (semigallia_hero_variants_ready($attachment_id)) {
@@ -1902,6 +2600,44 @@ function semigallia_prepare_hero_image(int $attachment_id, bool $explicit = fals
         delete_transient('semigallia_hero_webp_failed_' . $attachment_id);
     }
 
+    if (!semigallia_hero_encoding_is_current($attachment_id)) {
+        semigallia_image_log(
+            'prepare_hero_image.rebuild_encoding',
+            $context
+        );
+        $rebuilt = semigallia_rebuild_hero_variants($attachment_id);
+        if ($rebuilt && semigallia_hero_variants_ready($attachment_id)) {
+            delete_transient('semigallia_hero_webp_failed_' . $attachment_id);
+            delete_post_meta($attachment_id, SEMIGALLIA_IMAGE_ERROR_META);
+            semigallia_image_log('prepare_hero_image.ready', semigallia_image_attachment_context($attachment_id));
+
+            return true;
+        }
+
+        $stored_error = semigallia_image_error($attachment_id);
+        if ($stored_error === array()) {
+            semigallia_store_image_error(
+                $attachment_id,
+                array(
+                    'kind' => 'optimize',
+                    'code' => 'unknown',
+                    'detail' => 'Hero image optimization did not produce a ready set of files.',
+                )
+            );
+        }
+
+        error_log('Semigallia WebP: hero variants were not created for attachment ' . $attachment_id . '.');
+        semigallia_image_log(
+            'prepare_hero_image.failed',
+            semigallia_image_attachment_context($attachment_id),
+            true
+        );
+        set_transient('semigallia_hero_webp_failed_' . $attachment_id, 'failed', 12 * HOUR_IN_SECONDS);
+        set_transient('semigallia_image_failed_' . $attachment_id, 'failed', 12 * HOUR_IN_SECONDS);
+
+        return false;
+    }
+
     $metadata = wp_get_attachment_metadata($attachment_id);
     $width = is_array($metadata) && isset($metadata['width']) ? (int) $metadata['width'] : 0;
     $complete = is_array($metadata);
@@ -1927,6 +2663,7 @@ function semigallia_prepare_hero_image(int $attachment_id, bool $explicit = fals
         wp_update_attachment_metadata($attachment_id, $converted);
         if ((string) get_post_meta($attachment_id, '_semigallia_conversion_failed', true) !== '1') {
             update_post_meta($attachment_id, '_semigallia_variants', SEMIGALLIA_IMAGE_VARIANT_VERSION);
+            semigallia_store_hero_variant_version($attachment_id);
             semigallia_store_image_source_fingerprint($attachment_id);
         }
     } else {
@@ -1984,6 +2721,19 @@ function semigallia_optimize_pending_images(): void
 {
     if (!is_admin() || wp_installing() || wp_doing_ajax()) {
         return;
+    }
+
+    $hero_id = function_exists('semigallia_hero_image_id') ? semigallia_hero_image_id() : 0;
+    if ($hero_id > 0 && !semigallia_hero_encoding_is_current($hero_id)) {
+        try {
+            semigallia_prepare_hero_image($hero_id, false);
+        } catch (Throwable $error) {
+            semigallia_image_log_exception(
+                'optimize_pending_images.hero_exception',
+                $error,
+                semigallia_image_attachment_context($hero_id)
+            );
+        }
     }
 
     $pending = get_posts(array(
@@ -2045,7 +2795,7 @@ function semigallia_ensure_hero_mobile_sizes(): void
         return;
     }
 
-    $stamp = $hero_id . ':' . SEMIGALLIA_IMAGE_VARIANT_VERSION;
+    $stamp = $hero_id . ':' . SEMIGALLIA_IMAGE_VARIANT_VERSION . ':' . semigallia_hero_variant_version();
     if (get_option('semigallia_hero_sizes_ready') === $stamp && semigallia_hero_variants_ready($hero_id)) {
         return;
     }
