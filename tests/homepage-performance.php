@@ -122,6 +122,10 @@ semigallia_perf_assert_same(true, str_contains($logo, 'width="%3$d" height="%4$d
 semigallia_perf_assert_same(true, str_contains($images, 'function semigallia_attachment_size_dimensions'), 'attachment dimensions come from metadata or the source file');
 semigallia_perf_assert_same(true, str_contains($images, 'wp_get_attachment_image_attributes'), 'attachment images fill missing width and height');
 semigallia_perf_assert_same(true, str_contains($images, 'sponsors__logo'), 'lazy sponsor logos keep each file’s own aspect ratio');
+semigallia_perf_assert_same(true, str_contains($sponsors_css, ".sponsors__logo {\n    display: block;\n    flex: 0 1 auto;\n    width: 100%;\n    height: 100%;"), 'lazy sponsor logos have an explicit CSS width and height');
+semigallia_perf_assert_same(false, str_contains($sponsors_css, ".sponsors__logo {\n    display: block;\n    flex: 0 1 auto;\n    width: auto;\n    height: auto;"), 'sponsor logo CSS no longer leaves width and height automatic');
+semigallia_perf_assert_same(true, str_contains($sponsors_css, '.sponsors__logo:not([srcset])'), 'a sponsor logo without srcset keeps its own size');
+semigallia_perf_assert_same(true, str_contains($sponsors_css, 'object-fit: scale-down'), 'a sponsor logo without srcset is not stretched to the card');
 semigallia_perf_assert_same(true, str_contains($members, "'loading' => 'lazy'"), 'member photographs stay lazy-loaded');
 semigallia_perf_assert_same(true, str_contains($sponsors, "'loading' => 'lazy'"), 'sponsor logos stay lazy-loaded');
 semigallia_perf_assert_same(true, str_contains($contacts, "'loading' => 'lazy'"), 'the contacts photograph stays lazy-loaded');
