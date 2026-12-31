@@ -197,11 +197,17 @@
 }
 
 .album-lightbox {
+    --album-lightbox-admin-offset: 0px;
     position: fixed;
     inset: 0;
+    top: var(--album-lightbox-admin-offset);
     z-index: 40;
     display: grid;
     place-items: center;
+}
+
+body.admin-bar .album-lightbox {
+    --album-lightbox-admin-offset: var(--wp-admin--admin-bar--height, 32px);
 }
 
 .album-lightbox__backdrop {
@@ -211,45 +217,56 @@
 }
 
 .album-lightbox__dialog {
-    --album-lightbox-side: 80px;
-    --album-lightbox-top: 48px;
-    --album-lightbox-bottom: 48px;
+    --album-lightbox-pad-x: 64px;
+    --album-lightbox-pad-y: 40px;
     --album-lightbox-close-inset: 16px;
+    --album-lightbox-nav-size: 48px;
+    box-sizing: border-box;
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: var(--album-lightbox-side) minmax(0, max-content) var(--album-lightbox-side);
-    grid-template-rows: auto;
-    align-items: center;
-    width: max-content;
-    max-width: calc(100vw - 1.5rem);
-    max-height: calc(100vh - 1.5rem);
-    max-height: calc(100dvh - 1.5rem);
-    padding: var(--album-lightbox-top) 0 var(--album-lightbox-bottom);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    width: 85vw;
+    max-width: min(1200px, 100%);
+    height: 85vh;
+    height: 85dvh;
+    max-height: 100%;
+    padding: var(--album-lightbox-pad-y) var(--album-lightbox-pad-x);
+    overflow: hidden;
     border-radius: 8px;
 }
 
 .album-lightbox__stage {
-    display: contents;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
 }
 
 .album-lightbox__image {
-    grid-column: 2;
-    grid-row: 1;
     display: block;
+    flex: 0 1 auto;
     width: auto;
     height: auto;
-    max-width: min(64rem, calc(100vw - 1.5rem - (2 * var(--album-lightbox-side))));
-    max-height: calc(100vh - 1.5rem - var(--album-lightbox-top) - var(--album-lightbox-bottom));
-    max-height: calc(100dvh - 1.5rem - var(--album-lightbox-top) - var(--album-lightbox-bottom));
-    margin-inline: auto;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
+    object-position: center;
+}
+
+.album-lightbox__image:not([src]) {
+    width: 0;
+    height: 0;
 }
 
 .album-lightbox__status {
     position: absolute;
-    left: var(--album-lightbox-side);
-    right: var(--album-lightbox-side);
+    left: var(--album-lightbox-pad-x);
+    right: var(--album-lightbox-pad-x);
     bottom: 0.7rem;
     margin: 0;
     color: var(--color-text-light);
@@ -272,20 +289,22 @@
 }
 
 .album-lightbox__nav {
-    justify-self: center;
-    align-self: center;
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
+    position: absolute;
+    top: 50%;
+    width: var(--album-lightbox-nav-size);
+    height: var(--album-lightbox-nav-size);
+    min-width: var(--album-lightbox-nav-size);
+    min-height: var(--album-lightbox-nav-size);
 }
 
 .album-lightbox__nav--prev {
-    grid-column: 1;
+    left: max(0px, calc((var(--album-lightbox-pad-x) - var(--album-lightbox-nav-size)) / 2));
+    transform: translateY(-50%);
 }
 
 .album-lightbox__nav--next {
-    grid-column: 3;
+    right: max(0px, calc((var(--album-lightbox-pad-x) - var(--album-lightbox-nav-size)) / 2));
+    transform: translateY(-50%);
 }
 
 .album-lightbox__close {
@@ -316,23 +335,30 @@ body.album-lightbox-open {
     }
 
     .album-lightbox__dialog {
-        --album-lightbox-side: 48px;
+        --album-lightbox-pad-x: 32px;
+        --album-lightbox-pad-y: 32px;
         --album-lightbox-close-inset: 8px;
-        max-width: calc(100vw - 0.75rem);
-        max-height: calc(100vh - 0.75rem);
-        max-height: calc(100dvh - 0.75rem);
-    }
-
-    .album-lightbox__image {
-        max-width: calc(100vw - 0.75rem - (2 * var(--album-lightbox-side)));
-        max-height: calc(100vh - 0.75rem - var(--album-lightbox-top) - var(--album-lightbox-bottom));
-        max-height: calc(100dvh - 0.75rem - var(--album-lightbox-top) - var(--album-lightbox-bottom));
+        width: 94vw;
+        max-width: 100%;
+        height: 80vh;
+        height: 80dvh;
     }
 }
 
 @media (min-width: 768px) and (max-width: 1099px) {
     .album-lightbox__dialog {
-        --album-lightbox-side: 64px;
+        --album-lightbox-pad-x: 48px;
+        --album-lightbox-pad-y: 32px;
+        width: 90vw;
+        max-width: 100%;
+        height: 85vh;
+        height: 85dvh;
+    }
+}
+
+@media screen and (max-width: 782px) {
+    body.admin-bar .album-lightbox {
+        --album-lightbox-admin-offset: var(--wp-admin--admin-bar--height, 46px);
     }
 }
 
