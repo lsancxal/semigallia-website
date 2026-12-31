@@ -101,11 +101,13 @@ get_header();
                         $alt = $title;
                     }
                     $defer = $index >= 9;
+                    $public_id = semigallia_gallery_photo_public_id($photo_id);
                     ?>
                     <button
                         type="button"
                         class="album-photo"
                         data-album-photo
+                        data-photo-id="<?php echo esc_attr($public_id); ?>"
                         data-full="<?php echo esc_url(is_array($full) ? $full['url'] : ''); ?>"
                         data-alt="<?php echo esc_attr($alt); ?>"
                     >
