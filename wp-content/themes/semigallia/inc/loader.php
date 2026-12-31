@@ -1,6 +1,6 @@
 <?php
 /**
- * Homepage loader clock, preloads, and preview script.
+ * Homepage loader clock, Hero preload, and preview script.
  */
 
 if (!defined('ABSPATH')) {
@@ -19,38 +19,18 @@ function semigallia_loader_head(): void
         return;
     }
 
-    foreach (
-        array(
-            '/assets/fonts/cormorant-garamond-latin-ext-700-normal.woff2',
-            '/assets/fonts/source-sans-3-latin-ext-wght-normal.woff2',
-        ) as $font
-    ) {
-        echo '<link rel="preload" href="' . esc_url(semigallia_versioned_theme_url($font)) . '" as="font" type="font/woff2" crossorigin>' . "\n";
-    }
-
     if (is_404()) {
         return;
-    }
-
-    $logo = semigallia_logo_sources('brand__logo');
-    if ($logo['srcset'] !== '') {
-        $fallback = strtok($logo['srcset'], ' ');
-        echo '<link rel="preload" as="image" href="' . esc_url(is_string($fallback) ? $fallback : $logo['png']) . '" imagesrcset="' . esc_attr($logo['srcset']) . '" imagesizes="' . esc_attr($logo['sizes']) . '" type="image/webp">' . "\n";
-    } else {
-        echo '<link rel="preload" as="image" href="' . esc_url($logo['png']) . '">' . "\n";
     }
 
     if (is_front_page() && semigallia_section_enabled('hero')) {
         $hero_id = semigallia_hero_image_id();
         if ($hero_id) {
             $src = wp_get_attachment_image_url($hero_id, 'semigallia-hero-1920');
-            $srcset = wp_get_attachment_image_srcset($hero_id, 'semigallia-hero-1920');
-            if (is_string($src) && $src !== '') {
-                echo '<link rel="preload" as="image" href="' . esc_url($src) . '"';
-                if (is_string($srcset) && $srcset !== '') {
-                    echo ' imagesrcset="' . esc_attr($srcset) . '" imagesizes="100vw"';
-                }
-                echo ' fetchpriority="high">' . "\n";
+            $srcset = semigallia_hero_image_srcset($hero_id);
+            $sizes = semigallia_hero_image_sizes();
+            if (is_string($src) && $src !== '' && $srcset !== '') {
+                echo '<link rel="preload" as="image" href="' . esc_url($src) . '" imagesrcset="' . esc_attr($srcset) . '" imagesizes="' . esc_attr($sizes) . '" fetchpriority="high">' . "\n";
             }
         }
     }

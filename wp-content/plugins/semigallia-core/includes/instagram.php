@@ -97,15 +97,88 @@ function semigallia_instagram_feed_html(): string
         return $cached;
     }
 
-    $cached = $html;
+    $cached = semigallia_instagram_ensure_image_dimensions($html);
 
     return $cached;
 }
 
 /**
+ * Give Smash Balloon images explicit dimensions when the plugin omitted them.
+ * External files keep the square tile ratio already used by the section CSS.
+ */
+function semigallia_instagram_ensure_image_dimensions(string $html): string
+{
+    if (!class_exists('WP_HTML_Tag_Processor')) {
+        return $html;
+    }
+
+    $processor = new WP_HTML_Tag_Processor($html);
+    while ($processor->next_tag('IMG')) {
+        $width = $processor->get_attribute('width');
+        $height = $processor->get_attribute('height');
+        $has_dimensions = is_numeric($width) && (int) $width > 0 && is_numeric($height) && (int) $height > 0;
+        if ($has_dimensions) {
+            continue;
+        }
+
+        $src = $processor->get_attribute('src');
+        $dimensions = is_string($src) ? semigallia_instagram_local_image_dimensions($src) : null;
+        if ($dimensions !== null) {
+            $processor->set_attribute('width', (string) $dimensions['width']);
+            $processor->set_attribute('height', (string) $dimensions['height']);
+            continue;
+        }
+
+        $style = $processor->get_attribute('style');
+        $style = is_string($style) ? trim($style) : '';
+        if (!str_contains($style, 'aspect-ratio')) {
+            $processor->set_attribute('style', $style === '' ? 'aspect-ratio: 1 / 1' : rtrim($style, ';') . '; aspect-ratio: 1 / 1');
+        }
+    }
+
+    return $processor->get_updated_html();
+}
+
+/**
+ * Dimensions for a local Instagram cache file. External URLs return null.
+ *
+ * @return array{width: int, height: int}|null
+ */
+function semigallia_instagram_local_image_dimensions(string $src): ?array
+{
+    $path = wp_parse_url($src, PHP_URL_PATH);
+    if (!is_string($path) || $path === '') {
+        return null;
+    }
+
+    $uploads = wp_get_upload_dir();
+    $baseurl = isset($uploads['baseurl']) ? (string) $uploads['baseurl'] : '';
+    $basedir = isset($uploads['basedir']) ? (string) $uploads['basedir'] : '';
+    $baseurl_path = $baseurl !== '' ? (string) wp_parse_url($baseurl, PHP_URL_PATH) : '';
+    if ($basedir === '' || $baseurl_path === '' || !str_starts_with($path, $baseurl_path)) {
+        return null;
+    }
+
+    $file = $basedir . substr($path, strlen($baseurl_path));
+    if (!is_file($file)) {
+        return null;
+    }
+
+    $info = wp_getimagesize($file);
+    if (!is_array($info) || empty($info[0]) || empty($info[1])) {
+        return null;
+    }
+
+    return array(
+        'width' => (int) $info[0],
+        'height' => (int) $info[1],
+    );
+}
+
+/**
  * Six local stand-ins used only before an Instagram account is connected.
  *
- * @return array<int, array{src: string, alt: string}>
+ * @return array<int, array{src: string, alt: string, width: int, height: int}>
  */
 function semigallia_instagram_placeholders(): array
 {
@@ -122,11 +195,16 @@ function semigallia_instagram_placeholders(): array
     $index = 0;
     while (count($items) < 6) {
         $file = $theme_images[$index % count($theme_images)];
+        $dimensions = function_exists('semigallia_theme_photo_dimensions')
+            ? semigallia_theme_photo_dimensions($file)
+            : null;
         $items[] = array(
             'src' => function_exists('semigallia_theme_photo_uri')
                 ? semigallia_theme_photo_uri($file)
                 : get_template_directory_uri() . '/assets/images/' . $file,
             'alt' => 'Semigallia',
+            'width' => is_array($dimensions) ? $dimensions['width'] : 0,
+            'height' => is_array($dimensions) ? $dimensions['height'] : 0,
         );
         $index++;
     }

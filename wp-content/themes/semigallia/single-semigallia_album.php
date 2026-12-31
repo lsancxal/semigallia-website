@@ -128,8 +128,10 @@ get_header();
                                     <?php endif; ?>
                                 <?php endif; ?>
                                 alt="<?php echo esc_attr($alt); ?>"
-                                width="<?php echo esc_attr((string) $preview['width']); ?>"
-                                height="<?php echo esc_attr((string) $preview['height']); ?>"
+                                <?php if ($preview['width'] > 0 && $preview['height'] > 0) : ?>
+                                    width="<?php echo esc_attr((string) $preview['width']); ?>"
+                                    height="<?php echo esc_attr((string) $preview['height']); ?>"
+                                <?php endif; ?>
                                 loading="lazy"
                                 decoding="async"
                             >

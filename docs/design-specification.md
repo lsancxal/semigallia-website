@@ -2,7 +2,7 @@
 
 Šī ir oficiālā mājaslapas krāsu palete. Visas krāsas ir definētas kā CSS mainīgie `:root` blokā failā `wp-content/themes/semigallia/assets/css/base.css`. Jaunas nokrāsas nepievieno, izņemot `--color-olive` biedru amatu nosaukumiem, `--color-olive-section` Instagram sadaļas fonam un `--color-bronze-accessible` interaktīvajiem elementiem, kuriem WCAG AA prasa tumšāku bronzu. Tās pašas vērtības lieto datorā, planšetē un telefonā.
 
-Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`. Tā sedzas virsū fona krāsai un to būtiski nemaina. Instagram sadaļa lieto atsevišķu tumšo lina tekstūru `assets/images/linen-texture-dark.webp`.
+Gaišajiem foniem paliek smalkā lina tekstūra `assets/images/linen-grain.png`. Publiskā lapa lieto mazāko `linen-grain.webp` kopiju, ja tā ir pieejama, un PNG paliek avots un rezerve. Tā sedzas virsū fona krāsai un to būtiski nemaina. Instagram sadaļa lieto atsevišķu tumšo lina tekstūru `assets/images/linen-texture-dark.webp`.
 
 ## Krāsas
 

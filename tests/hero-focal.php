@@ -71,6 +71,8 @@ semigallia_focal_assert_same(true, str_contains($semigallia_hero_js, 'Vērtībai
 semigallia_focal_assert_same(true, str_contains($semigallia_hero_css, '.semigallia-focal-controls'), 'the admin stylesheet aligns the slider and numeric input');
 semigallia_focal_assert_same(true, str_contains($semigallia_hero_css, 'focus-visible'), 'the focal controls keep a visible keyboard focus style');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_hero, 'object-position: %1$d%% %2$d%%'), 'the public Hero still applies the saved focal point');
+semigallia_focal_assert_same(true, str_contains($semigallia_public_hero, "'loading' => 'eager'"), 'the public Hero photograph stays eagerly loaded');
+semigallia_focal_assert_same(true, str_contains($semigallia_public_hero, 'semigallia_hero_image_srcset'), 'the public Hero photograph keeps responsive candidates');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_css, 'object-fit: cover'), 'the public Hero photograph still uses cover fitting');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_css, 'aspect-ratio: 3 / 2'), 'the public mobile Hero frame stays 3 / 2');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_css, 'min-height: 32vw'), 'the public desktop Hero frame stays 32vw tall');

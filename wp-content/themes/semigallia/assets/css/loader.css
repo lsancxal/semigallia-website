@@ -58,6 +58,7 @@ html.is-loader-visible .semigallia-loader.is-closing {
     left: 16%;
     width: 68%;
     height: 68%;
+    aspect-ratio: 1;
     object-fit: contain;
 }
 

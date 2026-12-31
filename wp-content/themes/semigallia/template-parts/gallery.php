@@ -33,7 +33,8 @@ $count = count($albums);
                 $url = semigallia_album_public_url($album->ID);
                 $defer_cover = $index >= 1;
                 $cover = $cover_id ? semigallia_gallery_image_src($cover_id, 'semigallia-gallery-cover-480') : null;
-                $srcset = $cover_id ? semigallia_gallery_image_srcset($cover_id, array('semigallia-gallery-cover-480', 'semigallia-gallery-cover-800')) : '';
+                $srcset = $cover_id ? semigallia_gallery_image_srcset($cover_id, semigallia_gallery_cover_size_names()) : '';
+                $cover_sizes = semigallia_gallery_cover_sizes_attr();
                 ?>
                 <article class="album-card">
                     <a class="album-card__link" href="<?php echo esc_url($url); ?>">
@@ -45,18 +46,20 @@ $count = count($albums);
                                         data-src="<?php echo esc_url($cover['url']); ?>"
                                         <?php if ($srcset !== '') : ?>
                                             data-srcset="<?php echo esc_attr($srcset); ?>"
-                                            data-sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1099px) calc((min(72rem, 100vw - 48px) - 1.25rem) / 2), calc((min(72rem, 100vw - 48px) - 2.5rem) / 3)"
+                                            data-sizes="<?php echo esc_attr($cover_sizes); ?>"
                                         <?php endif; ?>
                                     <?php else : ?>
                                         src="<?php echo esc_url($cover['url']); ?>"
                                         <?php if ($srcset !== '') : ?>
                                             srcset="<?php echo esc_attr($srcset); ?>"
-                                            sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1099px) calc((min(72rem, 100vw - 48px) - 1.25rem) / 2), calc((min(72rem, 100vw - 48px) - 2.5rem) / 3)"
+                                            sizes="<?php echo esc_attr($cover_sizes); ?>"
                                         <?php endif; ?>
                                     <?php endif; ?>
                                     alt=""
-                                    width="<?php echo esc_attr((string) $cover['width']); ?>"
-                                    height="<?php echo esc_attr((string) $cover['height']); ?>"
+                                    <?php if ($cover['width'] > 0 && $cover['height'] > 0) : ?>
+                                        width="<?php echo esc_attr((string) $cover['width']); ?>"
+                                        height="<?php echo esc_attr((string) $cover['height']); ?>"
+                                    <?php endif; ?>
                                     loading="lazy"
                                     decoding="async"
                                 >
