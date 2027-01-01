@@ -73,6 +73,11 @@
     --button-icon-size: 20px;
     --button-gap: 8px;
     --button-padding: 16px;
+    --icon-button-size: 48px;
+    --icon-button-icon-size: 24px;
+    --icon-button-radius: 8px;
+    --icon-button-hover-mix: 8%;
+    --icon-button-pressed-mix: 12%;
 }
 
 *,
@@ -151,6 +156,58 @@ a {
     width: var(--button-icon-size);
     height: var(--button-icon-size);
     flex: 0 0 auto;
+}
+
+/*
+ * Minimalist icon button. Appearance is independent of placement.
+ * Color inherits from the surrounding surface. Hover, press, and
+ * keyboard focus keep the 48px hit area unchanged.
+ */
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    min-width: var(--icon-button-size);
+    min-height: var(--icon-button-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--icon-button-radius);
+    background: transparent;
+    color: inherit;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.icon-button svg {
+    width: var(--icon-button-icon-size);
+    height: var(--icon-button-icon-size);
+    flex: 0 0 auto;
+}
+
+.icon-button:active {
+    background-color: color-mix(in srgb, currentColor var(--icon-button-pressed-mix), transparent);
+}
+
+.icon-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .icon-button:hover {
+        background-color: color-mix(in srgb, currentColor var(--icon-button-hover-mix), transparent);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .icon-button {
+        transition: none;
+    }
 }
 
 .skip-link {

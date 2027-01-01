@@ -249,42 +249,42 @@ get_header();
                         <?php endif; ?>
                     </div>
                     <div class="album-lightbox__tools">
-                        <button type="button" class="album-lightbox__tool" data-album-lightbox-zoom aria-pressed="false">
+                        <button type="button" class="icon-button album-lightbox__tool" data-album-lightbox-zoom aria-pressed="false">
                             <span class="screen-reader-text" data-album-lightbox-zoom-label><?php echo esc_html($strings['zoom']); ?></span>
                             <svg class="album-lightbox__icon album-lightbox__icon--zoom-in" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
-                                <path d="M15.2 15.2 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                                <path d="M10.5 7.8v5.4M7.8 10.5h5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="M15.2 15.2 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                <path d="M10.5 7.8v5.4M7.8 10.5h5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                             <svg class="album-lightbox__icon album-lightbox__icon--zoom-out" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
-                                <path d="M15.2 15.2 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                                <path d="M7.8 10.5h5.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="M15.2 15.2 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                <path d="M7.8 10.5h5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
                             </svg>
                         </button>
                         <button
                             type="button"
-                            class="album-lightbox__tool"
+                            class="icon-button album-lightbox__tool"
                             data-photo-share
                             data-copied-label="<?php echo esc_attr($strings['copied_photo']); ?>"
                         >
                             <span class="screen-reader-text"><?php echo esc_html($strings['share_photo']); ?></span>
                             <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <circle cx="17.2" cy="6.2" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
-                                <circle cx="6.8" cy="12" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
-                                <circle cx="17.2" cy="17.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
-                                <path d="M8.8 10.9 15.1 7.4M8.8 13.1 15.1 16.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                <circle cx="17.2" cy="6.2" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                                <circle cx="6.8" cy="12" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                                <circle cx="17.2" cy="17.8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="M8.8 10.9 15.1 7.4M8.8 13.1 15.1 16.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </button>
-                        <button type="button" class="album-lightbox__tool album-lightbox__close" data-album-lightbox-close>
+                        <button type="button" class="icon-button album-lightbox__tool album-lightbox__close" data-album-lightbox-close>
                             <span class="screen-reader-text"><?php echo esc_html($strings['close']); ?></span>
                             <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                <path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
                         </button>
                     </div>
                 </div>
-                <button type="button" class="album-lightbox__nav album-lightbox__nav--prev album-lightbox__nav--side" data-album-lightbox-prev>
+                <button type="button" class="icon-button album-lightbox__nav album-lightbox__nav--prev album-lightbox__nav--side" data-album-lightbox-prev>
                     <span class="screen-reader-text"><?php echo esc_html($strings['prev']); ?></span>
                     <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -319,21 +319,21 @@ get_header();
                         </button>
                     </div>
                 </div>
-                <button type="button" class="album-lightbox__nav album-lightbox__nav--next album-lightbox__nav--side" data-album-lightbox-next>
+                <button type="button" class="icon-button album-lightbox__nav album-lightbox__nav--next album-lightbox__nav--side" data-album-lightbox-next>
                     <span class="screen-reader-text"><?php echo esc_html($strings['next']); ?></span>
                     <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
                 <div class="album-lightbox__bottom">
-                    <button type="button" class="album-lightbox__nav album-lightbox__nav--prev album-lightbox__nav--bar" data-album-lightbox-prev>
+                    <button type="button" class="icon-button album-lightbox__nav album-lightbox__nav--prev album-lightbox__nav--bar" data-album-lightbox-prev>
                         <span class="screen-reader-text"><?php echo esc_html($strings['prev']); ?></span>
                         <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </button>
                     <p class="album-lightbox__counter" data-album-lightbox-counter aria-live="polite"></p>
-                    <button type="button" class="album-lightbox__nav album-lightbox__nav--next album-lightbox__nav--bar" data-album-lightbox-next>
+                    <button type="button" class="icon-button album-lightbox__nav album-lightbox__nav--next album-lightbox__nav--bar" data-album-lightbox-next>
                         <span class="screen-reader-text"><?php echo esc_html($strings['next']); ?></span>
                         <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>

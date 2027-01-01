@@ -7,6 +7,7 @@ const root = path.join(__dirname, "..");
 const script = fs.readFileSync(path.join(root, "wp-content/themes/semigallia/assets/js/gallery-album.js"), "utf8");
 const album = fs.readFileSync(path.join(root, "wp-content/themes/semigallia/single-semigallia_album.php"), "utf8");
 const css = fs.readFileSync(path.join(root, "wp-content/themes/semigallia/assets/css/gallery.css"), "utf8");
+const baseCss = fs.readFileSync(path.join(root, "wp-content/themes/semigallia/assets/css/base.css"), "utf8");
 
 let failures = 0;
 
@@ -40,7 +41,17 @@ assertSame(true, script.includes("revealThrough(next)"), "arrow keys can move on
 assertSame(true, script.includes('openPhoto(current - 1, "replace")'), "lightbox arrow keys still reach every album photograph");
 assertSame(true, script.includes('String(index + 1) + " / " + String(photos.length)'), "the lightbox shows a readable photograph counter");
 assertSame(true, album.includes("data-album-lightbox-counter"), "the album template includes the photograph counter");
-assertSame(true, css.includes("--album-lightbox-control: 48px"), "viewer icon buttons keep a 48px interactive area");
+assertSame(true, baseCss.includes("--icon-button-size: 48px"), "shared icon buttons keep a 48px interactive area");
+assertSame(true, baseCss.includes("--icon-button-icon-size: 24px"), "shared icon buttons keep a 24px icon");
+assertSame(true, css.includes("--album-lightbox-control: var(--icon-button-size)"), "viewer controls reuse the shared icon button size");
+assertSame(true, album.includes("icon-button album-lightbox__tool"), "viewer tools use the shared icon button");
+assertSame(true, album.includes("icon-button album-lightbox__nav"), "viewer navigation uses the shared icon button");
+assertSame(false, css.includes("border-radius: 50%"), "viewer controls no longer use circular outlines");
+assertSame(true, css.includes("--album-lightbox-nav-icon: 28px"), "mobile and tablet navigation icons are 28px");
+assertSame(true, css.includes("--album-lightbox-nav-icon: 32px"), "desktop navigation icons are 32px");
+assertSame(true, baseCss.includes("@media (hover: hover)"), "icon button hover applies only on hover-capable devices");
+assertSame(true, baseCss.includes(".icon-button:focus-visible"), "icon buttons keep a visible keyboard focus indicator");
+assertSame(true, css.includes("album-lightbox__icon--zoom-out"), "zoomed photographs still switch to the zoom-out icon");
 assertSame(true, css.includes("--album-lightbox-photo-pad: 0.75rem"), "mobile viewer photographs keep a small padding");
 assertSame(true, css.includes(".album-lightbox__nav--bar"), "mobile viewer navigation sits in the bottom bar");
 assertSame(true, album.includes("data-photo-share"), "the viewer can share the current photograph");
