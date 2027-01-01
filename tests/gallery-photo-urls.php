@@ -162,6 +162,7 @@ $admin_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/
 $album_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/single-semigallia_album.php');
 $album_js = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/assets/js/gallery-album.js');
 $labels_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-labels.php');
+$seo_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/seo-crawl.php');
 
 semigallia_photo_assert_same(true, str_contains($gallery_php, "'_semigallia_gallery_photo_id'"), 'photograph identifiers are stored as attachment metadata');
 semigallia_photo_assert_same(true, str_contains($gallery_php, 'semigallia_gallery_assign_missing_photo_ids'), 'existing photographs receive identifiers through a migration');
@@ -170,7 +171,15 @@ semigallia_photo_assert_same(true, str_contains($admin_php, 'semigallia_gallery_
 semigallia_photo_assert_same(false, str_contains($admin_php, '_semigallia_gallery_photo_id'), 'the administration form does not expose photograph identifiers');
 semigallia_photo_assert_same(true, str_contains($album_php, 'data-photo-id='), 'album photographs expose the public identifier to the lightbox');
 semigallia_photo_assert_same(true, str_contains($gallery_php, 'semigallia_gallery_normalize_photo_query'), 'an invalid photograph query is removed on the album request');
-semigallia_photo_assert_same(false, str_contains($album_php, 'data-photo-share'), 'the album page does not add a photograph share button');
+semigallia_photo_assert_same(true, str_contains($album_php, 'data-photo-share'), 'the photograph viewer adds a photograph share button');
+semigallia_photo_assert_same(true, str_contains($album_php, 'data-album-share'), 'album sharing stays on the album banner');
+semigallia_photo_assert_same(true, str_contains($gallery_php, 'semigallia_gallery_requested_photo_id'), 'album SEO can read a direct photograph query');
+semigallia_photo_assert_same(true, str_contains($gallery_php, "semigallia_album_photo_attachment_id(\$post_id, \$photo_id)"), 'a valid photograph URL can supply sharing metadata');
+semigallia_photo_assert_same(true, str_contains($gallery_php, 'function semigallia_album_requested_photo_attachment_id'), 'invalid photograph identifiers do not become a requested album photograph');
+semigallia_photo_assert_same(true, str_contains($gallery_php, 'esc_url($canonical)'), 'photograph URLs keep the album canonical address');
+semigallia_photo_assert_same(true, str_contains($gallery_php, "semigallia_album_language_url(\$post_id, \$language)"), 'canonical policy stays on the album language URL');
+semigallia_photo_assert_same(true, str_contains($seo_php, "\$robots['noindex'] = true;"), 'a valid photograph URL is not indexed as a duplicate album page');
+semigallia_photo_assert_same(true, str_contains($seo_php, 'semigallia_album_photo_attachment_id($album_id, $photo_id) > 0'), 'only a valid photograph URL is kept out of the index');
 semigallia_photo_assert_same(true, str_contains($album_js, 'history.pushState'), 'opening a photograph updates the URL without a reload');
 semigallia_photo_assert_same(true, str_contains($album_js, 'history.replaceState'), 'photograph navigation replaces the current history entry');
 semigallia_photo_assert_same(true, str_contains($album_js, 'popstate'), 'browser Back and Forward stay tied to the lightbox');
