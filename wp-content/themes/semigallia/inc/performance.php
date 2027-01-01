@@ -89,7 +89,9 @@ function semigallia_hero_image_srcset(int $attachment_id): string
         if (empty($sizes[$size_name]['file']) || empty($sizes[$size_name]['width'])) {
             continue;
         }
-        $src = wp_get_attachment_image_src($attachment_id, $size_name);
+        $src = function_exists('semigallia_hero_variant_image_src')
+            ? semigallia_hero_variant_image_src($attachment_id, $size_name)
+            : wp_get_attachment_image_src($attachment_id, $size_name);
         if (!is_array($src) || empty($src[0]) || empty($src[1])) {
             continue;
         }

@@ -33,3 +33,5 @@ jobs:
         run: php tests/site-footer.php
       - name: Homepage performance checks
         run: php tests/homepage-performance.php
+      - name: Hero WebP compression checks
+        run: php tests/hero-webp-compression.php

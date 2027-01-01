@@ -76,6 +76,7 @@ semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigal
 semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-gallery-cover-720', 720, 540, true)"), 'the 720 pixel album cover size is registered');
 semigallia_perf_assert_same(true, str_contains($images, "SEMIGALLIA_IMAGE_VARIANT_VERSION = '5'"), 'album cover regeneration uses variant version 5');
 semigallia_perf_assert_same(true, str_contains($performance, "empty(\$sizes[\$size_name]['file'])"), 'Hero srcset skips missing registered sizes');
+semigallia_perf_assert_same(true, str_contains($performance, 'semigallia_hero_variant_image_src'), 'Hero srcset uses the optimized Hero candidate helper');
 semigallia_perf_assert_same(true, str_contains($performance, '(min-width: 1100px) 70px, 66px'), 'header logo sizes match the 66 pixel mobile slot');
 semigallia_perf_assert_same(true, str_contains($logo, 'loading="lazy"'), 'the hidden loader logo is lazy-loaded');
 semigallia_perf_assert_same(true, str_contains($images, "semigallia-gallery-lightbox"), 'lightbox images keep the existing 1600 pixel size');
