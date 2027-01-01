@@ -240,8 +240,8 @@ function semigallia_content_defaults(): array
         'gallery_share' => array(
             'label' => __('Gallery share button', 'semigallia'),
             'type' => 'text',
-            'lv' => 'Dalīties ar albumu',
-            'en' => 'Share album',
+            'lv' => 'Dalīties',
+            'en' => 'Share',
         ),
         'gallery_copied' => array(
             'label' => __('Gallery copied notice', 'semigallia'),
@@ -300,8 +300,8 @@ function semigallia_content_defaults(): array
         'gallery_photographer' => array(
             'label' => __('Gallery photographer label', 'semigallia'),
             'type' => 'text',
-            'lv' => 'Fotogrāfs',
-            'en' => 'Photographer',
+            'lv' => 'Foto',
+            'en' => 'Photo',
         ),
         'gallery_loading' => array(
             'label' => __('Gallery photo loading', 'semigallia'),

@@ -33,12 +33,12 @@
 
     function batchSize() {
         if (desktop.matches) {
-            return 9;
+            return 16;
         }
         if (tablet.matches) {
-            return 6;
+            return 12;
         }
-        return 3;
+        return 8;
     }
 
     function fillProgress(shownCount, total) {
@@ -258,6 +258,10 @@
         lightbox.hidden = false;
         document.body.classList.add("album-lightbox-open");
         lightboxImage.alt = photo.dataset.alt || "";
+        const dialog = lightbox.querySelector("[data-album-lightbox-dialog]");
+        if (dialog) {
+            dialog.setAttribute("aria-label", photo.dataset.alt || dialog.getAttribute("aria-label") || "");
+        }
         lightboxImage.removeAttribute("src");
         setLightboxStatus(loadingLabel);
         lightboxImage.onload = function () {
@@ -382,6 +386,15 @@
         }, { passive: true });
     }
 
+    function lightboxFocusable() {
+        if (!lightbox) {
+            return [];
+        }
+        return [...lightbox.querySelectorAll("button")].filter(function (control) {
+            return !control.disabled && control.offsetParent !== null;
+        });
+    }
+
     document.addEventListener("keydown", function (event) {
         if (!lightbox || lightbox.hidden) {
             return;
@@ -392,6 +405,20 @@
             openPhoto(current - 1, "replace");
         } else if (event.key === "ArrowRight") {
             openPhoto(current + 1, "replace");
+        } else if (event.key === "Tab") {
+            const controls = lightboxFocusable();
+            if (controls.length === 0) {
+                return;
+            }
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         }
     });
 

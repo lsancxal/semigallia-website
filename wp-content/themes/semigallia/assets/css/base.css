@@ -147,17 +147,10 @@ a {
 .button .icon--mail,
 .semigallia-toggle__chevron,
 .instagram__icon,
-.album-page__share-icon,
 .error-page__icon {
     width: var(--button-icon-size);
     height: var(--button-icon-size);
     flex: 0 0 auto;
-}
-
-.album-page__back-icon {
-    flex: 0 0 auto;
-    font-size: var(--button-icon-size);
-    line-height: 1;
 }
 
 .skip-link {

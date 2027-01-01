@@ -29,6 +29,10 @@ jobs:
         run: |
           php tests/gallery-photo-urls.php
           node tests/gallery-photo-urls.js
+      - name: Album page checks
+        run: |
+          php tests/album-page.php
+          node tests/album-page.js
       - name: Site footer checks
         run: php tests/site-footer.php
       - name: Homepage performance checks

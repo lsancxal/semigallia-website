@@ -42,10 +42,13 @@ function semigallia_album_meta_box($post): void
     $photographer_url = (string) get_post_meta($post->ID, '_semigallia_album_photographer_url', true);
     $year = semigallia_album_year($post->ID);
     $cover_id = semigallia_album_cover_id($post->ID);
-    $cover_preview = $cover_id ? wp_get_attachment_image_url($cover_id, 'semigallia-gallery-cover-480') : '';
+    $cover_preview = $cover_id ? wp_get_attachment_image_url($cover_id, 'semigallia-album-banner-1280') : '';
     if ($cover_id && !$cover_preview) {
         $cover_preview = wp_get_attachment_image_url($cover_id, 'medium');
     }
+    $focal = semigallia_album_cover_focal($post->ID);
+    $focal_x = $focal[0];
+    $focal_y = $focal[1];
     $photos = semigallia_album_photo_ids($post->ID);
     $order = (int) $post->menu_order;
     ?>
@@ -88,7 +91,7 @@ function semigallia_album_meta_box($post): void
             <label for="semigallia-album-year"><strong>Gads</strong></label><br>
             <input type="text" class="small-text" id="semigallia-album-year" name="semigallia_album_year" value="<?php echo esc_attr($year); ?>" inputmode="numeric" maxlength="4" placeholder="2026">
         </p>
-        <div data-semigallia-media data-semigallia-media-title="Izvēlieties albuma vāka fotogrāfiju" data-semigallia-media-button="Izmantot šo fotogrāfiju">
+        <div data-semigallia-media data-semigallia-media-title="Izvēlieties albuma vāka fotogrāfiju" data-semigallia-media-button="Izmantot šo fotogrāfiju" data-semigallia-media-preview-size="semigallia-album-banner-1280">
             <p>
                 <label for="semigallia-album-cover"><strong>Vāka fotogrāfija</strong></label>
             </p>
@@ -97,9 +100,40 @@ function semigallia_album_meta_box($post): void
                 <button type="button" class="button" data-semigallia-media-select>Izvēlēties vāka fotogrāfiju</button>
                 <button type="button" class="button" data-semigallia-media-remove <?php echo $cover_id ? '' : 'hidden'; ?>>Noņemt vāka fotogrāfiju</button>
             </p>
-            <p class="description">Vāka fotogrāfija ir obligāta, lai albumu publicētu. Vāka noņemšana failu no bibliotēkas neizdzēš.</p>
-            <div class="semigallia-preview-frame semigallia-preview-frame--cover">
-                <img alt="" <?php echo $cover_preview ? 'src="' . esc_url($cover_preview) . '"' : 'hidden'; ?> data-semigallia-media-preview>
+            <p class="description">Vāka fotogrāfija ir obligāta, lai albumu publicētu. Vāka noņemšana failu no bibliotēkas neizdzēš. Albuma lapas josla izmanto šo pašu fotogrāfiju visā platumā.</p>
+            <div class="semigallia-preview-frame semigallia-preview-frame--banner">
+                <img alt="" <?php echo $cover_preview ? 'src="' . esc_url($cover_preview) . '"' : 'hidden'; ?> style="object-position: <?php echo esc_attr($focal_x . '% ' . $focal_y . '%'); ?>;" data-semigallia-media-preview>
+            </div>
+            <div class="semigallia-focal" data-semigallia-focal>
+                <h2>Vāka fokusa punkts</h2>
+                <p class="description" id="semigallia-album-focal-help">Nosaka, kura vāka fotogrāfijas daļa paliek redzama albuma lapas joslā. 50 un 50 ir centrs. Šis iestatījums ir neatkarīgs no Hero sadaļas. Esošajiem albumiem centrs paliek spēkā bez atkārtotas saglabāšanas. Kamēr vāks nav izvēlēts, šis iestatījums neko nemaina.</p>
+                <div class="semigallia-focal-row">
+                    <label for="semigallia-album-focal-x">Horizontāli</label>
+                    <div class="semigallia-focal-controls">
+                        <input type="range" id="semigallia-album-focal-x" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" data-semigallia-focal-x aria-describedby="semigallia-album-focal-help">
+                        <span class="semigallia-focal-value">
+                            <label class="screen-reader-text" for="semigallia-album-focal-x-input">Horizontāli procentos</label>
+                            <input type="number" name="semigallia_album_cover_focal_x" id="semigallia-album-focal-x-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" inputmode="numeric" required data-semigallia-focal-x-input aria-describedby="semigallia-album-focal-help semigallia-album-focal-x-error">
+                            <span class="semigallia-focal-unit" aria-hidden="true">%</span>
+                        </span>
+                    </div>
+                    <p class="semigallia-focal-error" id="semigallia-album-focal-x-error" data-semigallia-focal-x-error hidden></p>
+                </div>
+                <div class="semigallia-focal-row">
+                    <label for="semigallia-album-focal-y">Vertikāli</label>
+                    <div class="semigallia-focal-controls">
+                        <input type="range" id="semigallia-album-focal-y" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" data-semigallia-focal-y aria-describedby="semigallia-album-focal-help">
+                        <span class="semigallia-focal-value">
+                            <label class="screen-reader-text" for="semigallia-album-focal-y-input">Vertikāli procentos</label>
+                            <input type="number" name="semigallia_album_cover_focal_y" id="semigallia-album-focal-y-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" inputmode="numeric" required data-semigallia-focal-y-input aria-describedby="semigallia-album-focal-help semigallia-album-focal-y-error">
+                            <span class="semigallia-focal-unit" aria-hidden="true">%</span>
+                        </span>
+                    </div>
+                    <p class="semigallia-focal-error" id="semigallia-album-focal-y-error" data-semigallia-focal-y-error hidden></p>
+                </div>
+                <p>
+                    <button type="button" class="button" data-semigallia-focal-reset>Atjaunot centru</button>
+                </p>
             </div>
         </div>
         <p>
@@ -326,6 +360,16 @@ function semigallia_save_album(int $post_id, $post): void
         semigallia_store_unsupported_image_notice($cover_id);
     }
     update_post_meta($post_id, '_semigallia_album_cover_id', $cover_id);
+
+    $previous_focal = semigallia_album_cover_focal($post_id);
+    $focal_x = isset($_POST['semigallia_album_cover_focal_x'])
+        ? semigallia_sanitize_hero_focal_value(wp_unslash($_POST['semigallia_album_cover_focal_x']), $previous_focal[0])
+        : $previous_focal[0];
+    $focal_y = isset($_POST['semigallia_album_cover_focal_y'])
+        ? semigallia_sanitize_hero_focal_value(wp_unslash($_POST['semigallia_album_cover_focal_y']), $previous_focal[1])
+        : $previous_focal[1];
+    update_post_meta($post_id, '_semigallia_album_cover_focal_x', $focal_x);
+    update_post_meta($post_id, '_semigallia_album_cover_focal_y', $focal_y);
 
     $photos = array();
     foreach (semigallia_album_posted_photo_ids() as $photo_id) {
