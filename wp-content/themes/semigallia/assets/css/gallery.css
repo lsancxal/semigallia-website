@@ -392,13 +392,14 @@
     --album-lightbox-pad: 1.25rem;
     --album-lightbox-photo-pad: 4.5rem;
     position: fixed;
-    inset: 0;
     top: var(--album-lightbox-admin-offset);
+    right: 0;
+    bottom: 0;
+    left: 0;
     z-index: 40;
     display: flex;
-    width: 100%;
-    height: 100%;
-    height: 100dvh;
+    width: auto;
+    height: auto;
     color: var(--color-text-light);
 }
 
@@ -414,29 +415,6 @@ body.admin-bar .album-lightbox {
     width: 100%;
     height: 100%;
     overflow: hidden;
-}
-
-.album-lightbox__top,
-.album-lightbox__bottom,
-.album-lightbox__nav,
-.album-lightbox__thumbs {
-    transition: opacity 180ms ease, visibility 180ms ease;
-}
-
-.album-lightbox.is-chrome-hidden .album-lightbox__top,
-.album-lightbox.is-chrome-hidden .album-lightbox__bottom,
-.album-lightbox.is-chrome-hidden .album-lightbox__nav,
-.album-lightbox.is-chrome-hidden .album-lightbox__thumbs {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
-
-.album-lightbox.is-chrome-hidden .album-lightbox__top button,
-.album-lightbox.is-chrome-hidden .album-lightbox__bottom button,
-.album-lightbox.is-chrome-hidden .album-lightbox__nav,
-.album-lightbox.is-chrome-hidden .album-lightbox__thumbs button {
-    visibility: hidden;
 }
 
 .album-lightbox__top {
@@ -701,10 +679,9 @@ body.album-lightbox-open {
         right: 0;
         bottom: 0;
         left: 0;
-        width: 100%;
-        height: 100dvh;
+        width: auto;
+        height: auto;
         min-height: 100dvh;
-        max-height: 100dvh;
         padding-top: env(safe-area-inset-top, 0px);
         padding-right: env(safe-area-inset-right, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -757,12 +734,7 @@ body.album-lightbox-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .album-card__link::after,
-    .album-lightbox__top,
-    .album-lightbox__bottom,
-    .album-lightbox__nav,
-    .album-lightbox__thumbs,
-    .album-lightbox__image {
+    .album-card__link::after {
         transition: none;
     }
 }

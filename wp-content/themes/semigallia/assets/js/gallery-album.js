@@ -41,7 +41,6 @@
     let closingFromHistory = false;
     let deferGridImages = page.dataset.directPhoto === "1";
     let thumbsBuilt = false;
-    let chromeTimer = 0;
     let lastLightboxFocus = null;
     let scale = 1;
     let panX = 0;
@@ -351,26 +350,6 @@
         applyTransform();
     }
 
-    function showChrome() {
-        if (!lightbox) {
-            return;
-        }
-        lightbox.classList.remove("is-chrome-hidden");
-        window.clearTimeout(chromeTimer);
-        if (lightboxRetry && !lightboxRetry.hidden) {
-            return;
-        }
-        chromeTimer = window.setTimeout(function () {
-            if (!lightboxIsOpen() || (lightboxRetry && !lightboxRetry.hidden)) {
-                return;
-            }
-            if (lightbox.contains(document.activeElement) && document.activeElement !== lightboxImage) {
-                return;
-            }
-            lightbox.classList.add("is-chrome-hidden");
-        }, 2800);
-    }
-
     function thumbsShouldShow() {
         return desktop.matches;
     }
@@ -558,7 +537,6 @@
         }
         resetZoom();
         setRetryVisible(false);
-        showChrome();
         syncThumbs();
 
         if (!photo.dataset.full) {
@@ -608,7 +586,6 @@
             settled = true;
             setLightboxStatus(errorLabel);
             setRetryVisible(true);
-            showChrome();
         };
         pending.src = photo.dataset.full;
         if (pending.complete && pending.naturalWidth > 0) {
@@ -644,9 +621,8 @@
         const wasOpen = !lightbox.hidden;
         lightbox.hidden = true;
         document.body.classList.remove("album-lightbox-open");
-        lightbox.classList.remove("is-chrome-hidden", "is-zoomed", "is-panning");
+        lightbox.classList.remove("is-zoomed", "is-panning");
         disconnectThumbObserver();
-        window.clearTimeout(chromeTimer);
         lightboxImage.removeAttribute("src");
         lightboxImage.removeAttribute("srcset");
         resetZoom();
@@ -750,7 +726,6 @@
         if (zoomButton) {
             zoomButton.addEventListener("click", function () {
                 setZoom(scale > 1.01 ? 1 : 2);
-                showChrome();
             });
         }
         if (lightboxRetry) {
@@ -766,9 +741,6 @@
                 shareUrl(url, title, photoShareStatus, photoShareButton.dataset.copiedLabel || "");
             });
         }
-        lightbox.addEventListener("pointermove", showChrome);
-        lightbox.addEventListener("focusin", showChrome);
-
         if (lightboxStage) {
             lightboxStage.addEventListener("pointerdown", function (event) {
                 lightboxStage.setPointerCapture(event.pointerId);
@@ -784,7 +756,6 @@
                     pinchStart = pointerDistance();
                     pinchScale = scale;
                 }
-                showChrome();
             });
             lightboxStage.addEventListener("pointermove", function (event) {
                 if (!pointers.has(event.pointerId)) {
@@ -812,16 +783,19 @@
                     lightbox.classList.add("is-panning");
                 }
             });
-            function endPointer(event) {
+            function releasePointer(event) {
                 if (!pointers.has(event.pointerId)) {
-                    return;
+                    return false;
                 }
                 pointers.delete(event.pointerId);
                 lightbox.classList.remove("is-panning");
                 if (pointers.size < 2) {
                     pinchStart = 0;
                 }
-                if (pointers.size > 0) {
+                return pointers.size === 0;
+            }
+            function endPointer(event) {
+                if (!releasePointer(event)) {
                     return;
                 }
                 const dx = event.clientX - swipeStartX;
@@ -837,23 +811,21 @@
                         lastTap = 0;
                     } else {
                         lastTap = now;
-                        if (lightbox.classList.contains("is-chrome-hidden")) {
-                            showChrome();
-                        } else if (event.target === lightboxImage || event.target === lightboxStage) {
-                            lightbox.classList.add("is-chrome-hidden");
-                        }
                     }
                 }
             }
+            function cancelPointer(event) {
+                releasePointer(event);
+                lastTap = 0;
+            }
             lightboxStage.addEventListener("pointerup", endPointer);
-            lightboxStage.addEventListener("pointercancel", endPointer);
+            lightboxStage.addEventListener("pointercancel", cancelPointer);
             lightboxStage.addEventListener("wheel", function (event) {
                 if (!event.ctrlKey && Math.abs(event.deltaY) < 1) {
                     return;
                 }
                 event.preventDefault();
                 setZoom(scale + (event.deltaY < 0 ? 0.2 : -0.2));
-                showChrome();
             }, { passive: false });
         }
     }
@@ -919,7 +891,6 @@
             photos[next].focus();
             return;
         }
-        showChrome();
         if (event.key === "Escape") {
             closeLightbox();
         } else if (event.key === "ArrowLeft") {

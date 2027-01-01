@@ -195,9 +195,17 @@ semigallia_album_assert_same(false, str_contains($album_js, 'Math.abs(index - cu
 semigallia_album_assert_same(true, str_contains($album_js, 'IntersectionObserver'), 'desktop filmstrip loading uses IntersectionObserver');
 semigallia_album_assert_same(true, str_contains($album_js, 'root: lightboxThumbs'), 'the filmstrip observer uses the strip as its root');
 semigallia_album_assert_same(true, str_contains($album_css, 'justify-content: safe center'), 'a short desktop filmstrip is centered without clipping overflow');
-semigallia_album_assert_same(true, str_contains($album_css, 'height: 100dvh'), 'the viewer uses dynamic viewport height');
+semigallia_album_assert_same(true, str_contains($album_css, 'bottom: 0'), 'the viewer is constrained to the bottom of the viewport');
+semigallia_album_assert_same(true, str_contains($album_css, 'height: auto'), 'the viewer height follows its top and bottom edges');
+semigallia_album_assert_same(true, str_contains($album_css, 'min-height: 100dvh'), 'the mobile viewer still uses dynamic viewport height');
+semigallia_album_assert_same(false, (bool) preg_match('/(^|\n)\s*height: 100dvh;/', $album_css), 'the viewer no longer combines a top offset with unrestricted 100dvh');
 semigallia_album_assert_same(true, str_contains($album_css, 'safe-area-inset-top'), 'the mobile viewer respects safe areas');
 semigallia_album_assert_same(false, str_contains($album_css, 'album-lightbox__thumbs-toggle'), 'obsolete thumbnail toggle styles are gone');
+semigallia_album_assert_same(false, str_contains($album_js, 'is-chrome-hidden'), 'viewer controls stay visible');
+semigallia_album_assert_same(false, str_contains($album_js, 'showChrome'), 'control hiding helpers are gone');
+semigallia_album_assert_same(false, str_contains($album_css, 'is-chrome-hidden'), 'control hiding styles are gone');
+semigallia_album_assert_same(true, str_contains($album_js, 'addEventListener("pointercancel", cancelPointer)'), 'a cancelled gesture does not navigate or zoom');
+semigallia_album_assert_same(false, str_contains($album_php, 'data-album-lightbox-chrome'), 'unused chrome hiding attributes are gone');
 semigallia_album_assert_same(
     array(
         'semigallia-gallery-preview-320',
