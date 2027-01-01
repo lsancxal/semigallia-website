@@ -50,12 +50,20 @@ function apply_filters($hook, $value, ...$args)
 }
 
 $semigallia_current_hero_id = 42;
+$semigallia_album_cover_ids = array();
 
 function semigallia_hero_image_id(): int
 {
     global $semigallia_current_hero_id;
 
     return (int) $semigallia_current_hero_id;
+}
+
+function semigallia_is_album_cover_image(int $attachment_id): bool
+{
+    global $semigallia_album_cover_ids;
+
+    return isset($semigallia_album_cover_ids[$attachment_id]);
 }
 
 $semigallia_hero_meta = array();
@@ -151,6 +159,26 @@ semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_hero_we
 semigallia_hero_webp_assert_same(true, str_contains($images, '12 * HOUR_IN_SECONDS'), 'the failure cooldown stays 12 hours');
 semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_webp_meets_size_threshold'), 'the 5 percent WebP threshold stays in place');
 semigallia_hero_webp_assert_same(false, str_contains($images, "SEMIGALLIA_IMAGE_VARIANT_VERSION = '6'"), 'unrelated media are not forced through a new global variant version');
+semigallia_hero_webp_assert_same(82, semigallia_album_banner_webp_quality_for_width(480), 'the 480 pixel album banner keeps quality 82 because that file can be shared with previews');
+semigallia_hero_webp_assert_same(75, semigallia_album_banner_webp_quality_for_width(768), 'the 768 pixel album banner reuses the Hero quality of 75');
+semigallia_hero_webp_assert_same(80, semigallia_album_banner_webp_quality_for_width(1280), 'the 1280 pixel album banner reuses the Hero quality of 80');
+semigallia_hero_webp_assert_same(82, semigallia_album_banner_webp_quality_for_width(1920), 'the 1920 pixel album banner keeps desktop quality 82');
+$semigallia_album_cover_ids[99] = true;
+semigallia_hero_webp_assert_same(75, semigallia_variant_webp_quality(99, 768), 'an album cover uses banner quality 75 for the 768 pixel width');
+semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(99, 480), 'an album cover keeps quality 82 for the shared 480 pixel width');
+semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(7, 768), 'a non-cover 768 pixel file still keeps quality 82');
+semigallia_hero_webp_assert_same(
+    '1:480q82,768q75,1280q80,1920q82',
+    semigallia_album_banner_variant_version(),
+    'the album banner encoding version records each banner quality'
+);
+semigallia_hero_webp_assert_same(false, semigallia_album_banner_encoding_is_current(99), 'an album cover without the banner encoding stamp is outdated');
+semigallia_store_album_banner_variant_version(99);
+semigallia_hero_webp_assert_same(true, semigallia_album_banner_encoding_is_current(99), 'storing the album banner encoding stamp marks the cover current');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'function semigallia_optimized_size_image_src'), 'Hero and gallery candidates share one optimized size helper');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'function semigallia_prefer_valid_optimized_webp'), 'Hero and gallery WebP preference share one helper');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_variant_rebuild_active'), 'album banner rebuilds reuse the shared rebuild flag path');
+semigallia_hero_webp_assert_same(true, str_contains($images, 'semigallia_pending_gallery_attachment_ids'), 'existing album covers and gallery photographs can enter the admin optimization queue');
 
 if ($semigallia_failures > 0) {
     fwrite(STDERR, $semigallia_failures . " check(s) failed.\n");

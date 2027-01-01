@@ -14,6 +14,7 @@ if (!defined('ABSPATH')) {
 
 const SEMIGALLIA_IMAGE_VARIANT_VERSION = '5';
 const SEMIGALLIA_HERO_VARIANT_META = '_semigallia_hero_variants';
+const SEMIGALLIA_ALBUM_BANNER_VARIANT_META = '_semigallia_album_banner_variants';
 const SEMIGALLIA_IMAGE_OUTCOME_META = '_semigallia_image_outcomes';
 const SEMIGALLIA_IMAGE_ERROR_META = '_semigallia_image_error';
 const SEMIGALLIA_IMAGE_SOURCE_META = '_semigallia_image_source';
@@ -691,6 +692,7 @@ function semigallia_register_image_sizes(): void
     add_image_size('semigallia-gallery-cover-720', 720, 540, true);
     add_image_size('semigallia-gallery-cover-800', 800, 600, true);
     add_image_size('semigallia-gallery-preview-320', 320, 0, false);
+    add_image_size('semigallia-gallery-preview-384', 384, 0, false);
     add_image_size('semigallia-gallery-preview-480', 480, 0, false);
     add_image_size('semigallia-gallery-preview-960', 960, 0, false);
     add_image_size('semigallia-gallery-lightbox', 1600, 0, false);
@@ -868,7 +870,82 @@ function semigallia_store_hero_variant_version(int $attachment_id): void
 }
 
 /**
- * Quality for one generated file. Hero widths use the Hero map. Other images stay at 82.
+ * Album-banner WebP quality. The 480 file can be shared with gallery previews
+ * and lightbox candidates, so it stays at 82. Wider banner files reuse the
+ * existing Hero quality profile.
+ *
+ * @return array<int, int>
+ */
+function semigallia_album_banner_webp_quality_map(): array
+{
+    return array(
+        480 => 82,
+        768 => semigallia_hero_webp_quality_for_width(768),
+        1280 => semigallia_hero_webp_quality_for_width(1280),
+        1920 => semigallia_hero_webp_quality_for_width(1920),
+    );
+}
+
+/**
+ * Lossy WebP quality for one album-banner width. 1–100.
+ */
+function semigallia_album_banner_webp_quality_for_width(int $width): int
+{
+    $map = semigallia_album_banner_webp_quality_map();
+    $quality = $map[$width] ?? semigallia_webp_quality();
+    $quality = (int) apply_filters('semigallia_album_banner_webp_quality', $quality, $width);
+
+    return max(1, min(100, $quality));
+}
+
+/**
+ * Encoding fingerprint for album-banner variants.
+ */
+function semigallia_album_banner_variant_version(): string
+{
+    $parts = array();
+    foreach (semigallia_album_banner_variant_widths() as $width) {
+        $parts[] = $width . 'q' . semigallia_album_banner_webp_quality_for_width($width);
+    }
+
+    return '1:' . implode(',', $parts);
+}
+
+/**
+ * Widths the album banner actually uses.
+ *
+ * @return array<int, int>
+ */
+function semigallia_album_banner_variant_widths(): array
+{
+    return array(480, 768, 1280, 1920);
+}
+
+/**
+ * Whether the stored album-banner encoding matches the current settings.
+ */
+function semigallia_album_banner_encoding_is_current(int $attachment_id): bool
+{
+    if ($attachment_id <= 0) {
+        return false;
+    }
+
+    return (string) get_post_meta($attachment_id, SEMIGALLIA_ALBUM_BANNER_VARIANT_META, true) === semigallia_album_banner_variant_version();
+}
+
+/**
+ * Remember that the current album cover uses the current banner encoding.
+ */
+function semigallia_store_album_banner_variant_version(int $attachment_id): void
+{
+    if ($attachment_id > 0) {
+        update_post_meta($attachment_id, SEMIGALLIA_ALBUM_BANNER_VARIANT_META, semigallia_album_banner_variant_version());
+    }
+}
+
+/**
+ * Quality for one generated file. Hero and album-banner widths use their maps.
+ * Other images stay at 82.
  */
 function semigallia_variant_webp_quality(int $attachment_id, int $width): int
 {
@@ -879,6 +956,15 @@ function semigallia_variant_webp_quality(int $attachment_id, int $width): int
 
     if ($hero_width && ($current_hero || semigallia_hero_rebuild_flag())) {
         return semigallia_hero_webp_quality_for_width($width);
+    }
+
+    $banner_width = in_array($width, semigallia_album_banner_variant_widths(), true);
+    $album_cover = $attachment_id > 0
+        && function_exists('semigallia_is_album_cover_image')
+        && semigallia_is_album_cover_image($attachment_id);
+
+    if ($banner_width && ($album_cover || semigallia_album_banner_rebuild_flag())) {
+        return semigallia_album_banner_webp_quality_for_width($width);
     }
 
     return semigallia_webp_quality();
@@ -898,11 +984,32 @@ function semigallia_hero_rebuild_flag(?bool $set = null): bool
 }
 
 /**
- * During a Hero rebuild, encode from the JPEG or PNG sibling instead of reusing an older WebP.
+ * Album-banner rebuilds replace existing banner files. Ordinary optimization reuses them.
+ */
+function semigallia_album_banner_rebuild_flag(?bool $set = null): bool
+{
+    static $flag = false;
+    if ($set !== null) {
+        $flag = $set;
+    }
+
+    return $flag;
+}
+
+/**
+ * Whether a Hero or album-banner rebuild is replacing existing variants.
+ */
+function semigallia_variant_rebuild_active(): bool
+{
+    return semigallia_hero_rebuild_flag() || semigallia_album_banner_rebuild_flag();
+}
+
+/**
+ * During a Hero or album-banner rebuild, encode from the JPEG or PNG sibling instead of reusing an older WebP.
  */
 function semigallia_hero_rebuild_raster_sibling(string $path): string
 {
-    if (!semigallia_hero_rebuild_flag() || $path === '') {
+    if (!semigallia_variant_rebuild_active() || $path === '') {
         return '';
     }
 
@@ -1102,7 +1209,7 @@ function semigallia_write_webp_variant(string $path, int $attachment_id = 0): ar
     $base_quality = semigallia_variant_webp_quality($attachment_id, (int) $source_status['width']);
     $quality = $transparent ? max($base_quality, 90) : $base_quality;
     $editor->set_quality($quality);
-    $replace_existing = semigallia_hero_rebuild_flag();
+    $replace_existing = semigallia_variant_rebuild_active();
     $final_target = substr($path, 0, -strlen($extension)) . 'webp';
     $target = $replace_existing ? $final_target . '.rebuild.webp' : $final_target;
     $target_context = array_merge(
@@ -1399,7 +1506,7 @@ function semigallia_convert_subsizes_to_webp(array $metadata, int $attachment_id
 
             if (!is_file($path)) {
                 $replacement = preg_replace('/\.(jpe?g|png)$/i', '.webp', $path);
-                if (!semigallia_hero_rebuild_flag() && is_string($replacement) && semigallia_image_file_status($replacement)['valid']) {
+                if (!semigallia_variant_rebuild_active() && is_string($replacement) && semigallia_image_file_status($replacement)['valid']) {
                     $result = semigallia_image_optimization_result('webp', $replacement, 'reuse_existing');
                     $results[$size['file']] = $result;
                     $metadata['sizes'][$name] = semigallia_apply_optimization_result_to_size($size, $result);
@@ -1478,6 +1585,7 @@ function semigallia_convert_subsizes_to_webp(array $metadata, int $attachment_id
     $metadata = semigallia_preserve_original_image_metadata($metadata, $attachment_id);
     semigallia_save_image_outcomes($attachment_id, $outcomes);
     $metadata = semigallia_prefer_valid_hero_webp($metadata, $attachment_id);
+    $metadata = semigallia_prefer_valid_gallery_webp($metadata, $attachment_id);
     if ($failed) {
         update_post_meta($attachment_id, '_semigallia_conversion_failed', '1');
     } else {
@@ -1643,14 +1751,15 @@ function semigallia_ensure_hero_full_sizes(array $metadata, int $attachment_id, 
 }
 
 /**
- * Point a Hero size at a valid WebP sibling when that file meets the 5% rule.
+ * Point named sizes at a valid WebP sibling when that file meets the 5% rule.
  *
  * @param array<string, mixed> $metadata
+ * @param string[] $size_names
  * @return array<string, mixed>
  */
-function semigallia_prefer_valid_hero_webp(array $metadata, int $attachment_id): array
+function semigallia_prefer_valid_optimized_webp(array $metadata, int $attachment_id, array $size_names, string $log_stage): array
 {
-    if ($attachment_id <= 0 || $attachment_id !== semigallia_hero_image_id()) {
+    if ($attachment_id <= 0 || $size_names === array()) {
         return $metadata;
     }
 
@@ -1667,8 +1776,10 @@ function semigallia_prefer_valid_hero_webp(array $metadata, int $attachment_id):
     $outcomes = semigallia_image_outcomes($attachment_id);
     $changed = false;
 
-    foreach (semigallia_hero_variant_widths() as $target) {
-        $size_name = 'semigallia-hero-' . $target;
+    foreach ($size_names as $size_name) {
+        if (!is_string($size_name) || $size_name === '') {
+            continue;
+        }
         $size = $metadata['sizes'][$size_name] ?? null;
         if (!is_array($size) || empty($size['file']) || !is_string($size['file'])) {
             continue;
@@ -1718,7 +1829,7 @@ function semigallia_prefer_valid_hero_webp(array $metadata, int $attachment_id):
         $outcomes[(string) $result['file']] = $result;
         $changed = true;
         semigallia_image_log(
-            'prefer_valid_hero_webp.selected',
+            $log_stage,
             array_merge(
                 array(
                     'attachment_id' => $attachment_id,
@@ -1737,12 +1848,81 @@ function semigallia_prefer_valid_hero_webp(array $metadata, int $attachment_id):
 }
 
 /**
- * Public URL and dimensions for one registered Hero size.
- * A valid WebP sibling is used when it meets the 5% rule.
+ * Point a Hero size at a valid WebP sibling when that file meets the 5% rule.
+ *
+ * @param array<string, mixed> $metadata
+ * @return array<string, mixed>
+ */
+function semigallia_prefer_valid_hero_webp(array $metadata, int $attachment_id): array
+{
+    if ($attachment_id <= 0 || $attachment_id !== semigallia_hero_image_id()) {
+        return $metadata;
+    }
+
+    $size_names = array();
+    foreach (semigallia_hero_variant_widths() as $target) {
+        $size_names[] = 'semigallia-hero-' . $target;
+    }
+
+    return semigallia_prefer_valid_optimized_webp($metadata, $attachment_id, $size_names, 'prefer_valid_hero_webp.selected');
+}
+
+/**
+ * Gallery size names that public album pages may request.
+ *
+ * @return string[]
+ */
+function semigallia_gallery_optimized_size_names(): array
+{
+    $names = array(
+        'semigallia-gallery-cover-360',
+        'semigallia-gallery-cover-480',
+        'semigallia-gallery-cover-720',
+        'semigallia-gallery-cover-800',
+        'semigallia-gallery-preview-320',
+        'semigallia-gallery-preview-384',
+        'semigallia-gallery-preview-480',
+        'semigallia-gallery-preview-960',
+        'semigallia-gallery-lightbox',
+        'medium_large',
+        'semigallia-album-banner-480',
+        'semigallia-album-banner-768',
+        'semigallia-album-banner-1280',
+        'semigallia-album-banner-1920',
+    );
+
+    return $names;
+}
+
+/**
+ * Point gallery and album-banner sizes at a valid WebP sibling when it meets the 5% rule.
+ *
+ * @param array<string, mixed> $metadata
+ * @return array<string, mixed>
+ */
+function semigallia_prefer_valid_gallery_webp(array $metadata, int $attachment_id): array
+{
+    $gallery_image = function_exists('semigallia_is_gallery_image') && semigallia_is_gallery_image($attachment_id);
+    $album_cover = function_exists('semigallia_is_album_cover_image') && semigallia_is_album_cover_image($attachment_id);
+    if ($attachment_id <= 0 || (!$gallery_image && !$album_cover)) {
+        return $metadata;
+    }
+
+    return semigallia_prefer_valid_optimized_webp(
+        $metadata,
+        $attachment_id,
+        semigallia_gallery_optimized_size_names(),
+        'prefer_valid_gallery_webp.selected'
+    );
+}
+
+/**
+ * Public URL and dimensions for one registered size.
+ * A valid WebP sibling is used when it meets the 5% rule. Missing files are skipped.
  *
  * @return array{0: string, 1: int, 2: int}|false
  */
-function semigallia_hero_variant_image_src(int $attachment_id, string $size_name)
+function semigallia_optimized_size_image_src(int $attachment_id, string $size_name)
 {
     if ($attachment_id <= 0 || $size_name === '') {
         return false;
@@ -1792,6 +1972,17 @@ function semigallia_hero_variant_image_src(int $attachment_id, string $size_name
     }
 
     return array($url, (int) $chosen_status['width'], (int) $chosen_status['height']);
+}
+
+/**
+ * Public URL and dimensions for one registered Hero size.
+ * A valid WebP sibling is used when it meets the 5% rule.
+ *
+ * @return array{0: string, 1: int, 2: int}|false
+ */
+function semigallia_hero_variant_image_src(int $attachment_id, string $size_name)
+{
+    return semigallia_optimized_size_image_src($attachment_id, $size_name);
 }
 
 /**
@@ -1921,6 +2112,7 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
             $sizes['semigallia-gallery-cover-720'],
             $sizes['semigallia-gallery-cover-800'],
             $sizes['semigallia-gallery-preview-320'],
+            $sizes['semigallia-gallery-preview-384'],
             $sizes['semigallia-gallery-preview-480'],
             $sizes['semigallia-gallery-preview-960'],
             $sizes['semigallia-gallery-lightbox']
@@ -2106,6 +2298,7 @@ function semigallia_optimize_attachment(int $attachment_id): bool
         delete_post_meta($attachment_id, SEMIGALLIA_IMAGE_OUTCOME_META);
         delete_post_meta($attachment_id, '_semigallia_variants');
         delete_post_meta($attachment_id, SEMIGALLIA_HERO_VARIANT_META);
+        delete_post_meta($attachment_id, SEMIGALLIA_ALBUM_BANNER_VARIANT_META);
     }
 
     $source_status = semigallia_image_file_status($file);
@@ -2142,6 +2335,20 @@ function semigallia_optimize_attachment(int $attachment_id): bool
         && !semigallia_hero_encoding_is_current($attachment_id)
     ) {
         return semigallia_rebuild_hero_variants($attachment_id);
+    }
+
+    if (
+        function_exists('semigallia_is_album_cover_image')
+        && semigallia_is_album_cover_image($attachment_id)
+        && !semigallia_album_banner_encoding_is_current($attachment_id)
+        && !semigallia_rebuild_album_banner_variants($attachment_id)
+    ) {
+        return false;
+    }
+
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    if (!is_array($metadata)) {
+        return false;
     }
 
     $stored = $metadata;
@@ -2191,6 +2398,9 @@ function semigallia_optimize_attachment(int $attachment_id): bool
     update_post_meta($attachment_id, '_semigallia_variants', SEMIGALLIA_IMAGE_VARIANT_VERSION);
     if (function_exists('semigallia_hero_image_id') && $attachment_id === semigallia_hero_image_id()) {
         semigallia_store_hero_variant_version($attachment_id);
+    }
+    if (function_exists('semigallia_is_album_cover_image') && semigallia_is_album_cover_image($attachment_id)) {
+        semigallia_store_album_banner_variant_version($attachment_id);
     }
     semigallia_store_image_source_fingerprint($attachment_id);
     delete_post_meta($attachment_id, SEMIGALLIA_IMAGE_ERROR_META);
@@ -2931,6 +3141,7 @@ function semigallia_prepare_hero_image(int $attachment_id, bool $explicit = fals
         delete_post_meta($attachment_id, SEMIGALLIA_IMAGE_OUTCOME_META);
         delete_post_meta($attachment_id, '_semigallia_variants');
         delete_post_meta($attachment_id, SEMIGALLIA_HERO_VARIANT_META);
+        delete_post_meta($attachment_id, SEMIGALLIA_ALBUM_BANNER_VARIANT_META);
     }
 
     if (semigallia_hero_variants_ready($attachment_id)) {
@@ -3089,6 +3300,423 @@ function semigallia_prepare_hero_image(int $attachment_id, bool $explicit = fals
 }
 
 /**
+ * Whether WordPress skips this album-banner width because the source is already that size.
+ *
+ * @param array<string, mixed> $metadata
+ */
+function semigallia_album_banner_width_uses_full_size(array $metadata, int $target): bool
+{
+    return semigallia_hero_width_uses_full_size($metadata, $target);
+}
+
+/**
+ * Confirm rebuilt album-banner sizes keep the previous width, height, and aspect ratio.
+ *
+ * @param array<string, mixed> $previous
+ */
+function semigallia_album_banner_rebuild_geometry_matches(int $attachment_id, array $previous): bool
+{
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    if (!is_array($metadata)) {
+        return false;
+    }
+
+    $full = wp_get_attachment_image_src($attachment_id, 'full');
+    $width = isset($metadata['width']) ? (int) $metadata['width'] : 0;
+
+    foreach (semigallia_album_banner_variant_widths() as $target) {
+        if ($width > 0 && $width < $target) {
+            continue;
+        }
+
+        $size_name = 'semigallia-album-banner-' . $target;
+        $size = $metadata['sizes'][$size_name] ?? null;
+        if (!is_array($size)) {
+            return false;
+        }
+
+        $src = wp_get_attachment_image_src($attachment_id, $size_name);
+        if (!semigallia_image_src_is_uncropped($src, $full)) {
+            return false;
+        }
+
+        $previous_size = isset($previous['sizes'][$size_name]) && is_array($previous['sizes'][$size_name])
+            ? $previous['sizes'][$size_name]
+            : array();
+        $previous_width = isset($previous_size['width']) ? (int) $previous_size['width'] : 0;
+        $previous_height = isset($previous_size['height']) ? (int) $previous_size['height'] : 0;
+        $current_width = isset($size['width']) ? (int) $size['width'] : 0;
+        $current_height = isset($size['height']) ? (int) $size['height'] : 0;
+        if ($previous_width > 0 && $previous_height > 0 && ($current_width !== $previous_width || $current_height !== $previous_height)) {
+            return false;
+        }
+        if ($current_width !== $target && !semigallia_album_banner_width_uses_full_size($metadata, $target)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * Resize a WebP original into album-banner sizes at the banner quality. The original file is not rewritten.
+ *
+ * @param array<string, mixed> $metadata
+ * @return array<string, mixed>
+ */
+function semigallia_reencode_album_banner_webp_sizes_from_original(array $metadata, int $attachment_id, string $source): array
+{
+    $source_status = semigallia_image_file_status($source);
+    if (($source_status['mime'] ?? '') !== 'image/webp') {
+        return $metadata;
+    }
+
+    $attached = get_attached_file($attachment_id);
+    if (!is_string($attached) || $attached === '') {
+        return $metadata;
+    }
+
+    $directory = dirname($attached);
+    $width = isset($metadata['width']) ? (int) $metadata['width'] : 0;
+    if (!isset($metadata['sizes']) || !is_array($metadata['sizes'])) {
+        $metadata['sizes'] = array();
+    }
+
+    foreach (semigallia_album_banner_variant_widths() as $target) {
+        if ($width > 0 && $width < $target) {
+            continue;
+        }
+        if (semigallia_album_banner_width_uses_full_size($metadata, $target)) {
+            continue;
+        }
+
+        $size_name = 'semigallia-album-banner-' . $target;
+        $editor = wp_get_image_editor($source);
+        if (is_wp_error($editor)) {
+            continue;
+        }
+        $resized = $editor->resize($target, 0, false);
+        if (is_wp_error($resized)) {
+            continue;
+        }
+
+        $editor->set_quality(semigallia_album_banner_webp_quality_for_width($target));
+        $current_file = isset($metadata['sizes'][$size_name]['file']) && is_string($metadata['sizes'][$size_name]['file'])
+            ? $metadata['sizes'][$size_name]['file']
+            : '';
+        $final = $current_file !== '' ? $directory . '/' . preg_replace('/\.(jpe?g|png|webp)$/i', '.webp', $current_file) : '';
+        if (!is_string($final) || $final === '') {
+            $final = $directory . '/' . preg_replace('/\.[^.]+$/', '', basename($attached)) . '-' . $target . 'x0.webp';
+        }
+        $temp = $final . '.rebuild.webp';
+        if (is_file($temp)) {
+            unlink($temp);
+        }
+        $saved = $editor->save($temp, 'image/webp');
+        $status = is_file($temp) ? semigallia_image_file_status($temp) : array('valid' => false);
+        if (is_wp_error($saved) || empty($status['valid']) || ($status['mime'] ?? '') !== 'image/webp') {
+            if (is_file($temp)) {
+                unlink($temp);
+            }
+            continue;
+        }
+        if ((int) $status['width'] !== $target) {
+            unlink($temp);
+            continue;
+        }
+        if (is_file($final) && realpath($final) !== realpath($source) && realpath($final) !== realpath($attached)) {
+            unlink($final);
+        }
+        if (!rename($temp, $final)) {
+            if (is_file($temp)) {
+                unlink($temp);
+            }
+            continue;
+        }
+
+        $metadata['sizes'][$size_name] = array(
+            'file' => basename($final),
+            'width' => (int) $status['width'],
+            'height' => (int) $status['height'],
+            'mime-type' => 'image/webp',
+            'filesize' => (int) $status['filesize'],
+        );
+    }
+
+    return $metadata;
+}
+
+/**
+ * Whether a generated size file is also used by a non-banner size.
+ *
+ * @param array<string, mixed> $sizes
+ */
+function semigallia_album_banner_size_file_is_shared(array $sizes, string $size_name, string $size_file): bool
+{
+    if ($size_file === '') {
+        return false;
+    }
+
+    foreach ($sizes as $name => $size) {
+        if ($name !== $size_name && isset($size['file']) && (string) $size['file'] === $size_file) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Delete generated album-banner files so they can be recreated from the raster source.
+ *
+ * @param array<string, mixed> $metadata
+ */
+function semigallia_delete_album_banner_variant_files(int $attachment_id, array $metadata, string $source): void
+{
+    $attached = get_attached_file($attachment_id);
+    if (!is_string($attached) || $attached === '') {
+        return;
+    }
+
+    $directory = dirname($attached);
+    $protected = array();
+    if ($source !== '' && is_file($source)) {
+        $protected[] = realpath($source);
+    }
+    $protected[] = realpath($attached);
+    if (function_exists('wp_get_original_image_path')) {
+        $original = wp_get_original_image_path($attachment_id);
+        if (is_string($original) && is_file($original)) {
+            $protected[] = realpath($original);
+        }
+    }
+
+    $sizes = isset($metadata['sizes']) && is_array($metadata['sizes']) ? $metadata['sizes'] : array();
+    foreach (semigallia_album_banner_variant_widths() as $target) {
+        $size_name = 'semigallia-album-banner-' . $target;
+        $size_file = isset($sizes[$size_name]['file']) && is_string($sizes[$size_name]['file']) ? $sizes[$size_name]['file'] : '';
+        if ($size_file === '') {
+            continue;
+        }
+        if (
+            semigallia_album_banner_size_file_is_shared($sizes, $size_name, $size_file)
+            && semigallia_album_banner_webp_quality_for_width($target) === semigallia_webp_quality()
+        ) {
+            continue;
+        }
+
+        $path = $directory . '/' . $size_file;
+        $candidates = array($path);
+        $jpeg = preg_replace('/\.webp$/i', '.jpg', $path);
+        $png = preg_replace('/\.webp$/i', '.png', $path);
+        $webp = preg_replace('/\.(jpe?g|png)$/i', '.webp', $path);
+        if (is_string($jpeg)) {
+            $candidates[] = $jpeg;
+        }
+        if (is_string($png)) {
+            $candidates[] = $png;
+        }
+        if (is_string($webp)) {
+            $candidates[] = $webp;
+        }
+
+        foreach (array_unique($candidates) as $candidate) {
+            $real = is_file($candidate) ? realpath($candidate) : false;
+            if ($real !== false && in_array($real, $protected, true)) {
+                continue;
+            }
+            if (is_file($candidate)) {
+                unlink($candidate);
+            }
+        }
+    }
+}
+
+/**
+ * Rebuild album-banner variants from the original upload. Old files stay if the rebuild fails.
+ */
+function semigallia_rebuild_album_banner_variants(int $attachment_id): bool
+{
+    $context = array_merge(
+        semigallia_image_attachment_context($attachment_id),
+        array(
+            'album_banner_regeneration' => true,
+            'album_banner_encoding' => (string) get_post_meta($attachment_id, SEMIGALLIA_ALBUM_BANNER_VARIANT_META, true),
+        )
+    );
+    semigallia_image_log('rebuild_album_banner_variants.start', $context);
+
+    $previous = wp_get_attachment_metadata($attachment_id);
+    $source = semigallia_hero_raster_source_path($attachment_id);
+    if ($source === '' || !is_file($source)) {
+        semigallia_store_image_error(
+            $attachment_id,
+            array(
+                'kind' => 'optimize',
+                'code' => 'missing_source',
+                'detail' => 'The original album cover upload is missing.',
+            )
+        );
+
+        return false;
+    }
+
+    $backup = semigallia_backup_attachment_image_files($attachment_id);
+    if ($backup === false) {
+        semigallia_store_image_error(
+            $attachment_id,
+            array(
+                'kind' => 'optimize',
+                'code' => 'permission',
+                'detail' => 'The current album cover files could not be backed up.',
+            )
+        );
+
+        return false;
+    }
+
+    semigallia_album_banner_rebuild_flag(true);
+    $failed = false;
+
+    try {
+        if (is_array($previous)) {
+            semigallia_delete_album_banner_variant_files($attachment_id, $previous, $source);
+            $cleared = $previous;
+            if (isset($cleared['sizes']) && is_array($cleared['sizes'])) {
+                foreach (semigallia_album_banner_variant_widths() as $target) {
+                    $size_name = 'semigallia-album-banner-' . $target;
+                    $size_file = isset($cleared['sizes'][$size_name]['file']) ? (string) $cleared['sizes'][$size_name]['file'] : '';
+                    if (
+                        semigallia_album_banner_size_file_is_shared($cleared['sizes'], $size_name, $size_file)
+                        && semigallia_album_banner_webp_quality_for_width($target) === semigallia_webp_quality()
+                    ) {
+                        continue;
+                    }
+                    unset($cleared['sizes'][$size_name]);
+                }
+            }
+            wp_update_attachment_metadata($attachment_id, $cleared);
+        }
+
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $ensured = wp_update_image_subsizes($attachment_id);
+        if (is_wp_error($ensured) || !is_array($ensured)) {
+            $failed = true;
+        } else {
+            $generated = semigallia_preserve_original_image_metadata($ensured, $attachment_id, is_array($previous) ? $previous : array());
+            $generated = semigallia_convert_subsizes_to_webp($generated, $attachment_id);
+            $generated = semigallia_reencode_album_banner_webp_sizes_from_original($generated, $attachment_id, $source);
+            $generated = semigallia_prefer_valid_gallery_webp($generated, $attachment_id);
+            wp_update_attachment_metadata($attachment_id, $generated);
+        }
+
+        if (
+            $failed
+            || (string) get_post_meta($attachment_id, '_semigallia_conversion_failed', true) === '1'
+            || !semigallia_album_banner_rebuild_geometry_matches($attachment_id, is_array($previous) ? $previous : array())
+        ) {
+            $failed = true;
+        }
+    } catch (Throwable $error) {
+        $failed = true;
+        semigallia_image_log_exception('rebuild_album_banner_variants.exception', $error, $context);
+    }
+
+    semigallia_album_banner_rebuild_flag(false);
+
+    if ($failed) {
+        semigallia_restore_attachment_image_backup($backup, $attachment_id, is_array($previous) ? $previous : false);
+        semigallia_store_image_error(
+            $attachment_id,
+            array(
+                'kind' => 'optimize',
+                'code' => 'webp_encode',
+                'detail' => 'Album banner variants could not be rebuilt from the original upload.',
+            )
+        );
+        if (function_exists('clean_attachment_cache')) {
+            clean_attachment_cache($attachment_id);
+        }
+        semigallia_image_log('rebuild_album_banner_variants.failed', semigallia_image_attachment_context($attachment_id), true);
+
+        return false;
+    }
+
+    semigallia_discard_attachment_image_backup($backup);
+    if (function_exists('clean_attachment_cache')) {
+        clean_attachment_cache($attachment_id);
+    }
+    semigallia_image_log('rebuild_album_banner_variants.done', semigallia_image_attachment_context($attachment_id));
+
+    return true;
+}
+
+/**
+ * Whether a gallery photograph still needs the 384 pixel preview size.
+ */
+function semigallia_gallery_preview_384_needed(int $attachment_id): bool
+{
+    if ($attachment_id <= 0 || !function_exists('semigallia_is_gallery_image') || !semigallia_is_gallery_image($attachment_id)) {
+        return false;
+    }
+
+    $metadata = wp_get_attachment_metadata($attachment_id);
+    if (!is_array($metadata)) {
+        return true;
+    }
+
+    $width = isset($metadata['width']) ? (int) $metadata['width'] : 0;
+    if ($width > 0 && $width < 384) {
+        return false;
+    }
+
+    return empty($metadata['sizes']['semigallia-gallery-preview-384']['file']);
+}
+
+/**
+ * Album covers and gallery photographs that still need background processing.
+ *
+ * @return array<int, int>
+ */
+function semigallia_pending_gallery_attachment_ids(int $limit): array
+{
+    $ids = array();
+    if ($limit <= 0 || !defined('SEMIGALLIA_ALBUM_TYPE')) {
+        return $ids;
+    }
+
+    $albums = get_posts(
+        array(
+            'post_type' => SEMIGALLIA_ALBUM_TYPE,
+            'post_status' => 'any',
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+            'no_found_rows' => true,
+        )
+    );
+
+    foreach ($albums as $album_id) {
+        $cover_id = function_exists('semigallia_album_cover_id') ? semigallia_album_cover_id((int) $album_id) : 0;
+        if ($cover_id > 0 && !semigallia_album_banner_encoding_is_current($cover_id)) {
+            $ids[$cover_id] = $cover_id;
+        }
+        if (!function_exists('semigallia_album_photo_ids')) {
+            continue;
+        }
+        foreach (semigallia_album_photo_ids((int) $album_id) as $photo_id) {
+            if (semigallia_gallery_preview_384_needed((int) $photo_id)) {
+                $ids[(int) $photo_id] = (int) $photo_id;
+            }
+        }
+        if (count($ids) >= $limit) {
+            break;
+        }
+    }
+
+    return array_slice(array_values($ids), 0, $limit);
+}
+
+/**
  * Generate variants that are not current yet.
  * Public page views never do this work.
  */
@@ -3131,6 +3759,15 @@ function semigallia_optimize_pending_images(): void
             ),
         ),
     ));
+
+    $remaining = 3 - count($pending);
+    if ($remaining > 0) {
+        foreach (semigallia_pending_gallery_attachment_ids($remaining) as $gallery_id) {
+            if (!in_array($gallery_id, $pending, true)) {
+                $pending[] = $gallery_id;
+            }
+        }
+    }
 
     foreach ($pending as $attachment_id) {
         try {

@@ -123,11 +123,13 @@ semigallia_album_assert_same(
 semigallia_album_assert_same(
     array(
         'semigallia-gallery-preview-320',
+        'semigallia-gallery-preview-384',
         'semigallia-gallery-preview-480',
+        'medium_large',
         'semigallia-gallery-preview-960',
     ),
     semigallia_album_preview_size_names(),
-    'album thumbnails use the 320, 480, and 960 preview sizes'
+    'album thumbnails use the 320, 384, 480, existing 768, and 960 preview sizes'
 );
 semigallia_album_assert_same('100vw', semigallia_album_banner_sizes_attr(), 'the album banner fills the viewport width');
 semigallia_album_assert_same(
@@ -230,7 +232,14 @@ semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_album_li
 semigallia_album_assert_same(true, str_contains($album_php, "\$direct_photo ? 'low' : 'high'"), 'a valid photograph URL lowers cover fetch priority');
 semigallia_album_assert_same(true, str_contains($album_php, 'fetchpriority="high"'), 'a valid photograph URL gives the opened photograph high fetch priority');
 semigallia_album_assert_same(true, str_contains($loader_php, 'semigallia_album_requested_photo_attachment_id'), 'album preloads distinguish a valid photograph URL from a normal album URL');
-semigallia_album_assert_same(true, str_contains($loader_php, 'semigallia_album_banner_image_src'), 'a normal album URL still preloads the cover');
+semigallia_album_assert_same(true, str_contains($loader_php, 'semigallia_album_banner_delivery'), 'a normal album URL still preloads the cover from the shared banner delivery helper');
+semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_album_banner_delivery'), 'the album banner image uses the same delivery helper as the preload');
+semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_album_preview_image_src'), 'album thumbnails prefer a registered preview file');
+semigallia_album_assert_same(true, str_contains($images_php, "add_image_size('semigallia-gallery-preview-384', 384, 0, false)"), 'the 384 pixel album preview size is registered');
+semigallia_album_assert_same(true, str_contains($images_php, 'function semigallia_optimized_size_image_src'), 'gallery candidates reuse the shared optimized size helper');
+semigallia_album_assert_same(true, str_contains($images_php, 'function semigallia_rebuild_album_banner_variants'), 'outdated album banners rebuild from the original upload');
+semigallia_album_assert_same(true, str_contains($images_php, "SEMIGALLIA_IMAGE_VARIANT_VERSION = '5'"), 'album image work does not bump the global variant version');
+semigallia_album_assert_same(false, str_contains($album_js, 'album-banner'), 'album script does not rewrite the banner image source');
 semigallia_album_assert_same(true, str_contains($album_php, 'if ($direct_photo && is_array($direct_full))'), 'a normal album URL does not load a lightbox photograph until the viewer opens');
 semigallia_album_assert_same(
     array(

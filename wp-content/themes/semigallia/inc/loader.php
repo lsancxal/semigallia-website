@@ -54,12 +54,19 @@ function semigallia_loader_head(): void
             }
         } else {
             $cover_id = $album_id > 0 ? semigallia_album_banner_id($album_id) : 0;
-            $cover = $cover_id ? semigallia_album_banner_image_src($cover_id) : null;
-            $srcset = $cover_id ? semigallia_gallery_image_srcset($cover_id, semigallia_album_banner_size_names()) : '';
+            $cover = $cover_id && function_exists('semigallia_album_banner_delivery')
+                ? semigallia_album_banner_delivery($cover_id)
+                : ($cover_id ? semigallia_album_banner_image_src($cover_id) : null);
+            $srcset = is_array($cover) && isset($cover['srcset'])
+                ? (string) $cover['srcset']
+                : ($cover_id ? semigallia_gallery_image_srcset($cover_id, semigallia_album_banner_size_names()) : '');
+            $sizes = is_array($cover) && isset($cover['sizes'])
+                ? (string) $cover['sizes']
+                : semigallia_album_banner_sizes_attr();
             if (is_array($cover) && $cover['url'] !== '') {
                 echo '<link rel="preload" as="image" href="' . esc_url($cover['url']) . '"';
                 if ($srcset !== '') {
-                    echo ' imagesrcset="' . esc_attr($srcset) . '" imagesizes="' . esc_attr(semigallia_album_banner_sizes_attr()) . '"';
+                    echo ' imagesrcset="' . esc_attr($srcset) . '" imagesizes="' . esc_attr($sizes) . '"';
                 }
                 echo ' fetchpriority="high">' . "\n";
             }
