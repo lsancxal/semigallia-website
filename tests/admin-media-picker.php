@@ -48,7 +48,7 @@ semigallia_picker_assert_same(true, str_contains($semigallia_menu, "semigallia_e
 semigallia_picker_assert_same(true, str_contains($semigallia_members, "semigallia_enqueue_admin_script(in_array(\$hook_suffix, array('post.php', 'post-new.php'), true));"), 'member editing screens request the Media Library through the helper');
 semigallia_picker_assert_same(true, str_contains($semigallia_sponsors, "semigallia_enqueue_admin_script(in_array(\$hook_suffix, array('post.php', 'post-new.php'), true));"), 'sponsor editing screens request the Media Library through the helper');
 semigallia_picker_assert_same(true, str_contains($semigallia_gallery, 'semigallia_enqueue_admin_script(true);'), 'album editing screens request the Media Library through the helper');
-semigallia_picker_assert_same(true, str_contains($semigallia_gallery, "array('media-editor')"), 'the album photo manager depends on the Media Library script');
+semigallia_picker_assert_same(true, str_contains($semigallia_gallery, "array('media-editor', 'semigallia-admin')"), 'the album photo manager depends on the Media Library script');
 semigallia_picker_assert_same(true, str_contains($semigallia_events, 'semigallia_enqueue_admin_script();'), 'event screens keep the shared admin script without the Media Library');
 semigallia_picker_assert_same(false, str_contains($semigallia_menu, "plugins_url('assets/admin.js'"), 'Semigallia menu screens no longer enqueue the admin script on their own');
 semigallia_picker_assert_same(false, str_contains($semigallia_members, "plugins_url('assets/admin.js'"), 'member screens no longer enqueue the admin script on their own');

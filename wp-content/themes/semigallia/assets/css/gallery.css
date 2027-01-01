@@ -150,10 +150,18 @@
     flex-direction: column;
     justify-content: flex-end;
     width: 100%;
-    min-height: 78vw;
+    --banner-icon: 24px;
+    min-height: clamp(240px, 72vw, 300px);
     overflow: hidden;
     background-color: var(--color-heading);
     color: var(--color-text-light);
+}
+
+.album-banner__photo {
+    --crop-fit: var(--mobile-fit, var(--desktop-fit));
+    --crop-zoom: var(--mobile-zoom, var(--desktop-zoom));
+    --crop-position: var(--mobile-position, var(--desktop-position));
+    --crop-fill: var(--mobile-fill, var(--desktop-fill));
 }
 
 .album-banner__photo,
@@ -162,26 +170,41 @@
     inset: 0;
 }
 
-.album-banner__image {
-    display: block;
+.album-banner__image,
+.album-banner__fill {
+    position: absolute;
+    inset: 0;
+    object-position: var(--crop-position);
     width: 100%;
     height: 100%;
+}
+
+.album-banner__image {
+    object-fit: var(--crop-fit);
+    transform-origin: var(--crop-position);
+    transform: scale(var(--crop-zoom));
+}
+
+.album-banner__fill {
+    display: var(--crop-fill);
     object-fit: cover;
+    filter: blur(18px);
+    transform: scale(1.1);
 }
 
 .album-banner__shade {
     background: linear-gradient(
         180deg,
-        color-mix(in srgb, var(--color-black) 28%, transparent) 0%,
-        color-mix(in srgb, var(--color-black) 18%, transparent) 38%,
-        color-mix(in srgb, var(--color-black) 58%, transparent) 100%
+        color-mix(in srgb, var(--color-black) 56%, transparent) 0%,
+        color-mix(in srgb, var(--color-black) 25%, transparent) 38%,
+        color-mix(in srgb, var(--color-black) 72%, transparent) 100%
     );
     pointer-events: none;
 }
 
 .album-banner__bar {
     position: absolute;
-    top: 0.85rem;
+    top: 1rem;
     right: var(--page-margin);
     left: var(--page-margin);
     z-index: 2;
@@ -196,11 +219,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
+    gap: 8px;
+    min-width: 48px;
+    min-height: 48px;
     margin: 0;
-    padding: 0.35rem 0.2rem;
+    padding: 0;
     border: 0;
     background: transparent;
     color: var(--color-text-light);
@@ -213,29 +236,32 @@
     position: relative;
 }
 
-.album-banner__back:hover,
-.album-banner__back:focus-visible,
-.album-banner__share:hover,
-.album-banner__share:focus-visible {
-    color: var(--color-text-light);
+@media (hover: hover) {
+    .album-banner__bar :is(a, button):hover {
+        color: var(--color-text-light);
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+}
+
+.album-banner__bar :is(a, button):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
 }
 
 .album-banner__share-icon,
 .album-banner__back-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    flex: 0 0 auto;
+    width: var(--banner-icon);
+    height: var(--banner-icon);
+    flex: none;
 }
 
-.album-banner__back-icon {
-    font-size: 1.25rem;
-    line-height: 1;
+.album-banner__share-icon--nodes {
+    display: none;
 }
 
 .album-banner__back-label,
-.album-banner__share-label,
-.album-banner__share-icon--nodes,
-.album-banner__back-icon--desktop {
+.album-banner__share-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -256,6 +282,7 @@
     align-items: center;
     padding: 4.5rem var(--page-margin) 1.35rem;
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .album-banner .section-heading {
@@ -285,7 +312,7 @@
 }
 
 .album-page__inner {
-    padding-top: 1.15rem;
+    padding-top: clamp(24px, 2vw, 32px);
 }
 
 .album-page__grid {
@@ -338,10 +365,17 @@
 }
 
 .album-page__description {
-    margin: 0 auto 1.25rem;
-    max-width: 40rem;
-    color: var(--color-text);
-    text-align: center;
+    max-width: 60ch;
+    margin: 0.75rem auto 0;
+    font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+    font-weight: 400;
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+
+.album-page__description p {
+    margin: 0;
+    color: inherit;
 }
 
 .album-page .button.semigallia-toggle {
@@ -557,18 +591,24 @@ body.album-lightbox-open {
         display: none;
     }
 
+    .album-banner__photo {
+        --crop-fit: var(--tablet-fit, var(--desktop-fit));
+        --crop-zoom: var(--tablet-zoom, var(--desktop-zoom));
+        --crop-position: var(--tablet-position, var(--desktop-position));
+        --crop-fill: var(--tablet-fill, var(--desktop-fill));
+    }
+
     .album-banner {
-        min-height: 36vw;
+        --banner-icon: 22px;
+        min-height: clamp(280px, 36vw, 340px);
     }
 
     .album-banner__bar {
-        top: 1.1rem;
+        top: 1.5rem;
     }
 
     .album-banner__back-label,
-    .album-banner__share-label,
-    .album-banner__share-icon--nodes,
-    .album-banner__back-icon--desktop {
+    .album-banner__share-label {
         position: static;
         width: auto;
         height: auto;
@@ -579,8 +619,8 @@ body.album-lightbox-open {
         white-space: normal;
     }
 
-    .album-banner__back-icon--mobile {
-        display: none;
+    .album-banner__share-icon--nodes {
+        display: block;
     }
 
     .album-banner__share-icon--out {
@@ -619,8 +659,20 @@ body.album-lightbox-open {
         display: none;
     }
 
+    .album-banner__photo {
+        --crop-fit: var(--desktop-fit);
+        --crop-zoom: var(--desktop-zoom);
+        --crop-position: var(--desktop-position);
+        --crop-fill: var(--desktop-fill);
+    }
+
     .album-banner {
-        min-height: 24.5vw;
+        --banner-icon: 20px;
+        min-height: clamp(340px, 24.5vw, 420px);
+    }
+
+    .album-banner__bar {
+        inset-inline: 5%;
     }
 
     .album-banner__copy {

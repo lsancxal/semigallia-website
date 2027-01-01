@@ -35,9 +35,9 @@ function semigallia_loader_head(): void
         }
     }
 
-    if (defined('SEMIGALLIA_ALBUM_TYPE') && is_singular(SEMIGALLIA_ALBUM_TYPE) && function_exists('semigallia_album_cover_id')) {
+    if (defined('SEMIGALLIA_ALBUM_TYPE') && is_singular(SEMIGALLIA_ALBUM_TYPE) && function_exists('semigallia_album_banner_id')) {
         $album_id = (int) get_queried_object_id();
-        $cover_id = $album_id > 0 ? semigallia_album_cover_id($album_id) : 0;
+        $cover_id = $album_id > 0 ? semigallia_album_banner_id($album_id) : 0;
         $cover = $cover_id ? semigallia_album_banner_image_src($cover_id) : null;
         $srcset = $cover_id ? semigallia_gallery_image_srcset($cover_id, semigallia_album_banner_size_names()) : '';
         if (is_array($cover) && $cover['url'] !== '') {
