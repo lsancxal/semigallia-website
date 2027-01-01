@@ -45,7 +45,8 @@ $strings = array(
     'progress' => semigallia_content('gallery_progress'),
 );
 $count = count($photos);
-$initial_shown = min($count, 16);
+$batch_sizes = semigallia_album_grid_batch_sizes();
+$initial_shown = min($count, $batch_sizes['desktop']);
 $photo_alts = array();
 foreach ($photos as $photo_id) {
     $photo_alts[] = (string) get_post_meta($photo_id, '_wp_attachment_image_alt', true);
@@ -158,7 +159,7 @@ get_header();
                     $full = semigallia_gallery_image_src($photo_id, 'semigallia-gallery-lightbox');
                     $srcset = semigallia_gallery_image_srcset($photo_id, semigallia_album_preview_size_names());
                     $alt = semigallia_album_photo_accessible_name($photo_id, $title, $index, $count, $photo_alts);
-                    $defer = $index >= 16;
+                    $defer = $index >= $batch_sizes['desktop'];
                     $public_id = semigallia_gallery_photo_public_id($photo_id);
                     ?>
                     <button
@@ -202,7 +203,7 @@ get_header();
                     <?php echo esc_html(semigallia_gallery_progress_label($initial_shown, $count)); ?>
                 </p>
             <?php endif; ?>
-            <?php if ($count > 8) : ?>
+            <?php if ($count > $batch_sizes['mobile']) : ?>
                 <div class="album-page__more">
                     <button type="button" class="button semigallia-toggle" data-album-more>
                         <span class="semigallia-toggle__label"><?php echo esc_html($strings['more']); ?></span>

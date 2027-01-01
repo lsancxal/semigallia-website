@@ -8,17 +8,6 @@ body.post-type-semigallia_album #titlediv {
     display: none;
 }
 
-.semigallia-preview-frame--cover {
-    width: min(100%, 20rem);
-    aspect-ratio: 4 / 3;
-}
-
-.semigallia-banner-thumb {
-    width: min(100%, 16rem);
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-}
-
 .semigallia-draggable {
     cursor: grab;
     touch-action: none;
@@ -59,6 +48,34 @@ body.post-type-semigallia_album #titlediv {
     touch-action: auto;
 }
 
+.semigallia-hero-preview {
+    position: relative;
+    container-type: inline-size;
+    width: min(100%, 900px);
+    aspect-ratio: 100 / 32;
+    margin: 1rem 0;
+    overflow: hidden;
+    background: #6d645c;
+    color: #fff8ee;
+}
+
+[data-crop="tablet"] .semigallia-hero-preview {
+    aspect-ratio: 100 / 40;
+}
+
+[data-crop="mobile"] .semigallia-hero-preview {
+    width: min(100%, 390px);
+    aspect-ratio: 3 / 2;
+}
+
+.semigallia-crop-preview {
+    position: relative;
+    overflow: hidden;
+}
+
+.semigallia-crop-preview img,
+.semigallia-hero-preview img,
+.semigallia-hero-overlay,
 .semigallia-banner-preview img,
 .semigallia-banner-overlay {
     position: absolute;
@@ -68,10 +85,47 @@ body.post-type-semigallia_album #titlediv {
     pointer-events: none;
 }
 
-.semigallia-banner-preview [data-fill] {
+.semigallia-banner-preview [data-fill],
+.semigallia-hero-preview [data-fill],
+.semigallia-crop-preview [data-fill] {
     object-fit: cover;
     filter: blur(12px);
     transform: scale(1.1);
+}
+
+.semigallia-crop-preview [data-crop-image],
+.semigallia-hero-preview [data-crop-image],
+.semigallia-banner-preview [data-crop-image] {
+    object-fit: cover;
+}
+
+.semigallia-positioning {
+    margin: 0.75rem 0 1.25rem;
+}
+
+.semigallia-positioning__details > summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.semigallia-hero-overlay {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 8% 6%;
+    background: linear-gradient(90deg, rgba(16, 16, 16, 0.78) 0%, rgba(16, 16, 16, 0.28) 38%, rgba(16, 16, 16, 0) 58%);
+    pointer-events: none;
+}
+
+.semigallia-hero-overlay strong {
+    font: bold 1.6em/1.1 Georgia, serif;
+}
+
+[data-crop="mobile"] .semigallia-hero-overlay {
+    background: none;
+    color: #1d1d1b;
+    justify-content: flex-end;
 }
 
 .semigallia-banner-overlay {

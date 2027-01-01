@@ -36,11 +36,33 @@ $count = count($members);
                 $crafts = semigallia_member_crafts($member->ID);
                 $description = semigallia_member_text($member->ID, 'description');
                 $defer_photo = $index >= 3;
+                $crop = function_exists('semigallia_member_crop') ? semigallia_member_crop($member->ID) : array('fit' => 'cover', 'x' => 50, 'y' => 18, 'zoom' => 100);
+                $crop_style = function_exists('semigallia_image_crop_custom_properties')
+                    ? semigallia_image_crop_custom_properties($crop)
+                    : '';
                 ?>
                 <article class="member-card">
-                    <div class="member-card__photo">
+                    <div class="member-card__photo"<?php echo $crop_style !== '' ? ' style="' . esc_attr($crop_style) . '"' : ''; ?>>
                         <?php if ($photo_id) : ?>
                             <?php
+                            if ($crop['fit'] === 'contain') {
+                                $fill = wp_get_attachment_image(
+                                    $photo_id,
+                                    'semigallia-member',
+                                    false,
+                                    array(
+                                        'class' => 'member-card__fill',
+                                        'alt' => '',
+                                        'loading' => 'lazy',
+                                        'decoding' => 'async',
+                                        'sizes' => '(max-width: 599px) calc(100vw - 32px), (max-width: 767px) min(72rem, calc(100vw - 48px)), (max-width: 1099px) calc((min(72rem, 100vw - 48px) - 1.25rem) / 2), 360px',
+                                    )
+                                );
+                                if ($defer_photo) {
+                                    $fill = preg_replace('/\s(srcset|src|sizes)="([^"]*)"/', ' data-$1="$2"', $fill) ?? $fill;
+                                }
+                                echo $fill;
+                            }
                             $photo = wp_get_attachment_image(
                                 $photo_id,
                                 'semigallia-member',

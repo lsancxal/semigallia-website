@@ -170,6 +170,22 @@ function semigallia_member_photo_id(int $post_id): int
 }
 
 /**
+ * Member card crop. Missing settings keep the approved 50% / 18% card crop.
+ *
+ * @return array{fit: string, x: int, y: int, zoom: int}
+ */
+function semigallia_member_crop(int $post_id): array
+{
+    $defaults = semigallia_image_crop_defaults('member');
+    $saved = get_post_meta($post_id, '_semigallia_member_crop', true);
+    if (!is_array($saved) || $saved === array()) {
+        return $defaults;
+    }
+
+    return semigallia_sanitize_image_crop($saved, $defaults);
+}
+
+/**
  * Member details under the name field.
  *
  * @param WP_Post $post Post being edited.
@@ -183,6 +199,7 @@ function semigallia_member_meta_box($post): void
     wp_nonce_field('semigallia_save_member', 'semigallia_member_nonce');
     $photo_id = semigallia_member_photo_id($post->ID);
     $preview = $photo_id ? wp_get_attachment_image_url($photo_id, 'medium') : '';
+    $crop = semigallia_member_crop($post->ID);
     $fields = array(
         'craft_1' => 'Pirmais amats',
         'craft_2' => 'Otrais amats',
@@ -198,9 +215,22 @@ function semigallia_member_meta_box($post): void
             <button type="button" class="button semigallia-member-select" data-semigallia-media-select>Izvēlēties fotogrāfiju</button>
             <button type="button" class="button semigallia-member-remove" data-semigallia-media-remove <?php echo $photo_id ? '' : 'hidden'; ?>>Noņemt fotogrāfiju</button>
         </p>
-        <div class="semigallia-preview-frame semigallia-preview-frame--portrait">
-            <img id="semigallia-member-preview" alt="" <?php echo $preview ? 'src="' . esc_url($preview) . '"' : 'hidden'; ?> data-semigallia-media-preview>
-        </div>
+        <?php
+        semigallia_render_image_positioning_editor(
+            array(
+                'id_prefix' => 'semigallia-member-crop',
+                'name_prefix' => 'semigallia_member_crop',
+                'devices' => false,
+                'crops' => array('all' => $crop),
+                'defaults' => semigallia_image_crop_defaults('member'),
+                'preview_class' => 'semigallia-preview-frame semigallia-preview-frame--portrait semigallia-crop-preview',
+                'has_image' => $photo_id > 0,
+                'preview_src' => is_string($preview) ? $preview : '',
+                'reset_label' => 'Atjaunot noklusējuma iestatījumus',
+                'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda biedra kartītes 3:4 kadru. Noklusējums ir 50% horizontāli un 18% vertikāli.',
+            )
+        );
+        ?>
         <div class="semigallia-languages">
             <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
                 <section class="semigallia-language">
@@ -277,6 +307,15 @@ function semigallia_save_member(int $post_id, $post): void
     }
     update_post_meta($post_id, '_semigallia_photo_id', $photo_id);
     semigallia_optimize_saved_image_or_notice($photo_id);
+
+    if (isset($_POST['semigallia_member_crop']) && is_array($_POST['semigallia_member_crop'])) {
+        $posted_crop = wp_unslash($_POST['semigallia_member_crop']);
+        update_post_meta(
+            $post_id,
+            '_semigallia_member_crop',
+            semigallia_sanitize_image_crop(is_array($posted_crop) ? $posted_crop : array(), semigallia_image_crop_defaults('member'))
+        );
+    }
 
     foreach (array('lv', 'en') as $language) {
         foreach (array('craft_1', 'craft_2') as $field) {

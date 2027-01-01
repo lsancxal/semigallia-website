@@ -229,6 +229,22 @@ function semigallia_contacts_image_id(): int
 }
 
 /**
+ * Shared Contacts photograph crop. Missing settings keep the centered 4:3 crop.
+ *
+ * @return array{fit: string, x: int, y: int, zoom: int}
+ */
+function semigallia_contacts_crop(): array
+{
+    $defaults = semigallia_image_crop_defaults('contacts');
+    $group = semigallia_contacts_group();
+    if (!isset($group['crop']) || !is_array($group['crop'])) {
+        return $defaults;
+    }
+
+    return semigallia_sanitize_image_crop($group['crop'], $defaults);
+}
+
+/**
  * Values shown in the administration form.
  *
  * @return array<string, mixed>
@@ -383,9 +399,21 @@ function semigallia_render_contacts_page(): void
                 <button type="button" class="button semigallia-contact-select" data-semigallia-media-select>Izvēlēties attēlu</button>
                 <button type="button" class="button semigallia-contact-remove" data-semigallia-media-remove <?php echo $settings['image_id'] ? '' : 'hidden'; ?>>Noņemt attēlu</button>
             </p>
-            <div class="semigallia-preview-frame semigallia-preview-frame--contact">
-                <img id="semigallia-contact-preview" alt="" src="<?php echo esc_url($preview ? $preview : ''); ?>" <?php echo $preview ? '' : 'hidden'; ?> data-semigallia-media-preview>
-            </div>
+            <?php
+            semigallia_render_image_positioning_editor(
+                array(
+                    'id_prefix' => 'semigallia-contacts-crop',
+                    'name_prefix' => 'contacts[crop]',
+                    'devices' => false,
+                    'crops' => array('all' => semigallia_contacts_crop()),
+                    'defaults' => semigallia_image_crop_defaults('contacts'),
+                    'preview_class' => 'semigallia-preview-frame semigallia-preview-frame--contact semigallia-crop-preview',
+                    'has_image' => $settings['image_id'] > 0,
+                    'preview_src' => is_string($preview) ? $preview : '',
+                    'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda kontaktu sadaļas 4:3 kadru. Iestatījumi ir kopīgi latviešu un angļu lapai.',
+                )
+            );
+            ?>
             </div>
 
             <h2>Kontaktinformācija</h2>
@@ -465,6 +493,13 @@ function semigallia_save_contacts(): void
         $flags['show_' . $type] = isset($posted['show_' . $type]) && (string) $posted['show_' . $type] === '1' ? '1' : '0';
     }
 
+    $crop = isset($previous['crop']) && is_array($previous['crop'])
+        ? semigallia_sanitize_image_crop($previous['crop'], semigallia_image_crop_defaults('contacts'))
+        : semigallia_image_crop_defaults('contacts');
+    if (isset($posted['crop']) && is_array($posted['crop'])) {
+        $crop = semigallia_sanitize_image_crop($posted['crop'], semigallia_image_crop_defaults('contacts'));
+    }
+
     semigallia_save_content_group(
         'contacts',
         semigallia_with_stored_enabled(
@@ -474,6 +509,7 @@ function semigallia_save_contacts(): void
                     'title' => semigallia_posted_pair($posted, 'title', false),
                     'intro' => semigallia_posted_pair($posted, 'intro', true),
                     'image_id' => $image_id,
+                    'crop' => $crop,
                     'email' => $email,
                     'facebook' => $facebook,
                     'instagram' => $instagram,

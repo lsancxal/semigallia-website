@@ -17,13 +17,31 @@ $items = semigallia_contacts_items();
 $image_id = semigallia_contacts_image_id();
 $placeholder = semigallia_theme_photo_uri('hero.png');
 $placeholder_size = semigallia_theme_photo_dimensions('hero.png');
+$crop = function_exists('semigallia_contacts_crop') ? semigallia_contacts_crop() : array('fit' => 'cover', 'x' => 50, 'y' => 50, 'zoom' => 100);
+$crop_style = function_exists('semigallia_image_crop_custom_properties')
+    ? semigallia_image_crop_custom_properties($crop)
+    : '';
 ?>
 <section class="contacts <?php echo esc_attr(semigallia_section_background('contacts')); ?>" id="kontakti">
     <div class="contacts__inner page-container">
         <div class="contacts__layout">
-            <div class="contacts__media">
+            <div class="contacts__media"<?php echo $crop_style !== '' ? ' style="' . esc_attr($crop_style) . '"' : ''; ?>>
                 <?php if ($image_id) : ?>
                     <?php
+                    if ($crop['fit'] === 'contain') {
+                        echo wp_get_attachment_image(
+                            $image_id,
+                            'large',
+                            false,
+                            array(
+                                'class' => 'contacts__fill',
+                                'alt' => '',
+                                'loading' => 'lazy',
+                                'decoding' => 'async',
+                                'sizes' => '(max-width: 599px) calc(100vw - 32px), (max-width: 767px) min(72rem, calc(100vw - 48px)), (max-width: 1099px) 42vw, 560px',
+                            )
+                        );
+                    }
                     echo wp_get_attachment_image(
                         $image_id,
                         'large',

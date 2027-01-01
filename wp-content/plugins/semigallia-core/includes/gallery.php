@@ -11,6 +11,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+if (!function_exists('semigallia_sanitize_image_crop')) {
+    require_once __DIR__ . '/image-positioning.php';
+}
+
 const SEMIGALLIA_ALBUM_TYPE = 'semigallia_album';
 const SEMIGALLIA_GALLERY_REWRITE_VERSION = '1';
 const SEMIGALLIA_GALLERY_PHOTO_ID_META = '_semigallia_gallery_photo_id';
@@ -643,34 +647,54 @@ function semigallia_album_cover_id(int $post_id): int
     return 0;
 }
 
+/**
+ * Album-page banner photograph. The cover is the only source.
+ */
 function semigallia_album_banner_id(int $post_id): int
 {
-    $banner = (int) get_post_meta($post_id, '_semigallia_album_banner_id', true);
-    return $banner && wp_attachment_is_image($banner) ? $banner : semigallia_album_cover_id($post_id);
+    return semigallia_album_cover_id($post_id);
 }
 
-function semigallia_banner_crop(array $values): array
-{
-    $crop = array('fit' => ($values['fit'] ?? '') === 'contain' ? 'contain' : 'cover');
-    foreach (array('x' => 50, 'y' => 50, 'zoom' => 100) as $key => $default) {
-        $number = filter_var($values[$key] ?? null, FILTER_VALIDATE_INT);
-        $crop[$key] = $number === false ? $default : max($key === 'zoom' ? 100 : 0, min($key === 'zoom' ? 300 : 100, $number));
-    }
-    return $crop;
-}
-
-/** Missing device overrides inherit the original, shared focal point. */
+/**
+ * Missing device overrides inherit the original, shared focal point.
+ *
+ * @return array<string, array{fit: string, x: int, y: int, zoom: int}>
+ */
 function semigallia_album_banner_crops(int $post_id): array
 {
     [$x, $y] = semigallia_album_cover_focal($post_id);
-    $saved = (array) get_post_meta($post_id, '_semigallia_banner_crops', true);
-    $crops = array('desktop' => semigallia_banner_crop(compact('x', 'y') + (array) ($saved['desktop'] ?? array())));
-    foreach (array('tablet', 'mobile') as $device) {
-        if (isset($saved[$device]) && is_array($saved[$device])) {
-            $crops[$device] = semigallia_banner_crop($saved[$device]);
-        }
-    }
-    return $crops;
+    $saved = get_post_meta($post_id, '_semigallia_banner_crops', true);
+    $saved = is_array($saved) ? $saved : array();
+    $desktop = semigallia_sanitize_image_crop(
+        compact('x', 'y') + (array) ($saved['desktop'] ?? array()),
+        semigallia_image_crop_defaults('album')
+    );
+
+    return semigallia_image_device_crops($saved, $desktop);
+}
+
+/**
+ * Initial album-grid batch: three rows of the current column count.
+ */
+function semigallia_album_grid_rows(): int
+{
+    return 3;
+}
+
+/**
+ * Photograph counts for the mobile, tablet, and desktop first batches.
+ *
+ * @return array{mobile: int, tablet: int, desktop: int}
+ */
+function semigallia_album_grid_batch_sizes(): array
+{
+    $rows = semigallia_album_grid_rows();
+
+    return array(
+        'mobile' => 2 * $rows,
+        'tablet' => 3 * $rows,
+        'desktop' => 4 * $rows,
+    );
 }
 
 /**
@@ -696,10 +720,6 @@ function semigallia_is_album_cover_image(int $attachment_id): bool
         );
         foreach ($albums as $album_id) {
             $cover_id = (int) get_post_meta((int) $album_id, '_semigallia_album_cover_id', true);
-            $banner_id = (int) get_post_meta((int) $album_id, '_semigallia_album_banner_id', true);
-            if ($banner_id > 0) {
-                $ids[$banner_id] = true;
-            }
             if ($cover_id > 0) {
                 $ids[$cover_id] = true;
             }
@@ -923,10 +943,6 @@ function semigallia_is_gallery_image(int $attachment_id): bool
         }
         foreach ($albums as $album_id) {
             $cover_id = (int) get_post_meta((int) $album_id, '_semigallia_album_cover_id', true);
-            $banner_id = (int) get_post_meta((int) $album_id, '_semigallia_album_banner_id', true);
-            if ($banner_id > 0) {
-                $ids[$banner_id] = true;
-            }
             if ($cover_id > 0) {
                 $ids[$cover_id] = true;
             }

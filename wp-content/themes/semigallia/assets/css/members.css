@@ -51,6 +51,7 @@
 }
 
 .member-card__image,
+.member-card__fill,
 .member-card__placeholder {
     position: absolute;
     inset: 0;
@@ -59,8 +60,22 @@
     height: 100%;
     aspect-ratio: 3 / 4;
     border-radius: 8px 8px 0 0;
+}
+
+.member-card__image,
+.member-card__placeholder {
+    object-fit: var(--crop-fit, cover);
+    object-position: var(--crop-position, center 18%);
+    transform-origin: var(--crop-position, center 18%);
+    transform: scale(var(--crop-zoom, 1));
+}
+
+.member-card__fill {
+    display: var(--crop-fill, none);
     object-fit: cover;
-    object-position: center 18%;
+    object-position: var(--crop-position, center 18%);
+    filter: blur(18px);
+    transform: scale(1.1);
 }
 
 .member-card__placeholder {

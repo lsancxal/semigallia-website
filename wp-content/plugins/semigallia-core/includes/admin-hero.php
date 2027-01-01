@@ -20,10 +20,11 @@ function semigallia_render_hero_page(): void
     if ($image_id && !wp_attachment_is_image($image_id)) {
         $image_id = 0;
     }
-    $focal = semigallia_hero_focal();
-    $focal_x = $focal[0];
-    $focal_y = $focal[1];
-    $preview = $image_id ? wp_get_attachment_image_url($image_id, 'medium') : '';
+    $crops = semigallia_hero_crops();
+    $preview = $image_id ? wp_get_attachment_image_url($image_id, 'semigallia-hero-1280') : '';
+    if ($image_id && (!is_string($preview) || $preview === '')) {
+        $preview = wp_get_attachment_image_url($image_id, 'medium');
+    }
 
     $fields = array(
         'title' => array('Sadaļas virsraksts', 'text'),
@@ -54,7 +55,7 @@ function semigallia_render_hero_page(): void
             );
             ?>
 
-            <div data-semigallia-media data-semigallia-media-title="Izvēlieties titulbildi" data-semigallia-media-button="Izmantot šo attēlu">
+            <div data-semigallia-media data-semigallia-media-title="Izvēlieties titulbildi" data-semigallia-media-button="Izmantot šo attēlu" data-semigallia-media-preview-size="semigallia-hero-1280">
             <h2>Titulbilde</h2>
             <p class="description">Izvēlieties plašu fotogrāfiju, vēlams vismaz 2400 × 900 pikseļi. Datorā sadaļa ir aptuveni trīs reizes platāka nekā augsta, bet telefona kadrā attēls ir augstāks. Svarīgajai daļai jābūt tuvāk centram, lai tā paliktu redzama pēc apgriešanas. Ja attēlu noņemat, atgriežas pašreizējais fona vietturis.</p>
             <input type="hidden" name="hero[image_id]" id="semigallia-hero-image" value="<?php echo esc_attr((string) $image_id); ?>" data-semigallia-media-input>
@@ -62,41 +63,29 @@ function semigallia_render_hero_page(): void
                 <button type="button" class="button semigallia-media-select" data-semigallia-media-select>Izvēlēties attēlu</button>
                 <button type="button" class="button semigallia-media-remove" data-semigallia-media-remove <?php echo $image_id ? '' : 'hidden'; ?>>Noņemt attēlu</button>
             </p>
-            <div class="semigallia-preview-frame">
-                <img id="semigallia-hero-preview" alt="" src="<?php echo esc_url($preview ? $preview : ''); ?>" <?php echo $preview ? '' : 'hidden'; ?> style="object-position: <?php echo esc_attr($focal_x . '% ' . $focal_y . '%'); ?>;" data-semigallia-media-preview>
-            </div>
-
-            <div class="semigallia-focal" data-semigallia-focal>
-            <h2>Attēla fokusa punkts</h2>
-            <p class="description" id="semigallia-focal-help">Nosaka, kura fotogrāfijas daļa paliek redzama, kad kadrs to apgriež. 50 un 50 ir centrs. Priekšskatījums rāda plato datora kadru, tāpēc horizontālā nobīde ir redzama tikai tad, kad kadrs apgriež fotogrāfijas malas. Kamēr attēls nav izvēlēts, šis iestatījums neko nemaina.</p>
-            <div class="semigallia-focal-row">
-                <label for="semigallia-focal-x">Horizontāli</label>
-                <div class="semigallia-focal-controls">
-                    <input type="range" id="semigallia-focal-x" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" data-semigallia-focal-x aria-describedby="semigallia-focal-help">
-                    <span class="semigallia-focal-value">
-                        <label class="screen-reader-text" for="semigallia-focal-x-input">Horizontāli procentos</label>
-                        <input type="number" name="hero[focal_x]" id="semigallia-focal-x-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" inputmode="numeric" required data-semigallia-focal-x-input aria-describedby="semigallia-focal-help semigallia-focal-x-error">
-                        <span class="semigallia-focal-unit" aria-hidden="true">%</span>
-                    </span>
-                </div>
-                <p class="semigallia-focal-error" id="semigallia-focal-x-error" data-semigallia-focal-x-error hidden></p>
-            </div>
-            <div class="semigallia-focal-row">
-                <label for="semigallia-focal-y">Vertikāli</label>
-                <div class="semigallia-focal-controls">
-                    <input type="range" id="semigallia-focal-y" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" data-semigallia-focal-y aria-describedby="semigallia-focal-help">
-                    <span class="semigallia-focal-value">
-                        <label class="screen-reader-text" for="semigallia-focal-y-input">Vertikāli procentos</label>
-                        <input type="number" name="hero[focal_y]" id="semigallia-focal-y-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" inputmode="numeric" required data-semigallia-focal-y-input aria-describedby="semigallia-focal-help semigallia-focal-y-error">
-                        <span class="semigallia-focal-unit" aria-hidden="true">%</span>
-                    </span>
-                </div>
-                <p class="semigallia-focal-error" id="semigallia-focal-y-error" data-semigallia-focal-y-error hidden></p>
-            </div>
-            <p>
-                <button type="button" class="button" data-semigallia-focal-reset>Atjaunot centru</button>
-            </p>
-            </div>
+            <?php
+            semigallia_render_image_positioning_editor(
+                array(
+                    'id_prefix' => 'semigallia-hero-crop',
+                    'name_prefix' => 'hero[crop]',
+                    'devices' => true,
+                    'crops' => $crops,
+                    'defaults' => semigallia_image_crop_defaults('hero'),
+                    'preview_class' => 'semigallia-hero-preview',
+                    'has_image' => $image_id > 0,
+                    'preview_src' => is_string($preview) ? $preview : '',
+                    'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda Hero kadru norādītajā ekrāna platumā. Kamēr jaunie iestatījumi nav saglabāti, publiskā sadaļa paliek ar pašreizējo fokusa punktu.',
+                    'overlay' => static function (): void {
+                        ?>
+                        <div class="semigallia-hero-overlay" aria-hidden="true">
+                            <strong data-hero-title></strong>
+                            <span data-hero-text></span>
+                        </div>
+                        <?php
+                    },
+                )
+            );
+            ?>
             </div>
 
             <?php submit_button('Saglabāt hero sadaļu'); ?>
@@ -150,29 +139,41 @@ function semigallia_save_hero(): void
     $previous_focal_y = array_key_exists('focal_y', $previous)
         ? semigallia_sanitize_hero_focal_value($previous['focal_y'], 50)
         : 50;
-    $focal_x = array_key_exists('focal_x', $posted)
-        ? semigallia_sanitize_hero_focal_value($posted['focal_x'], $previous_focal_x)
-        : $previous_focal_x;
-    $focal_y = array_key_exists('focal_y', $posted)
-        ? semigallia_sanitize_hero_focal_value($posted['focal_y'], $previous_focal_y)
-        : $previous_focal_y;
+    $crops = isset($previous['crops']) && is_array($previous['crops']) ? $previous['crops'] : array();
+    $focal_x = $previous_focal_x;
+    $focal_y = $previous_focal_y;
+
+    if (isset($posted['crop']['desktop']) && is_array($posted['crop']['desktop'])) {
+        $crops = semigallia_posted_device_crops($posted['crop'], semigallia_image_crop_defaults('hero'));
+        $focal_x = $crops['desktop']['x'];
+        $focal_y = $crops['desktop']['y'];
+    } else {
+        $focal_x = array_key_exists('focal_x', $posted)
+            ? semigallia_sanitize_hero_focal_value($posted['focal_x'], $previous_focal_x)
+            : $previous_focal_x;
+        $focal_y = array_key_exists('focal_y', $posted)
+            ? semigallia_sanitize_hero_focal_value($posted['focal_y'], $previous_focal_y)
+            : $previous_focal_y;
+    }
+
+    $group = array(
+        'title' => semigallia_posted_pair($posted, 'title', false),
+        'text' => semigallia_posted_pair($posted, 'text', true),
+        'alt' => semigallia_posted_pair($posted, 'alt', false),
+        'placeholder' => semigallia_posted_pair($posted, 'placeholder', false),
+        'primary_label' => semigallia_posted_pair($posted, 'primary_label', false),
+        'secondary_label' => semigallia_posted_pair($posted, 'secondary_label', false),
+        'image_id' => $image_id,
+        'focal_x' => $focal_x,
+        'focal_y' => $focal_y,
+    );
+    if ($crops !== array()) {
+        $group['crops'] = $crops;
+    }
 
     semigallia_save_content_group(
         'hero',
-        semigallia_with_stored_enabled(
-            'hero',
-            array(
-                'title' => semigallia_posted_pair($posted, 'title', false),
-                'text' => semigallia_posted_pair($posted, 'text', true),
-                'alt' => semigallia_posted_pair($posted, 'alt', false),
-                'placeholder' => semigallia_posted_pair($posted, 'placeholder', false),
-                'primary_label' => semigallia_posted_pair($posted, 'primary_label', false),
-                'secondary_label' => semigallia_posted_pair($posted, 'secondary_label', false),
-                'image_id' => $image_id,
-                'focal_x' => $focal_x,
-                'focal_y' => $focal_y,
-            )
-        )
+        semigallia_with_stored_enabled('hero', $group)
     );
 
     $previous_id = isset($previous['image_id']) ? absint($previous['image_id']) : 0;

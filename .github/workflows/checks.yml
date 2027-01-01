@@ -39,3 +39,7 @@ jobs:
         run: php tests/homepage-performance.php
       - name: Hero WebP compression checks
         run: php tests/hero-webp-compression.php
+      - name: Image positioning checks
+        run: |
+          php tests/image-positioning.php
+          node tests/image-positioning.js

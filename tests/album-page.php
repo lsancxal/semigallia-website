@@ -70,6 +70,7 @@ function semigallia_current_language(): string
 }
 
 require $semigallia_root . '/wp-content/plugins/semigallia-core/includes/content.php';
+require $semigallia_root . '/wp-content/plugins/semigallia-core/includes/image-positioning.php';
 require $semigallia_root . '/wp-content/plugins/semigallia-core/includes/gallery.php';
 
 semigallia_album_assert_same(array(50, 50), semigallia_album_cover_focal(21), 'a missing album focal point stays centered');
@@ -158,29 +159,32 @@ semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox
 semigallia_album_assert_same(false, str_contains($album_php, 'data-photo-share'), 'the album page does not add a photograph share button');
 semigallia_album_assert_same(true, str_contains($album_css, 'min-height: clamp(240px, 72vw, 300px)'), 'the mobile album banner follows the mockup height');
 semigallia_album_assert_same(true, str_contains($album_css, 'min-height: clamp(340px, 24.5vw, 420px)'), 'the desktop album banner follows the mockup height');
-semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 9)'), 'the mobile album grid starts with eight photographs');
-semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 13)'), 'the tablet album grid starts with twelve photographs');
-semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 17)'), 'the desktop album grid starts with sixteen photographs');
+semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 7)'), 'the mobile album grid starts with six photographs');
+semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 10)'), 'the tablet album grid starts with nine photographs');
+semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 13)'), 'the desktop album grid starts with twelve photographs');
 semigallia_album_assert_same(true, str_contains($album_css, '/ 4)'), 'the desktop album grid uses four columns');
 semigallia_album_assert_same(true, str_contains($album_css, '.gallery:not(.is-paged) .album-card:nth-child(n + 4)'), 'the homepage gallery still starts with three desktop cards');
-semigallia_album_assert_same(true, str_contains($album_js, 'return 16;'), 'desktop progressive loading uses batches of 16');
-semigallia_album_assert_same(true, str_contains($album_js, 'return 12;'), 'tablet progressive loading uses batches of 12');
-semigallia_album_assert_same(true, str_contains($album_js, 'return 8;'), 'mobile progressive loading uses batches of 8');
+semigallia_album_assert_same(array('mobile' => 6, 'tablet' => 9, 'desktop' => 12), semigallia_album_grid_batch_sizes(), 'album batches are three rows of the current column count');
+semigallia_album_assert_same(true, str_contains($album_js, 'return columnCount() * rows;'), 'progressive loading derives the batch from columns and rows');
+semigallia_album_assert_same(true, str_contains($album_js, 'const rows = 3;'), 'album batches keep three rows');
+semigallia_album_assert_same(true, str_contains($album_php, '$batch_sizes[\'desktop\']'), 'the album page uses the desktop batch for the first server-rendered photographs');
 semigallia_album_assert_same(true, str_contains($album_js, 'if (shown < batchSize())'), 'a breakpoint change does not hide photographs that are already visible');
 semigallia_album_assert_same(true, str_contains($album_js, 'event.key === "Tab"'), 'the lightbox keeps keyboard focus inside the dialog');
 semigallia_album_assert_same(true, str_contains($admin_php, 'semigallia_album_cover_focal_x'), 'album editing stores a horizontal cover focal point');
 semigallia_album_assert_same(true, str_contains($admin_php, 'semigallia_album_cover_focal_y'), 'album editing stores a vertical cover focal point');
-semigallia_album_assert_same(true, str_contains($admin_php, 'Vāka attēla novietojums'), 'the album cover placement heading uses the requested Latvian wording');
-semigallia_album_assert_same(true, str_contains($admin_php, 'Horizontālais novietojums'), 'the album horizontal placement label uses the requested Latvian wording');
-semigallia_album_assert_same(true, str_contains($admin_php, 'Vertikālais novietojums'), 'the album vertical placement label uses the requested Latvian wording');
-semigallia_album_assert_same(true, str_contains($admin_php, 'Atjaunot centru'), 'the album placement reset keeps the requested Latvian wording');
+semigallia_album_assert_same(true, str_contains($admin_php, 'semigallia_render_image_positioning_editor'), 'album editing uses the shared positioning editor');
+semigallia_album_assert_same(false, str_contains($admin_php, 'Banera fotogrāfija'), 'the optional banner photograph selector is gone');
+$semigallia_positioning = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/image-positioning.php');
+semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Horizontālais novietojums'), 'the album horizontal placement label uses the requested Latvian wording');
+semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Vertikālais novietojums'), 'the album vertical placement label uses the requested Latvian wording');
+semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Atjaunot centru'), 'the album placement reset keeps the requested Latvian wording');
 semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-close-size: 48px'), 'the lightbox close button keeps a 48px interactive area');
 semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-pad-x: 48px'), 'the mobile lightbox keeps 48px side padding for the controls');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-counter'), 'the lightbox includes a photograph counter');
 semigallia_album_assert_same(true, str_contains($album_js, 'String(index + 1) + " / " + String(photos.length)'), 'the lightbox counter uses a readable current / total format');
 semigallia_album_assert_same(true, str_contains($album_js, 'revealThrough(next)'), 'keyboard navigation can reveal photographs that are still hidden in the grid');
 semigallia_album_assert_same(true, str_contains($album_js, 'photos[current].focus()'), 'closing the lightbox returns focus to the photograph');
-semigallia_album_assert_same(true, str_contains($admin_php, 'neatkarīgs no Hero'), 'the album focal help says the setting is independent of Hero');
+semigallia_album_assert_same(true, str_contains($admin_php, 'Kartītes kadrējums paliek neatkarīgs'), 'the album cover help says the card crop stays independent');
 semigallia_album_assert_same(true, str_contains($images_php, "SEMIGALLIA_IMAGE_VARIANT_VERSION = '5'"), 'unrelated image variants keep version 5');
 semigallia_album_assert_same(true, str_contains($gallery_php, 'album-card'), 'the homepage gallery still renders album cards');
 semigallia_album_assert_same(true, str_contains($header_php, 'template-parts/site-header'), 'the shared header template is unchanged by the album banner');

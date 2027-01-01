@@ -13,9 +13,12 @@ if (!semigallia_section_enabled('hero')) {
 
 $hero_image_id = semigallia_hero_image_id();
 $hero_focal = semigallia_hero_focal();
+$hero_crops = function_exists('semigallia_hero_crops') ? semigallia_hero_crops() : array();
+$hero_saved_crops = function_exists('semigallia_hero_has_saved_crops') && semigallia_hero_has_saved_crops();
+$hero_crop_style = $hero_saved_crops ? semigallia_image_device_crop_styles($hero_crops) : '';
 ?>
 <section class="hero">
-    <div class="hero__photo"<?php echo $hero_image_id ? '' : ' role="img" aria-label="' . esc_attr(semigallia_content('hero_alt')) . '"'; ?>>
+    <div class="hero__photo"<?php echo $hero_image_id ? '' : ' role="img" aria-label="' . esc_attr(semigallia_content('hero_alt')) . '"'; ?><?php echo $hero_crop_style !== '' ? ' style="' . esc_attr($hero_crop_style) . '"' : ''; ?>>
         <?php if ($hero_image_id) : ?>
             <?php
             $hero_srcset = semigallia_hero_image_srcset($hero_image_id);
@@ -26,10 +29,24 @@ $hero_focal = semigallia_hero_focal();
                 'fetchpriority' => 'high',
                 'decoding' => 'async',
                 'sizes' => semigallia_hero_image_sizes(),
-                'style' => sprintf('object-position: %1$d%% %2$d%%;', $hero_focal[0], $hero_focal[1]),
             );
+            if (!$hero_saved_crops) {
+                $hero_attrs['style'] = sprintf('object-position: %1$d%% %2$d%%;', $hero_focal[0], $hero_focal[1]);
+            }
             if ($hero_srcset !== '') {
                 $hero_attrs['srcset'] = $hero_srcset;
+            }
+            if ($hero_saved_crops && in_array('contain', array_column($hero_crops, 'fit'), true)) {
+                $fill_attrs = $hero_attrs;
+                $fill_attrs['class'] = 'hero__fill';
+                $fill_attrs['alt'] = '';
+                unset($fill_attrs['fetchpriority']);
+                echo wp_get_attachment_image(
+                    $hero_image_id,
+                    'semigallia-hero-1920',
+                    false,
+                    $fill_attrs
+                );
             }
             echo wp_get_attachment_image(
                 $hero_image_id,

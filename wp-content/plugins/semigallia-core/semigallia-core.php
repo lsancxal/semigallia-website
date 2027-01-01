@@ -18,6 +18,7 @@ define('SEMIGALLIA_CORE_FILE', __FILE__);
 require __DIR__ . '/includes/capabilities.php';
 require __DIR__ . '/includes/language.php';
 require __DIR__ . '/includes/content.php';
+require __DIR__ . '/includes/image-positioning.php';
 require __DIR__ . '/includes/images.php';
 require __DIR__ . '/includes/admin-menu.php';
 require __DIR__ . '/includes/admin-notices.php';

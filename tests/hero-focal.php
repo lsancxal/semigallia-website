@@ -50,21 +50,23 @@ semigallia_focal_assert_same(100, semigallia_sanitize_hero_focal_value('150', 33
 semigallia_focal_assert_same(40, semigallia_sanitize_hero_focal_value('40', 12), 'a valid posted number replaces the fallback');
 
 $semigallia_hero_admin = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-hero.php');
+$semigallia_positioning = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/image-positioning.php');
 $semigallia_hero_js = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/assets/admin.js');
 $semigallia_hero_css = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/assets/admin.css');
 $semigallia_public_hero = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/template-parts/hero.php');
 $semigallia_public_css = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/assets/css/hero.css');
 $semigallia_images = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/images.php');
 
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'data-semigallia-focal-x-input'), 'the Hero admin form includes a horizontal numeric input');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'data-semigallia-focal-y-input'), 'the Hero admin form includes a vertical numeric input');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'name="hero[focal_x]"'), 'the horizontal value is still posted as hero[focal_x]');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'name="hero[focal_y]"'), 'the vertical value is still posted as hero[focal_y]');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'Atjaunot centru'), 'the reset button uses the Latvian label');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'Horizontāli procentos'), 'the horizontal numeric input has a Latvian accessibility label');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'Vertikāli procentos'), 'the vertical numeric input has a Latvian accessibility label');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, '>%</span>') || str_contains($semigallia_hero_admin, '>%</span'), 'the percentage unit is shown next to the numeric inputs');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'semigallia_sanitize_hero_focal_value'), 'Hero save sanitizes focal values on the server');
+semigallia_focal_assert_same(true, str_contains($semigallia_positioning, 'data-semigallia-focal-<?php echo $axis; ?>-input'), 'the shared editor includes numeric inputs for each crop axis');
+semigallia_focal_assert_same(true, str_contains($semigallia_positioning, "'x' => 'Horizontālais novietojums'"), 'the shared editor includes a horizontal numeric input');
+semigallia_focal_assert_same(true, str_contains($semigallia_positioning, "'y' => 'Vertikālais novietojums'"), 'the shared editor includes a vertical numeric input');
+semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, "'name_prefix' => 'hero[crop]'"), 'Hero crop values are posted under hero[crop]');
+semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'semigallia_render_image_positioning_editor'), 'the Hero page uses the shared positioning editor');
+semigallia_focal_assert_same(true, str_contains($semigallia_positioning, 'Atjaunot centru'), 'the reset button uses the Latvian label');
+semigallia_focal_assert_same(true, str_contains($semigallia_positioning, "Horizontālais novietojums"), 'the horizontal numeric input has a Latvian accessibility label');
+semigallia_focal_assert_same(true, str_contains($semigallia_positioning, "Vertikālais novietojums"), 'the vertical numeric input has a Latvian accessibility label');
+semigallia_focal_assert_same(true, str_contains($semigallia_positioning, '>%</span>') || str_contains($semigallia_positioning, '> %'), 'the percentage unit is shown next to the numeric inputs');
+semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'semigallia_posted_device_crops'), 'Hero save sanitizes crop values on the server');
 semigallia_focal_assert_same(false, str_contains($semigallia_hero_admin, 'Restore center'), 'the Hero admin form does not add an English reset label');
 semigallia_focal_assert_same(true, str_contains($semigallia_hero_js, 'Ievadiet skaitli no 0 līdz 100.'), 'empty focal input uses a Latvian validation message');
 semigallia_focal_assert_same(true, str_contains($semigallia_hero_js, 'Vērtībai jābūt no 0 līdz 100.'), 'out-of-range focal input uses a Latvian validation message');
@@ -73,12 +75,13 @@ semigallia_focal_assert_same(true, str_contains($semigallia_hero_css, 'focus-vis
 semigallia_focal_assert_same(true, str_contains($semigallia_public_hero, 'object-position: %1$d%% %2$d%%'), 'the public Hero still applies the saved focal point');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_hero, "'loading' => 'eager'"), 'the public Hero photograph stays eagerly loaded');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_hero, 'semigallia_hero_image_srcset'), 'the public Hero photograph keeps responsive candidates');
-semigallia_focal_assert_same(true, str_contains($semigallia_public_css, 'object-fit: cover'), 'the public Hero photograph still uses cover fitting');
+semigallia_focal_assert_same(true, str_contains($semigallia_public_css, 'object-fit: var(--crop-fit, cover)'), 'the public Hero photograph still uses cover fitting');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_css, 'aspect-ratio: 3 / 2'), 'the public mobile Hero frame stays 3 / 2');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_css, 'min-height: 32vw'), 'the public desktop Hero frame stays 32vw tall');
 semigallia_focal_assert_same(true, str_contains($semigallia_public_css, 'min-height: 40vw'), 'the public tablet Hero frame stays 40vw tall');
 semigallia_focal_assert_same(true, str_contains($semigallia_images, "add_image_size('semigallia-hero-1920', 1920, 0, false)"), 'Hero optimization still keeps uncropped responsive sizes');
-semigallia_focal_assert_same(true, str_contains($semigallia_hero_css, 'aspect-ratio: 3 / 1'), 'the admin Hero preview stays a wide desktop-like frame');
+semigallia_focal_assert_same(true, str_contains($semigallia_hero_css, 'aspect-ratio: 100 / 32'), 'the admin Hero desktop preview uses the public desktop proportion');
+semigallia_focal_assert_same(true, str_contains($semigallia_hero_admin, 'Pielāgot fotogrāfijas novietojumu') || str_contains($semigallia_positioning, 'Pielāgot fotogrāfijas novietojumu'), 'Hero positioning stays collapsed under the Latvian summary');
 
 /**
  * Whether cover fitting crops an axis.

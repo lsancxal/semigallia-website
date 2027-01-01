@@ -22,10 +22,12 @@ function assertSame(expected, actual, label) {
 }
 
 assertSame(true, script.includes("function batchSize()"), "album progressive loading keeps one batch helper");
-assertSame(true, script.includes("return 16;"), "desktop albums reveal sixteen photographs at a time");
-assertSame(true, script.includes("return 12;"), "tablet albums reveal twelve photographs at a time");
-assertSame(true, script.includes("return 8;"), "mobile albums reveal eight photographs at a time");
-assertSame(false, script.includes("return 9;"), "album batches no longer use the old desktop count");
+assertSame(true, script.includes("return columnCount() * rows;"), "album batches are columns times three rows");
+assertSame(true, script.includes("const rows = 3;"), "album batches keep three rows");
+assertSame(true, script.includes("return 4;"), "desktop albums use four columns");
+assertSame(true, script.includes("return 3;"), "tablet albums use three columns");
+assertSame(true, script.includes("return 2;"), "mobile albums use two columns");
+assertSame(false, script.includes("return 16;"), "desktop albums no longer reveal sixteen photographs at a time");
 assertSame(true, script.includes("if (shown < batchSize())"), "already revealed photographs stay visible after a breakpoint change");
 assertSame(true, script.includes("photo.hidden = index >= shown"), "hidden photographs stay in the page until they are revealed");
 assertSame(true, script.includes("lightboxImage.alt = photo.dataset.alt || \"\""), "the lightbox image uses the photograph accessible name");

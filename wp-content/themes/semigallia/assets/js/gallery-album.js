@@ -32,14 +32,20 @@
     let lightboxHistoryPushed = false;
     let closingFromHistory = false;
 
-    function batchSize() {
+    const rows = 3;
+
+    function columnCount() {
         if (desktop.matches) {
-            return 16;
+            return 4;
         }
         if (tablet.matches) {
-            return 12;
+            return 3;
         }
-        return 8;
+        return 2;
+    }
+
+    function batchSize() {
+        return columnCount() * rows;
     }
 
     function fillProgress(shownCount, total) {
