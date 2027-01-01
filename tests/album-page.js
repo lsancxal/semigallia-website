@@ -46,6 +46,17 @@ assertSame(true, css.includes(".album-lightbox__nav--bar"), "mobile viewer navig
 assertSame(true, album.includes("data-photo-share"), "the viewer can share the current photograph");
 assertSame(true, album.includes("data-album-lightbox-zoom"), "the viewer includes a zoom control");
 assertSame(true, album.includes("data-album-lightbox-thumbs"), "the viewer includes a thumbnail strip");
+assertSame(false, album.includes("data-album-lightbox-thumbs-toggle"), "the tablet thumbnail toggle is gone from the album template");
+assertSame(false, script.includes("Math.abs(index - current) <= 4"), "the filmstrip no longer loads a fixed window of four neighbors");
+assertSame(true, script.includes("IntersectionObserver"), "desktop filmstrip loading uses IntersectionObserver");
+assertSame(true, script.includes("root: lightboxThumbs"), "the filmstrip observer uses the strip as its root");
+assertSame(true, script.includes("function loadThumb(button)"), "filmstrip images still load through loadThumb");
+assertSame(true, script.includes("return desktop.matches;"), "the filmstrip is shown and loaded only on desktop");
+assertSame(true, script.includes("loadThumb(active)"), "the active thumbnail always loads");
+assertSame(true, css.includes("justify-content: safe center"), "a short desktop filmstrip is centered without clipping overflow");
+assertSame(true, css.includes("height: 100dvh"), "the viewer uses dynamic viewport height");
+assertSame(true, css.includes("safe-area-inset-top"), "the mobile viewer respects safe areas");
+assertSame(false, css.includes("album-lightbox__thumbs-toggle"), "obsolete thumbnail toggle styles are gone");
 assertSame(true, album.includes("bg-instagram"), "the viewer uses the existing dark olive linen surface");
 assertSame(false, album.includes("album-lightbox__backdrop"), "the old framed lightbox backdrop is gone");
 assertSame(true, script.includes("pending.decode"), "the current photograph stays visible until the next one decodes");

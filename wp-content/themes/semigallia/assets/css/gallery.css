@@ -396,6 +396,9 @@
     top: var(--album-lightbox-admin-offset);
     z-index: 40;
     display: flex;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
     color: var(--color-text-light);
 }
 
@@ -416,16 +419,14 @@ body.admin-bar .album-lightbox {
 .album-lightbox__top,
 .album-lightbox__bottom,
 .album-lightbox__nav,
-.album-lightbox__thumbs,
-.album-lightbox__thumbs-toggle {
+.album-lightbox__thumbs {
     transition: opacity 180ms ease, visibility 180ms ease;
 }
 
 .album-lightbox.is-chrome-hidden .album-lightbox__top,
 .album-lightbox.is-chrome-hidden .album-lightbox__bottom,
 .album-lightbox.is-chrome-hidden .album-lightbox__nav,
-.album-lightbox.is-chrome-hidden .album-lightbox__thumbs,
-.album-lightbox.is-chrome-hidden .album-lightbox__thumbs-toggle {
+.album-lightbox.is-chrome-hidden .album-lightbox__thumbs {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -434,8 +435,7 @@ body.admin-bar .album-lightbox {
 .album-lightbox.is-chrome-hidden .album-lightbox__top button,
 .album-lightbox.is-chrome-hidden .album-lightbox__bottom button,
 .album-lightbox.is-chrome-hidden .album-lightbox__nav,
-.album-lightbox.is-chrome-hidden .album-lightbox__thumbs button,
-.album-lightbox.is-chrome-hidden .album-lightbox__thumbs-toggle {
+.album-lightbox.is-chrome-hidden .album-lightbox__thumbs button {
     visibility: hidden;
 }
 
@@ -477,7 +477,6 @@ body.admin-bar .album-lightbox {
 
 .album-lightbox__tool,
 .album-lightbox__nav,
-.album-lightbox__thumbs-toggle,
 .album-lightbox__retry {
     display: inline-flex;
     align-items: center;
@@ -632,7 +631,6 @@ body.admin-bar .album-lightbox {
     text-align: center;
 }
 
-.album-lightbox__thumbs-toggle[hidden],
 .album-lightbox__thumbs[hidden] {
     display: none;
 }
@@ -640,6 +638,8 @@ body.admin-bar .album-lightbox {
 .album-lightbox__thumbs {
     z-index: 3;
     display: flex;
+    justify-content: flex-start;
+    justify-content: safe center;
     gap: 0.45rem;
     overflow-x: auto;
     padding: 0.35rem var(--album-lightbox-pad) 0.85rem;
@@ -693,8 +693,28 @@ body.album-lightbox-open {
     }
 
     .album-lightbox {
+        --album-lightbox-admin-offset: 0px;
         --album-lightbox-pad: 0.75rem;
         --album-lightbox-photo-pad: 0.75rem;
+        inset: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: 100dvh;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+        box-sizing: border-box;
+    }
+
+    body.admin-bar .album-lightbox {
+        --album-lightbox-admin-offset: 0px;
+        top: 0;
     }
 
     .album-lightbox__nav--side {
@@ -710,9 +730,13 @@ body.album-lightbox-open {
         padding-bottom: 0.85rem;
     }
 
-    .album-lightbox__thumbs-toggle,
     .album-lightbox__thumbs {
         display: none;
+    }
+
+    body.album-lightbox-open .site-header,
+    body.album-lightbox-open .album-banner {
+        visibility: hidden;
     }
 }
 
@@ -721,19 +745,12 @@ body.album-lightbox-open {
         --album-lightbox-photo-pad: 4.25rem;
     }
 
-    .album-lightbox__thumbs-toggle {
-        display: inline-flex;
-        position: absolute;
-        right: var(--album-lightbox-pad);
-        bottom: 0.45rem;
-    }
-
-    .album-lightbox.is-thumbs-open .album-lightbox__thumbs-toggle {
-        bottom: 5.35rem;
+    .album-lightbox__thumbs {
+        display: none;
     }
 }
 
-@media screen and (max-width: 782px) {
+@media screen and (min-width: 768px) and (max-width: 782px) {
     body.admin-bar .album-lightbox {
         --album-lightbox-admin-offset: var(--wp-admin--admin-bar--height, 46px);
     }
@@ -745,15 +762,8 @@ body.album-lightbox-open {
     .album-lightbox__bottom,
     .album-lightbox__nav,
     .album-lightbox__thumbs,
-    .album-lightbox__thumbs-toggle,
     .album-lightbox__image {
         transition: none;
-    }
-}
-
-@media (min-width: 1100px) {
-    .album-lightbox__thumbs-toggle {
-        display: none;
     }
 }
 

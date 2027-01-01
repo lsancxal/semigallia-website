@@ -19,8 +19,6 @@
     const lightboxRetry = page.querySelector("[data-album-lightbox-retry]");
     const lightboxStage = page.querySelector("[data-album-lightbox-stage]");
     const lightboxThumbs = page.querySelector("[data-album-lightbox-thumbs]");
-    const thumbsToggle = page.querySelector("[data-album-lightbox-thumbs-toggle]");
-    const thumbsLabel = page.querySelector("[data-album-lightbox-thumbs-label]");
     const zoomButton = page.querySelector("[data-album-lightbox-zoom]");
     const zoomLabel = page.querySelector("[data-album-lightbox-zoom-label]");
     const photoShareButton = page.querySelector("[data-photo-share]");
@@ -60,6 +58,8 @@
     let gestureMoved = false;
     let lastTap = 0;
     const neighborCache = [];
+    const thumbPreloadMargin = 128;
+    let thumbObserver = null;
 
     const rows = 3;
 
@@ -372,10 +372,7 @@
     }
 
     function thumbsShouldShow() {
-        if (desktop.matches) {
-            return true;
-        }
-        return tablet.matches && lightbox && lightbox.classList.contains("is-thumbs-open");
+        return desktop.matches;
     }
 
     function loadThumb(button) {
@@ -392,23 +389,71 @@
         image.src = image.dataset.src;
     }
 
+    function disconnectThumbObserver() {
+        if (thumbObserver) {
+            thumbObserver.disconnect();
+        }
+    }
+
+    function ensureThumbObserver() {
+        if (thumbObserver || typeof IntersectionObserver !== "function" || !lightboxThumbs) {
+            return;
+        }
+        thumbObserver = new IntersectionObserver(function (entries) {
+            if (!desktop.matches || !lightboxIsOpen()) {
+                return;
+            }
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    loadThumb(entry.target);
+                }
+            });
+        }, {
+            root: lightboxThumbs,
+            rootMargin: "0px " + String(thumbPreloadMargin) + "px",
+            threshold: 0
+        });
+    }
+
+    function thumbNearStrip(button) {
+        const stripRect = lightboxThumbs.getBoundingClientRect();
+        const rect = button.getBoundingClientRect();
+        return rect.right >= stripRect.left - thumbPreloadMargin
+            && rect.left <= stripRect.right + thumbPreloadMargin;
+    }
+
+    function loadVisibleThumbs() {
+        if (!lightboxThumbs || !desktop.matches || !lightboxIsOpen()) {
+            disconnectThumbObserver();
+            return;
+        }
+        const buttons = [...lightboxThumbs.children];
+        const active = buttons[current];
+        if (active) {
+            loadThumb(active);
+        }
+        if (typeof IntersectionObserver === "function") {
+            ensureThumbObserver();
+            buttons.forEach(function (button) {
+                thumbObserver.observe(button);
+            });
+            return;
+        }
+        buttons.forEach(function (button) {
+            if (thumbNearStrip(button)) {
+                loadThumb(button);
+            }
+        });
+    }
+
     function syncThumbs() {
         if (!lightboxThumbs) {
             return;
         }
         const visible = thumbsShouldShow();
         lightboxThumbs.hidden = !visible;
-        if (thumbsToggle) {
-            const tabletOnly = tablet.matches && !desktop.matches;
-            thumbsToggle.hidden = !tabletOnly;
-            thumbsToggle.setAttribute("aria-pressed", visible && tabletOnly ? "true" : "false");
-            if (thumbsLabel) {
-                thumbsLabel.textContent = visible && tabletOnly
-                    ? (page.dataset.thumbsHideLabel || thumbsLabel.textContent)
-                    : (page.dataset.thumbsLabel || thumbsLabel.textContent);
-            }
-        }
         if (!visible || !lightboxIsOpen()) {
+            disconnectThumbObserver();
             return;
         }
         if (!thumbsBuilt) {
@@ -438,9 +483,6 @@
         }
         [...lightboxThumbs.children].forEach(function (button, index) {
             button.classList.toggle("is-current", index === current);
-            if (Math.abs(index - current) <= 4) {
-                loadThumb(button);
-            }
         });
         const active = lightboxThumbs.children[current];
         if (active && typeof active.scrollIntoView === "function") {
@@ -450,6 +492,7 @@
                 behavior: reduce.matches ? "auto" : "smooth"
             });
         }
+        loadVisibleThumbs();
     }
 
     function preloadNeighbors() {
@@ -601,7 +644,8 @@
         const wasOpen = !lightbox.hidden;
         lightbox.hidden = true;
         document.body.classList.remove("album-lightbox-open");
-        lightbox.classList.remove("is-chrome-hidden", "is-thumbs-open", "is-zoomed", "is-panning");
+        lightbox.classList.remove("is-chrome-hidden", "is-zoomed", "is-panning");
+        disconnectThumbObserver();
         window.clearTimeout(chromeTimer);
         lightboxImage.removeAttribute("src");
         lightboxImage.removeAttribute("srcset");
@@ -712,13 +756,6 @@
         if (lightboxRetry) {
             lightboxRetry.addEventListener("click", function () {
                 showPhoto(current, { focus: false });
-            });
-        }
-        if (thumbsToggle) {
-            thumbsToggle.addEventListener("click", function () {
-                lightbox.classList.toggle("is-thumbs-open");
-                syncThumbs();
-                showChrome();
             });
         }
         if (photoShareButton) {
@@ -950,19 +987,28 @@
     }
 
     function syncViewerLayout() {
-        if (!desktop.matches) {
-            if (!tablet.matches && lightbox) {
-                lightbox.classList.remove("is-thumbs-open");
-            }
-        }
         if (lightboxIsOpen()) {
             syncThumbs();
         }
         renderPhotos();
     }
 
+    if (lightboxThumbs) {
+        lightboxThumbs.addEventListener("scroll", function () {
+            if (typeof IntersectionObserver === "function") {
+                return;
+            }
+            loadVisibleThumbs();
+        }, { passive: true });
+    }
+
     desktop.addEventListener("change", syncViewerLayout);
     tablet.addEventListener("change", syncViewerLayout);
+    window.addEventListener("resize", function () {
+        if (lightboxIsOpen() && desktop.matches) {
+            loadVisibleThumbs();
+        }
+    });
     renderPhotos();
 
     const initialPhotoId = requestedPhotoId();

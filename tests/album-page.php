@@ -189,6 +189,23 @@ semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-ph
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-counter'), 'the lightbox includes a photograph counter');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-zoom'), 'the viewer includes a zoom control');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-retry'), 'the viewer includes a retry control');
+semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-thumbs'), 'the viewer includes a desktop thumbnail strip');
+semigallia_album_assert_same(false, str_contains($album_php, 'data-album-lightbox-thumbs-toggle'), 'the tablet thumbnail toggle markup is gone');
+semigallia_album_assert_same(false, str_contains($album_js, 'Math.abs(index - current) <= 4'), 'the filmstrip no longer loads a fixed neighbor window');
+semigallia_album_assert_same(true, str_contains($album_js, 'IntersectionObserver'), 'desktop filmstrip loading uses IntersectionObserver');
+semigallia_album_assert_same(true, str_contains($album_js, 'root: lightboxThumbs'), 'the filmstrip observer uses the strip as its root');
+semigallia_album_assert_same(true, str_contains($album_css, 'justify-content: safe center'), 'a short desktop filmstrip is centered without clipping overflow');
+semigallia_album_assert_same(true, str_contains($album_css, 'height: 100dvh'), 'the viewer uses dynamic viewport height');
+semigallia_album_assert_same(true, str_contains($album_css, 'safe-area-inset-top'), 'the mobile viewer respects safe areas');
+semigallia_album_assert_same(false, str_contains($album_css, 'album-lightbox__thumbs-toggle'), 'obsolete thumbnail toggle styles are gone');
+semigallia_album_assert_same(
+    array(
+        'semigallia-gallery-preview-320',
+        'semigallia-gallery-preview-480',
+    ),
+    semigallia_album_strip_size_names(),
+    'filmstrip thumbnails use preview sizes rather than the lightbox file'
+);
 semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_album_lightbox_size_names'), 'viewer photographs use responsive lightbox candidates');
 semigallia_album_assert_same(true, str_contains($album_php, "\$direct_photo ? 'low' : 'high'"), 'a valid photograph URL lowers cover fetch priority');
 semigallia_album_assert_same(true, str_contains($album_php, 'fetchpriority="high"'), 'a valid photograph URL gives the opened photograph high fetch priority');
