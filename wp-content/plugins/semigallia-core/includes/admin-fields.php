@@ -388,6 +388,51 @@ function semigallia_render_image_admin_notice(): void
     $mapped = semigallia_image_admin_reason($notice['detail'] ?? ($notice['code'] ?? 'unknown'), isset($notice['code']) && is_string($notice['code']) ? $notice['code'] : 'unknown');
     $previous_kept = !empty($notice['previous_kept']);
 
+    if ($kind === 'restore' || !empty($notice['restore_failed']) || (($notice['code'] ?? '') === 'restore_failed')) {
+        semigallia_render_admin_notice(
+            array(
+                'type' => 'error',
+                'title' => semigallia_image_admin_text('Attēlu neizdevās atjaunot', 'The image could not be restored'),
+                'description' => semigallia_image_admin_text(
+                    'Neizdevās pilnībā atjaunot attēla failus. Nepieciešama administratora pārbaude.',
+                    'The image files could not be fully restored. An administrator needs to check them.'
+                ),
+                'dismiss_url' => semigallia_image_admin_error_dismiss_url(),
+            )
+        );
+        return;
+    }
+
+    if (($notice['code'] ?? '') === 'permission' || $mapped['code'] === 'permission') {
+        semigallia_render_admin_notice(
+            array(
+                'type' => 'error',
+                'title' => semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
+                'description' => semigallia_image_admin_text(
+                    'Attēla optimizācija neizdevās. Serverim nav nepieciešamo failu rakstīšanas tiesību.',
+                    'Image optimization failed. The server does not have the required file write permissions.'
+                ),
+                'dismiss_url' => semigallia_image_admin_error_dismiss_url(),
+            )
+        );
+        return;
+    }
+
+    if ($kind !== 'upload' && $previous_kept) {
+        semigallia_render_admin_notice(
+            array(
+                'type' => 'error',
+                'title' => semigallia_image_admin_text('Attēlu neizdevās optimizēt', 'The image could not be optimized'),
+                'description' => semigallia_image_admin_text(
+                    'Attēla optimizācija neizdevās. Vietnē tiek izmantota iepriekšējā attēla versija.',
+                    'Image optimization failed. The website is using the previous image version.'
+                ),
+                'dismiss_url' => semigallia_image_admin_error_dismiss_url(),
+            )
+        );
+        return;
+    }
+
     if ($kind === 'upload') {
         $body = $mapped['reason'];
         if ($previous_kept) {
