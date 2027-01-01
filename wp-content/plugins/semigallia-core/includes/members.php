@@ -170,19 +170,32 @@ function semigallia_member_photo_id(int $post_id): int
 }
 
 /**
- * Member card crop. Missing settings keep the approved 50% / 18% card crop.
+ * Member card crops. Missing settings keep the approved 50% / 18% card crop.
+ * A legacy single crop becomes the desktop base and is inherited.
+ *
+ * @return array<string, array{fit: string, x: int, y: int, zoom: int}>
+ */
+function semigallia_member_crops(int $post_id): array
+{
+    $defaults = semigallia_image_crop_defaults('member');
+    $saved = get_post_meta($post_id, '_semigallia_member_crop', true);
+    if (!is_array($saved) || $saved === array()) {
+        return array('desktop' => $defaults);
+    }
+
+    return semigallia_image_saved_device_crops($saved, $defaults);
+}
+
+/**
+ * Desktop member crop, used as the inherited base.
  *
  * @return array{fit: string, x: int, y: int, zoom: int}
  */
 function semigallia_member_crop(int $post_id): array
 {
-    $defaults = semigallia_image_crop_defaults('member');
-    $saved = get_post_meta($post_id, '_semigallia_member_crop', true);
-    if (!is_array($saved) || $saved === array()) {
-        return $defaults;
-    }
+    $crops = semigallia_member_crops($post_id);
 
-    return semigallia_sanitize_image_crop($saved, $defaults);
+    return $crops['desktop'];
 }
 
 /**
@@ -199,7 +212,7 @@ function semigallia_member_meta_box($post): void
     wp_nonce_field('semigallia_save_member', 'semigallia_member_nonce');
     $photo_id = semigallia_member_photo_id($post->ID);
     $preview = $photo_id ? wp_get_attachment_image_url($photo_id, 'medium') : '';
-    $crop = semigallia_member_crop($post->ID);
+    $crops = semigallia_member_crops($post->ID);
     $fields = array(
         'craft_1' => 'Pirmais amats',
         'craft_2' => 'Otrais amats',
@@ -220,14 +233,14 @@ function semigallia_member_meta_box($post): void
             array(
                 'id_prefix' => 'semigallia-member-crop',
                 'name_prefix' => 'semigallia_member_crop',
-                'devices' => false,
-                'crops' => array('all' => $crop),
+                'devices' => true,
+                'crops' => $crops,
                 'defaults' => semigallia_image_crop_defaults('member'),
-                'preview_class' => 'semigallia-preview-frame semigallia-preview-frame--portrait semigallia-crop-preview',
+                'preview_class' => 'semigallia-member-preview',
                 'has_image' => $photo_id > 0,
                 'preview_src' => is_string($preview) ? $preview : '',
                 'reset_label' => 'Atjaunot noklusējuma iestatījumus',
-                'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda biedra kartītes 3:4 kadru. Noklusējums ir 50% horizontāli un 18% vertikāli.',
+                'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda biedra kartītes 3:4 kadru norādītajā ekrāna platumā. Noklusējums ir 50% horizontāli un 18% vertikāli.',
             )
         );
         ?>
@@ -310,11 +323,12 @@ function semigallia_save_member(int $post_id, $post): void
 
     if (isset($_POST['semigallia_member_crop']) && is_array($_POST['semigallia_member_crop'])) {
         $posted_crop = wp_unslash($_POST['semigallia_member_crop']);
-        update_post_meta(
-            $post_id,
-            '_semigallia_member_crop',
-            semigallia_sanitize_image_crop(is_array($posted_crop) ? $posted_crop : array(), semigallia_image_crop_defaults('member'))
-        );
+        $posted_crop = is_array($posted_crop) ? $posted_crop : array();
+        $defaults = semigallia_image_crop_defaults('member');
+        $saved_crop = isset($posted_crop['desktop']) && is_array($posted_crop['desktop'])
+            ? semigallia_posted_device_crops($posted_crop, $defaults)
+            : array('desktop' => semigallia_sanitize_image_crop($posted_crop, $defaults));
+        update_post_meta($post_id, '_semigallia_member_crop', $saved_crop);
     }
 
     foreach (array('lv', 'en') as $language) {

@@ -89,6 +89,7 @@ semigallia_position_assert_same(
 );
 
 semigallia_position_assert_same($member_defaults, semigallia_member_crop(7), 'a member without saved settings uses the legacy 50/18 crop');
+semigallia_position_assert_same(array('desktop' => $member_defaults), semigallia_member_crops(7), 'a member without saved settings inherits the 50/18 desktop crop');
 $semigallia_member_meta[11]['_semigallia_member_crop'] = array('fit' => 'cover', 'x' => 22, 'y' => 40, 'zoom' => 130);
 $semigallia_member_meta[12]['_semigallia_member_crop'] = array('fit' => 'contain', 'x' => 70, 'y' => 10, 'zoom' => 110);
 $semigallia_member_meta[11]['_semigallia_photo_id'] = 101;
@@ -97,6 +98,11 @@ semigallia_position_assert_same(
     array('fit' => 'cover', 'x' => 22, 'y' => 40, 'zoom' => 130),
     semigallia_member_crop(11),
     'one member keeps an independent saved crop'
+);
+semigallia_position_assert_same(
+    array('desktop' => array('fit' => 'cover', 'x' => 22, 'y' => 40, 'zoom' => 130)),
+    semigallia_member_crops(11),
+    'a legacy single member crop becomes the inherited desktop base'
 );
 semigallia_position_assert_same(
     array('fit' => 'contain', 'x' => 70, 'y' => 10, 'zoom' => 110),
@@ -108,6 +114,26 @@ semigallia_position_assert_same(
     array('fit' => 'cover', 'x' => 22, 'y' => 40, 'zoom' => 130),
     semigallia_member_crop(11),
     'replacing a member photograph keeps that member crop'
+);
+$semigallia_member_meta[13]['_semigallia_member_crop'] = array(
+    'desktop' => array('fit' => 'cover', 'x' => 22, 'y' => 40, 'zoom' => 130),
+    'tablet' => array('fit' => 'contain', 'x' => 8, 'y' => 90, 'zoom' => 160),
+);
+semigallia_position_assert_same(
+    array('fit' => 'contain', 'x' => 8, 'y' => 90, 'zoom' => 160),
+    semigallia_member_crops(13)['tablet'],
+    'a member tablet override stays independent of desktop'
+);
+semigallia_position_assert_same(false, isset(semigallia_member_crops(13)['mobile']), 'a member without a mobile override inherits desktop');
+$member_device_styles = semigallia_image_device_crop_styles(semigallia_member_crops(13));
+semigallia_position_assert_same(true, str_contains($member_device_styles, '--desktop-position:22% 40%'), 'saved member desktop settings become public CSS variables');
+semigallia_position_assert_same(true, str_contains($member_device_styles, '--tablet-position:8% 90%'), 'saved member tablet settings become public CSS variables');
+semigallia_position_assert_same(false, str_contains($member_device_styles, '--mobile-'), 'an inherited member mobile crop does not emit a separate mobile override');
+semigallia_position_assert_same(true, semigallia_image_crops_use_contain(semigallia_member_crops(13)), 'a member contain override still renders the public fill layer');
+semigallia_position_assert_same(
+    array('desktop' => array('fit' => 'contain', 'x' => 70, 'y' => 10, 'zoom' => 110)),
+    semigallia_member_crops(12),
+    'another member does not inherit a different member device crop'
 );
 
 semigallia_position_assert_same($center_defaults, semigallia_contacts_crop(), 'Contacts without saved crop settings stay centered');
@@ -123,8 +149,27 @@ semigallia_position_assert_same(
     'saved Contacts crop settings are returned'
 );
 semigallia_position_assert_same(
-    semigallia_contacts_crop(),
-    semigallia_contacts_crop(),
+    array('desktop' => array('fit' => 'contain', 'x' => 18, 'y' => 82, 'zoom' => 125)),
+    semigallia_contacts_crops(),
+    'a legacy single Contacts crop becomes the inherited desktop base'
+);
+$semigallia_contacts_option['contacts']['crop'] = array(
+    'desktop' => array('fit' => 'cover', 'x' => 40, 'y' => 60, 'zoom' => 110),
+    'mobile' => array('fit' => 'contain', 'x' => 12, 'y' => 88, 'zoom' => 140),
+);
+semigallia_position_assert_same(
+    array('fit' => 'contain', 'x' => 12, 'y' => 88, 'zoom' => 140),
+    semigallia_contacts_crops()['mobile'],
+    'a Contacts mobile override is stored independently'
+);
+semigallia_position_assert_same(false, isset(semigallia_contacts_crops()['tablet']), 'Contacts tablet inherits desktop when it is not overridden');
+$contacts_device_styles = semigallia_image_device_crop_styles(semigallia_contacts_crops());
+semigallia_position_assert_same(true, str_contains($contacts_device_styles, '--desktop-position:40% 60%'), 'saved Contacts desktop settings become public CSS variables');
+semigallia_position_assert_same(true, str_contains($contacts_device_styles, '--mobile-position:12% 88%'), 'saved Contacts mobile settings become public CSS variables');
+semigallia_position_assert_same(false, str_contains($contacts_device_styles, '--tablet-'), 'an inherited Contacts tablet crop does not emit a separate tablet override');
+semigallia_position_assert_same(
+    semigallia_contacts_crops(),
+    semigallia_contacts_crops(),
     'Contacts crop settings stay shared and do not depend on language'
 );
 semigallia_position_assert_same(
@@ -158,8 +203,22 @@ semigallia_position_assert_same(true, str_contains($members_php, 'semigallia_ren
 semigallia_position_assert_same(true, str_contains($contacts_php, 'semigallia_render_image_positioning_editor'), 'Contacts editing uses the shared positioning editor');
 semigallia_position_assert_same(true, str_contains($hero_php, 'semigallia_render_image_positioning_editor'), 'Hero editing uses the shared positioning editor');
 semigallia_position_assert_same(true, str_contains($album_php, 'semigallia_render_image_positioning_editor'), 'album editing uses the shared positioning editor');
-semigallia_position_assert_same(true, str_contains($members_php, "'devices' => false"), 'member positioning uses one configuration for all devices');
-semigallia_position_assert_same(true, str_contains($contacts_php, "'devices' => false"), 'Contacts positioning uses one configuration for all devices');
+semigallia_position_assert_same(true, str_contains($members_php, "'devices' => true"), 'member positioning uses the shared device selector');
+semigallia_position_assert_same(true, str_contains($contacts_php, "'devices' => true"), 'Contacts positioning uses the shared device selector');
+semigallia_position_assert_same(true, str_contains($hero_php, "'devices' => true"), 'Hero positioning uses the shared device selector');
+semigallia_position_assert_same(true, str_contains($album_php, "'devices' => true"), 'album positioning uses the shared device selector');
+semigallia_position_assert_same(true, str_contains($editor_php, 'Dators (1440 px)'), 'the shared device selector keeps the desktop Latvian label');
+semigallia_position_assert_same(true, str_contains($editor_php, 'Planšete (900 px)'), 'the shared device selector keeps the tablet Latvian label');
+semigallia_position_assert_same(true, str_contains($editor_php, 'Telefons (390 px)'), 'the shared device selector keeps the mobile Latvian label');
+semigallia_position_assert_same(false, str_contains($members_php, 'Hero'), 'member positioning help does not refer to the Hero section');
+semigallia_position_assert_same(false, str_contains($contacts_php, 'Hero'), 'Contacts positioning help does not refer to the Hero section');
+semigallia_position_assert_same(true, str_contains($members_php, 'semigallia-member-preview'), 'member previews use the member card frame');
+semigallia_position_assert_same(true, str_contains($contacts_php, 'semigallia-contacts-preview'), 'Contacts previews use the Contacts photograph frame');
+$admin_css = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/assets/admin.css');
+semigallia_position_assert_same(true, str_contains($admin_css, '.semigallia-member-preview') && str_contains($admin_css, 'aspect-ratio: 3 / 4'), 'the member preview keeps the 3:4 card photograph proportion');
+semigallia_position_assert_same(true, str_contains($admin_css, '.semigallia-contacts-preview') && str_contains($admin_css, 'aspect-ratio: 4 / 3'), 'the Contacts preview keeps the 4:3 photograph proportion');
+semigallia_position_assert_same(false, str_contains($members_php, 'semigallia-hero-preview'), 'member previews do not use Hero proportions');
+semigallia_position_assert_same(false, str_contains($contacts_php, 'semigallia-banner-preview'), 'Contacts previews do not use album banner proportions');
 semigallia_position_assert_same(true, str_contains($members_php, 'Atjaunot noklusējuma iestatījumus'), 'member reset restores the member defaults');
 semigallia_position_assert_same(true, str_contains($members_php, 'Izvēlēties fotogrāfiju'), 'member editing keeps the existing select control');
 semigallia_position_assert_same(true, str_contains($members_php, 'Noņemt fotogrāfiju'), 'member editing keeps the existing remove control');
@@ -174,8 +233,18 @@ semigallia_position_assert_same(false, str_contains($contacts_php, 'data-semigal
 semigallia_position_assert_same(true, str_contains($members_css, 'center 18%'), 'the public member card keeps the approved 18 percent fallback');
 semigallia_position_assert_same(true, str_contains($members_css, 'aspect-ratio: 3 / 4'), 'the public member card keeps the 3:4 crop');
 semigallia_position_assert_same(true, str_contains($contacts_css, 'aspect-ratio: 4 / 3'), 'the public Contacts photograph keeps the 4:3 crop');
+semigallia_position_assert_same(true, str_contains($members_public, 'semigallia_image_device_crop_styles'), 'public member cards apply saved device crop settings');
+semigallia_position_assert_same(true, str_contains($contacts_public, 'semigallia_image_device_crop_styles'), 'the public Contacts photograph applies saved device crop settings');
+semigallia_position_assert_same(true, str_contains($members_css, '--tablet-fit, var(--desktop-fit, cover)'), 'member tablet crops inherit desktop until overridden');
+semigallia_position_assert_same(true, str_contains($members_css, '@media (min-width: 1100px)'), 'member desktop crops use the existing 1100 pixel breakpoint');
+semigallia_position_assert_same(true, str_contains($contacts_css, '--mobile-fit, var(--desktop-fit, cover)'), 'Contacts mobile crops inherit desktop until overridden');
+semigallia_position_assert_same(true, str_contains($contacts_css, '@media (min-width: 768px)'), 'Contacts tablet crops use the existing 768 pixel breakpoint');
 semigallia_position_assert_same(true, str_contains($members_public, "'loading' => 'lazy'"), 'member photographs stay lazy-loaded');
 semigallia_position_assert_same(true, str_contains($contacts_public, "'loading' => 'lazy'"), 'the Contacts photograph stays lazy-loaded');
+semigallia_position_assert_same(true, str_contains($members_public, 'srcset|src|sizes'), 'member photographs keep the existing srcset deferral');
+semigallia_position_assert_same(true, str_contains($contacts_public, "'sizes' =>"), 'the Contacts photograph keeps the existing sizes attribute');
+semigallia_position_assert_same(false, str_contains($members_php, "'devices' => false"), 'member positioning no longer uses a single-device editor');
+semigallia_position_assert_same(false, str_contains($contacts_php, "'devices' => false"), 'Contacts positioning no longer uses a single-device editor');
 semigallia_position_assert_same(true, str_contains($members_public, 'semigallia-member'), 'member photographs keep the existing member image size');
 semigallia_position_assert_same(true, str_contains($contacts_public, "'large'"), 'the Contacts photograph keeps the existing large size');
 semigallia_position_assert_same(false, str_contains($members_public, 'admin.js'), 'the public member section does not load the admin editor script');

@@ -90,6 +90,42 @@ function semigallia_image_device_crops(array $saved, array $desktop): array
 }
 
 /**
+ * Saved crops. A legacy single crop becomes the desktop base and is inherited.
+ *
+ * @param array<string, mixed> $saved
+ * @param array{fit: string, x: int, y: int, zoom: int} $defaults
+ * @return array<string, array{fit: string, x: int, y: int, zoom: int}>
+ */
+function semigallia_image_saved_device_crops(array $saved, array $defaults): array
+{
+    if (isset($saved['desktop']) && is_array($saved['desktop'])) {
+        $desktop = semigallia_sanitize_image_crop($saved['desktop'], $defaults);
+
+        return semigallia_image_device_crops($saved, $desktop);
+    }
+
+    return array(
+        'desktop' => semigallia_sanitize_image_crop($saved, $defaults),
+    );
+}
+
+/**
+ * Whether any stored device uses contain fitting.
+ *
+ * @param array<string, array{fit?: string}> $crops
+ */
+function semigallia_image_crops_use_contain(array $crops): bool
+{
+    foreach ($crops as $crop) {
+        if (is_array($crop) && ($crop['fit'] ?? '') === 'contain') {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
  * Posted device crops. Tablet and mobile are stored only when overridden.
  *
  * @param array<string, mixed> $posted
@@ -144,7 +180,7 @@ function semigallia_image_device_crop_styles(array $crops): string
 }
 
 /**
- * Shared administration editor. Device tabs stay optional.
+ * Shared administration editor for Hero, albums, members, and Contacts.
  *
  * @param array<string, mixed> $args
  */

@@ -32,6 +32,10 @@
 }
 
 .member-card__photo {
+    --crop-fit: var(--mobile-fit, var(--desktop-fit, cover));
+    --crop-zoom: var(--mobile-zoom, var(--desktop-zoom, 1));
+    --crop-position: var(--mobile-position, var(--desktop-position, center 18%));
+    --crop-fill: var(--mobile-fill, var(--desktop-fill, none));
     position: relative;
     flex: 0 0 auto;
     width: 100%;
@@ -161,6 +165,13 @@
 }
 
 @media (min-width: 768px) {
+    .member-card__photo {
+        --crop-fit: var(--tablet-fit, var(--desktop-fit, cover));
+        --crop-zoom: var(--tablet-zoom, var(--desktop-zoom, 1));
+        --crop-position: var(--tablet-position, var(--desktop-position, center 18%));
+        --crop-fill: var(--tablet-fill, var(--desktop-fill, none));
+    }
+
     .members__more {
         gap: clamp(1.25rem, 3.6vw, 2rem);
     }
@@ -193,6 +204,13 @@
 }
 
 @media (min-width: 1100px) {
+    .member-card__photo {
+        --crop-fit: var(--desktop-fit, cover);
+        --crop-zoom: var(--desktop-zoom, 1);
+        --crop-position: var(--desktop-position, center 18%);
+        --crop-fill: var(--desktop-fill, none);
+    }
+
     .members__more {
         gap: 2.5rem;
     }

@@ -36,16 +36,18 @@ $count = count($members);
                 $crafts = semigallia_member_crafts($member->ID);
                 $description = semigallia_member_text($member->ID, 'description');
                 $defer_photo = $index >= 3;
-                $crop = function_exists('semigallia_member_crop') ? semigallia_member_crop($member->ID) : array('fit' => 'cover', 'x' => 50, 'y' => 18, 'zoom' => 100);
-                $crop_style = function_exists('semigallia_image_crop_custom_properties')
-                    ? semigallia_image_crop_custom_properties($crop)
+                $crops = function_exists('semigallia_member_crops')
+                    ? semigallia_member_crops($member->ID)
+                    : array('desktop' => array('fit' => 'cover', 'x' => 50, 'y' => 18, 'zoom' => 100));
+                $crop_style = function_exists('semigallia_image_device_crop_styles')
+                    ? semigallia_image_device_crop_styles($crops)
                     : '';
                 ?>
                 <article class="member-card">
                     <div class="member-card__photo"<?php echo $crop_style !== '' ? ' style="' . esc_attr($crop_style) . '"' : ''; ?>>
                         <?php if ($photo_id) : ?>
                             <?php
-                            if ($crop['fit'] === 'contain') {
+                            if (function_exists('semigallia_image_crops_use_contain') ? semigallia_image_crops_use_contain($crops) : (($crops['desktop']['fit'] ?? '') === 'contain')) {
                                 $fill = wp_get_attachment_image(
                                     $photo_id,
                                     'semigallia-member',

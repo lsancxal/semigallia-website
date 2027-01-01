@@ -17,9 +17,11 @@ $items = semigallia_contacts_items();
 $image_id = semigallia_contacts_image_id();
 $placeholder = semigallia_theme_photo_uri('hero.png');
 $placeholder_size = semigallia_theme_photo_dimensions('hero.png');
-$crop = function_exists('semigallia_contacts_crop') ? semigallia_contacts_crop() : array('fit' => 'cover', 'x' => 50, 'y' => 50, 'zoom' => 100);
-$crop_style = function_exists('semigallia_image_crop_custom_properties')
-    ? semigallia_image_crop_custom_properties($crop)
+$crops = function_exists('semigallia_contacts_crops')
+    ? semigallia_contacts_crops()
+    : array('desktop' => array('fit' => 'cover', 'x' => 50, 'y' => 50, 'zoom' => 100));
+$crop_style = function_exists('semigallia_image_device_crop_styles')
+    ? semigallia_image_device_crop_styles($crops)
     : '';
 ?>
 <section class="contacts <?php echo esc_attr(semigallia_section_background('contacts')); ?>" id="kontakti">
@@ -28,7 +30,7 @@ $crop_style = function_exists('semigallia_image_crop_custom_properties')
             <div class="contacts__media"<?php echo $crop_style !== '' ? ' style="' . esc_attr($crop_style) . '"' : ''; ?>>
                 <?php if ($image_id) : ?>
                     <?php
-                    if ($crop['fit'] === 'contain') {
+                    if (function_exists('semigallia_image_crops_use_contain') ? semigallia_image_crops_use_contain($crops) : (($crops['desktop']['fit'] ?? '') === 'contain')) {
                         echo wp_get_attachment_image(
                             $image_id,
                             'large',

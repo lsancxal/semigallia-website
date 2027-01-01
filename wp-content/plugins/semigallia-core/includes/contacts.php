@@ -229,19 +229,32 @@ function semigallia_contacts_image_id(): int
 }
 
 /**
- * Shared Contacts photograph crop. Missing settings keep the centered 4:3 crop.
+ * Shared Contacts photograph crops. Missing settings keep the centered 4:3 crop.
+ * A legacy single crop becomes the desktop base and is inherited.
+ *
+ * @return array<string, array{fit: string, x: int, y: int, zoom: int}>
+ */
+function semigallia_contacts_crops(): array
+{
+    $defaults = semigallia_image_crop_defaults('contacts');
+    $group = semigallia_contacts_group();
+    if (!isset($group['crop']) || !is_array($group['crop'])) {
+        return array('desktop' => $defaults);
+    }
+
+    return semigallia_image_saved_device_crops($group['crop'], $defaults);
+}
+
+/**
+ * Desktop Contacts crop, used as the inherited base.
  *
  * @return array{fit: string, x: int, y: int, zoom: int}
  */
 function semigallia_contacts_crop(): array
 {
-    $defaults = semigallia_image_crop_defaults('contacts');
-    $group = semigallia_contacts_group();
-    if (!isset($group['crop']) || !is_array($group['crop'])) {
-        return $defaults;
-    }
+    $crops = semigallia_contacts_crops();
 
-    return semigallia_sanitize_image_crop($group['crop'], $defaults);
+    return $crops['desktop'];
 }
 
 /**
@@ -404,13 +417,13 @@ function semigallia_render_contacts_page(): void
                 array(
                     'id_prefix' => 'semigallia-contacts-crop',
                     'name_prefix' => 'contacts[crop]',
-                    'devices' => false,
-                    'crops' => array('all' => semigallia_contacts_crop()),
+                    'devices' => true,
+                    'crops' => semigallia_contacts_crops(),
                     'defaults' => semigallia_image_crop_defaults('contacts'),
-                    'preview_class' => 'semigallia-preview-frame semigallia-preview-frame--contact semigallia-crop-preview',
+                    'preview_class' => 'semigallia-contacts-preview',
                     'has_image' => $settings['image_id'] > 0,
                     'preview_src' => is_string($preview) ? $preview : '',
-                    'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda kontaktu sadaļas 4:3 kadru. Iestatījumi ir kopīgi latviešu un angļu lapai.',
+                    'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda kontaktu sadaļas 4:3 kadru norādītajā ekrāna platumā. Iestatījumi ir kopīgi latviešu un angļu lapai.',
                 )
             );
             ?>
@@ -493,11 +506,14 @@ function semigallia_save_contacts(): void
         $flags['show_' . $type] = isset($posted['show_' . $type]) && (string) $posted['show_' . $type] === '1' ? '1' : '0';
     }
 
+    $crop_defaults = semigallia_image_crop_defaults('contacts');
     $crop = isset($previous['crop']) && is_array($previous['crop'])
-        ? semigallia_sanitize_image_crop($previous['crop'], semigallia_image_crop_defaults('contacts'))
-        : semigallia_image_crop_defaults('contacts');
+        ? semigallia_image_saved_device_crops($previous['crop'], $crop_defaults)
+        : array('desktop' => $crop_defaults);
     if (isset($posted['crop']) && is_array($posted['crop'])) {
-        $crop = semigallia_sanitize_image_crop($posted['crop'], semigallia_image_crop_defaults('contacts'));
+        $crop = isset($posted['crop']['desktop']) && is_array($posted['crop']['desktop'])
+            ? semigallia_posted_device_crops($posted['crop'], $crop_defaults)
+            : array('desktop' => semigallia_sanitize_image_crop($posted['crop'], $crop_defaults));
     }
 
     semigallia_save_content_group(

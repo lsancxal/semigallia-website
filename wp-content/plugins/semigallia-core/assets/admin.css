@@ -43,7 +43,10 @@ body.post-type-semigallia_album #titlediv {
 }
 
 [data-crop] fieldset:disabled,
-[data-crop]:has(fieldset:disabled) .semigallia-banner-preview {
+[data-crop]:has(fieldset:disabled) .semigallia-banner-preview,
+[data-crop]:has(fieldset:disabled) .semigallia-hero-preview,
+[data-crop]:has(fieldset:disabled) .semigallia-member-preview,
+[data-crop]:has(fieldset:disabled) .semigallia-contacts-preview {
     cursor: default;
     touch-action: auto;
 }
@@ -68,12 +71,46 @@ body.post-type-semigallia_album #titlediv {
     aspect-ratio: 3 / 2;
 }
 
-.semigallia-crop-preview {
+.semigallia-crop-preview,
+.semigallia-member-preview,
+.semigallia-contacts-preview {
     position: relative;
     overflow: hidden;
 }
 
+.semigallia-member-preview {
+    width: min(100%, 360px);
+    aspect-ratio: 3 / 4;
+    margin: 1rem 0;
+    background: #6d645c;
+}
+
+[data-crop="tablet"] .semigallia-member-preview {
+    width: min(100%, 416px);
+}
+
+[data-crop="mobile"] .semigallia-member-preview {
+    width: min(100%, 358px);
+}
+
+.semigallia-contacts-preview {
+    width: min(100%, 515px);
+    aspect-ratio: 4 / 3;
+    margin: 1rem 0;
+    background: #6d645c;
+}
+
+[data-crop="tablet"] .semigallia-contacts-preview {
+    width: min(100%, 378px);
+}
+
+[data-crop="mobile"] .semigallia-contacts-preview {
+    width: min(100%, 358px);
+}
+
 .semigallia-crop-preview img,
+.semigallia-member-preview img,
+.semigallia-contacts-preview img,
 .semigallia-hero-preview img,
 .semigallia-hero-overlay,
 .semigallia-banner-preview img,
@@ -87,13 +124,17 @@ body.post-type-semigallia_album #titlediv {
 
 .semigallia-banner-preview [data-fill],
 .semigallia-hero-preview [data-fill],
-.semigallia-crop-preview [data-fill] {
+.semigallia-crop-preview [data-fill],
+.semigallia-member-preview [data-fill],
+.semigallia-contacts-preview [data-fill] {
     object-fit: cover;
     filter: blur(12px);
     transform: scale(1.1);
 }
 
 .semigallia-crop-preview [data-crop-image],
+.semigallia-member-preview [data-crop-image],
+.semigallia-contacts-preview [data-crop-image],
 .semigallia-hero-preview [data-crop-image],
 .semigallia-banner-preview [data-crop-image] {
     object-fit: cover;
@@ -271,15 +312,6 @@ body.post-type-semigallia_album #titlediv {
     aspect-ratio: 3 / 1;
     overflow: hidden;
     background: #6d645c;
-}
-
-.semigallia-preview-frame--portrait {
-    width: 9rem;
-    aspect-ratio: 3 / 4;
-}
-
-.semigallia-preview-frame--contact {
-    aspect-ratio: 4 / 3;
 }
 
 .semigallia-preview-frame--social {

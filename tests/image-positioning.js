@@ -306,10 +306,41 @@ assertSame("18", member.controls.sliderY.value, "replacing a photograph keeps th
 
 deviceSelect.value = "tablet";
 deviceEditor.dispatch("change", { target: deviceSelect });
+assertSame(true, tabletPanel.hidden === false, "switching to tablet shows the tablet panel");
+assertSame(true, desktopPanel.hidden, "switching to tablet hides the desktop panel");
 assertSame(true, tabletControls.fieldset.disabled, "tablet controls stay disabled until the device override is enabled");
+assertSame("44", tabletControls.sliderX.value, "an inherited tablet crop starts from the desktop values");
+desktopControls.inputX.value = "61";
+desktopControls.inputX.dispatch("input");
+deviceSelect.value = "desktop";
+deviceEditor.dispatch("change", { target: deviceSelect });
+assertSame("61", desktopControls.sliderX.value, "switching devices preserves unsaved desktop changes");
+deviceSelect.value = "tablet";
+deviceEditor.dispatch("change", { target: deviceSelect });
 override.checked = true;
 deviceEditor.dispatch("change", { target: override });
 assertSame(false, tabletControls.fieldset.disabled, "enabling the device override unlocks the tablet controls");
+tabletControls.inputY.value = "12";
+tabletControls.inputY.dispatch("input");
+deviceSelect.value = "desktop";
+deviceEditor.dispatch("change", { target: deviceSelect });
+deviceSelect.value = "tablet";
+deviceEditor.dispatch("change", { target: deviceSelect });
+assertSame("12", tabletControls.sliderY.value, "switching devices preserves an unsaved tablet override");
+assertSame("61", desktopControls.sliderX.value, "a tablet override does not change the desktop crop");
+
+const membersPhp = fs.readFileSync(path.join(root, "wp-content/plugins/semigallia-core/includes/members.php"), "utf8");
+const contactsPhp = fs.readFileSync(path.join(root, "wp-content/plugins/semigallia-core/includes/contacts.php"), "utf8");
+const heroPhp = fs.readFileSync(path.join(root, "wp-content/plugins/semigallia-core/includes/admin-hero.php"), "utf8");
+const albumPhp = fs.readFileSync(path.join(root, "wp-content/plugins/semigallia-core/includes/admin-gallery.php"), "utf8");
+const editorPhp = fs.readFileSync(path.join(root, "wp-content/plugins/semigallia-core/includes/image-positioning.php"), "utf8");
+assertSame(true, membersPhp.includes("'devices' => true"), "the member editor enables the shared device selector");
+assertSame(true, contactsPhp.includes("'devices' => true"), "the Contacts editor enables the shared device selector");
+assertSame(true, heroPhp.includes("'devices' => true"), "the Hero editor keeps the shared device selector");
+assertSame(true, albumPhp.includes("'devices' => true"), "the album editor keeps the shared device selector");
+assertSame(true, editorPhp.includes("Dators (1440 px)"), "the shared selector keeps the desktop preview label");
+assertSame(true, editorPhp.includes("Planšete (900 px)"), "the shared selector keeps the tablet preview label");
+assertSame(true, editorPhp.includes("Telefons (390 px)"), "the shared selector keeps the mobile preview label");
 
 if (failures > 0) {
     console.error(failures + " check(s) failed.");
