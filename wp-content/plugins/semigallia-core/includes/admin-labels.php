@@ -281,8 +281,6 @@ function semigallia_gallery_lightbox_label_fields(): array
         'zoom' => array('Tuvināt fotogrāfiju', 'gallery_zoom'),
         'zoom_out' => array('Tālināt fotogrāfiju', 'gallery_zoom_out'),
         'share_photo' => array('Dalīties ar fotogrāfiju', 'gallery_share_photo'),
-        'thumbs' => array('Rādīt sīktēlus', 'gallery_thumbs'),
-        'thumbs_hide' => array('Paslēpt sīktēlus', 'gallery_thumbs_hide'),
     );
 }
 

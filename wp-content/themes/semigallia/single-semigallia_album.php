@@ -48,8 +48,6 @@ $strings = array(
     'zoom_out' => semigallia_content('gallery_zoom_out'),
     'share_photo' => semigallia_content('gallery_share_photo'),
     'copied_photo' => semigallia_content('gallery_copied_photo'),
-    'thumbs' => semigallia_content('gallery_thumbs'),
-    'thumbs_hide' => semigallia_content('gallery_thumbs_hide'),
 );
 $count = count($photos);
 $batch_sizes = semigallia_album_grid_batch_sizes();
@@ -86,8 +84,6 @@ get_header();
         data-retry-label="<?php echo esc_attr($strings['retry']); ?>"
         data-zoom-label="<?php echo esc_attr($strings['zoom']); ?>"
         data-zoom-out-label="<?php echo esc_attr($strings['zoom_out']); ?>"
-        data-thumbs-label="<?php echo esc_attr($strings['thumbs']); ?>"
-        data-thumbs-hide-label="<?php echo esc_attr($strings['thumbs_hide']); ?>"
         data-album-title="<?php echo esc_attr($title); ?>"
         data-album-year="<?php echo esc_attr($year); ?>"
         data-direct-photo="<?php echo $direct_photo ? '1' : '0'; ?>"
@@ -245,7 +241,7 @@ get_header();
         </div>
         <div class="album-lightbox bg-instagram" data-album-lightbox hidden>
             <div class="album-lightbox__dialog" role="dialog" aria-modal="true" aria-label="<?php echo esc_attr($title); ?>" data-album-lightbox-dialog>
-                <div class="album-lightbox__top" data-album-lightbox-chrome>
+                <div class="album-lightbox__top">
                     <div class="album-lightbox__meta">
                         <p class="album-lightbox__title"><?php echo esc_html($title); ?></p>
                         <?php if ($year !== '') : ?>
@@ -288,7 +284,7 @@ get_header();
                         </button>
                     </div>
                 </div>
-                <button type="button" class="album-lightbox__nav album-lightbox__nav--prev album-lightbox__nav--side" data-album-lightbox-prev data-album-lightbox-chrome>
+                <button type="button" class="album-lightbox__nav album-lightbox__nav--prev album-lightbox__nav--side" data-album-lightbox-prev>
                     <span class="screen-reader-text"><?php echo esc_html($strings['prev']); ?></span>
                     <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -323,13 +319,13 @@ get_header();
                         </button>
                     </div>
                 </div>
-                <button type="button" class="album-lightbox__nav album-lightbox__nav--next album-lightbox__nav--side" data-album-lightbox-next data-album-lightbox-chrome>
+                <button type="button" class="album-lightbox__nav album-lightbox__nav--next album-lightbox__nav--side" data-album-lightbox-next>
                     <span class="screen-reader-text"><?php echo esc_html($strings['next']); ?></span>
                     <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
-                <div class="album-lightbox__bottom" data-album-lightbox-chrome>
+                <div class="album-lightbox__bottom">
                     <button type="button" class="album-lightbox__nav album-lightbox__nav--prev album-lightbox__nav--bar" data-album-lightbox-prev>
                         <span class="screen-reader-text"><?php echo esc_html($strings['prev']); ?></span>
                         <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -341,23 +337,6 @@ get_header();
                         <span class="screen-reader-text"><?php echo esc_html($strings['next']); ?></span>
                         <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                             <path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-                    <button
-                        type="button"
-                        class="album-lightbox__thumbs-toggle"
-                        data-album-lightbox-thumbs-toggle
-                        aria-pressed="false"
-                        hidden
-                    >
-                        <span class="screen-reader-text" data-album-lightbox-thumbs-label><?php echo esc_html($strings['thumbs']); ?></span>
-                        <svg class="album-lightbox__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <rect x="3.5" y="6.5" width="5" height="5" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                            <rect x="9.5" y="6.5" width="5" height="5" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                            <rect x="15.5" y="6.5" width="5" height="5" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                            <rect x="3.5" y="12.5" width="5" height="5" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                            <rect x="9.5" y="12.5" width="5" height="5" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                            <rect x="15.5" y="12.5" width="5" height="5" rx="0.6" fill="none" stroke="currentColor" stroke-width="1.5"/>
                         </svg>
                     </button>
                 </div>

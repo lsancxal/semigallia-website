@@ -345,18 +345,6 @@ function semigallia_content_defaults(): array
             'lv' => 'Fotogrāfijas saite ir nokopēta.',
             'en' => 'The photograph link was copied.',
         ),
-        'gallery_thumbs' => array(
-            'label' => __('Gallery thumbnail strip', 'semigallia'),
-            'type' => 'text',
-            'lv' => 'Sīktēli',
-            'en' => 'Thumbnails',
-        ),
-        'gallery_thumbs_hide' => array(
-            'label' => __('Gallery hide thumbnail strip', 'semigallia'),
-            'type' => 'text',
-            'lv' => 'Paslēpt sīktēlus',
-            'en' => 'Hide thumbnails',
-        ),
         'back_to_top' => array(
             'label' => __('Back to top label', 'semigallia'),
             'type' => 'text',
@@ -470,8 +458,6 @@ function semigallia_managed_fields(): array
         'gallery_zoom_out' => array('gallery', 'zoom_out'),
         'gallery_share_photo' => array('gallery', 'share_photo'),
         'gallery_copied_photo' => array('gallery', 'copied_photo'),
-        'gallery_thumbs' => array('gallery', 'thumbs'),
-        'gallery_thumbs_hide' => array('gallery', 'thumbs_hide'),
         'back_to_top' => array('site', 'back_to_top'),
         'loader_status' => array('site', 'loader_status'),
         'instagram_title' => array('instagram', 'title'),
