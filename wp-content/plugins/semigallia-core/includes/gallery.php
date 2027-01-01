@@ -683,15 +683,10 @@ function semigallia_album_title_en(int $post_id): string
  */
 function semigallia_album_title(int $post_id): string
 {
-    $language = semigallia_current_language();
     $latvian = trim(wp_strip_all_tags(get_the_title($post_id)));
     $english = semigallia_album_title_en($post_id);
 
-    if ($language === 'en') {
-        return $english !== '' ? $english : $latvian;
-    }
-
-    return $latvian !== '' ? $latvian : $english;
+    return semigallia_preferred_language_text($latvian, $english);
 }
 
 /**

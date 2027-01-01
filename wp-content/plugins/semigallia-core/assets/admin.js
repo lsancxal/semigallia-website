@@ -309,6 +309,20 @@
     if (typeof document === "undefined") {
         return;
     }
+    const toggle = document.getElementById("semigallia-loader-preview");
+    const row = document.getElementById("semigallia-loader-duration-row");
+    if (!toggle || !row) {
+        return;
+    }
+    toggle.addEventListener("change", function () {
+        row.hidden = !toggle.checked;
+    });
+})();
+
+(function () {
+    if (typeof document === "undefined") {
+        return;
+    }
     document.querySelectorAll("[data-semigallia-count]").forEach(function (field) {
         const output = document.getElementById(field.getAttribute("data-semigallia-count"));
         if (!output) {

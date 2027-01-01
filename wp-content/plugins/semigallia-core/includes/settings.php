@@ -192,20 +192,6 @@ function semigallia_render_site_settings_page(): void
             ?>
             <?php submit_button('Saglabāt iestatījumus'); ?>
         </form>
-        <script>
-        (function () {
-            var toggle = document.getElementById("semigallia-loader-preview");
-            var row = document.getElementById("semigallia-loader-duration-row");
-
-            if (!toggle || !row) {
-                return;
-            }
-
-            toggle.addEventListener("change", function () {
-                row.hidden = !toggle.checked;
-            });
-        }());
-        </script>
     </div>
     <?php
 }

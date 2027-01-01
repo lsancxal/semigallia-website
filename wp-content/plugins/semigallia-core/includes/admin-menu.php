@@ -237,12 +237,7 @@ function semigallia_admin_assets(string $hook_suffix): void
         return;
     }
 
-    wp_enqueue_style(
-        'semigallia-admin',
-        plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
-        array(),
-        semigallia_plugin_asset_version('assets/admin.css')
-    );
+    semigallia_enqueue_admin_style();
     semigallia_enqueue_admin_script(
         in_array($hook_suffix, array('toplevel_page_semigallia', 'semigallia_page_semigallia-contacts', 'semigallia_page_semigallia-seo'), true)
     );
