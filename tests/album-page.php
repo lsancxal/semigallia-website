@@ -140,6 +140,7 @@ semigallia_album_assert_same('Foto', semigallia_content_defaults()['gallery_phot
 
 $album_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/single-semigallia_album.php');
 $album_css = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/assets/css/gallery.css');
+$base_css = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/assets/css/base.css');
 $album_js = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/assets/js/gallery-album.js');
 $admin_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-gallery.php');
 $images_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/images.php');
@@ -184,7 +185,18 @@ $semigallia_positioning = (string) file_get_contents($semigallia_root . '/wp-con
 semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Horizontālais novietojums'), 'the album horizontal placement label uses the requested Latvian wording');
 semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Vertikālais novietojums'), 'the album vertical placement label uses the requested Latvian wording');
 semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Atjaunot centru'), 'the album placement reset keeps the requested Latvian wording');
-semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-control: 48px'), 'viewer icon buttons keep a 48px interactive area');
+semigallia_album_assert_same(true, str_contains($base_css, '--icon-button-size: 48px'), 'shared icon buttons keep a 48px interactive area');
+semigallia_album_assert_same(true, str_contains($base_css, '--icon-button-icon-size: 24px'), 'shared icon buttons keep a 24px icon');
+semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-control: var(--icon-button-size)'), 'viewer controls reuse the shared icon button size');
+semigallia_album_assert_same(true, str_contains($album_php, 'icon-button album-lightbox__tool'), 'viewer tools use the shared icon button');
+semigallia_album_assert_same(true, str_contains($album_php, 'icon-button album-lightbox__nav'), 'viewer navigation uses the shared icon button');
+semigallia_album_assert_same(false, str_contains($album_css, 'border-radius: 50%'), 'viewer controls no longer use circular outlines');
+semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-nav-icon: 28px'), 'mobile and tablet navigation icons are 28px');
+semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-nav-icon: 32px'), 'desktop navigation icons are 32px');
+semigallia_album_assert_same(true, str_contains($base_css, '@media (hover: hover)'), 'icon button hover applies only on hover-capable devices');
+semigallia_album_assert_same(true, str_contains($base_css, '.icon-button:focus-visible'), 'icon buttons keep a visible keyboard focus indicator');
+semigallia_album_assert_same(true, str_contains($album_php, 'aria-pressed="false"'), 'the zoom control keeps an accessible pressed state');
+semigallia_album_assert_same(true, str_contains($album_css, 'album-lightbox__icon--zoom-out'), 'zoomed photographs still switch to the zoom-out icon');
 semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-photo-pad: 0.75rem'), 'the mobile viewer uses a small photograph padding');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-counter'), 'the lightbox includes a photograph counter');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-zoom'), 'the viewer includes a zoom control');
