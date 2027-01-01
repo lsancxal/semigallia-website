@@ -76,6 +76,10 @@ semigallia_album_assert_same(array(50, 50), semigallia_album_cover_focal(21), 'a
 
 $semigallia_album_meta[21]['_semigallia_album_cover_focal_x'] = '18';
 $semigallia_album_meta[21]['_semigallia_album_cover_focal_y'] = '72';
+$default_crop = array('fit' => 'cover', 'x' => 18, 'y' => 72, 'zoom' => 100);
+semigallia_album_assert_same(array('desktop' => $default_crop), semigallia_album_banner_crops(21), 'old focal point is inherited by all devices');
+$semigallia_album_meta[21]['_semigallia_banner_crops'] = array('mobile' => array('fit' => 'contain', 'x' => -5, 'y' => 117, 'zoom' => 345));
+semigallia_album_assert_same(array('fit' => 'contain', 'x' => 0, 'y' => 100, 'zoom' => 300), semigallia_album_banner_crops(21)['mobile'], 'mobile crop is independent and bounded');
 semigallia_album_assert_same(array(18, 72), semigallia_album_cover_focal(21), 'a saved album focal point is returned');
 
 $semigallia_album_meta[31]['_wp_attachment_image_alt'] = '';
@@ -146,11 +150,11 @@ $footer_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/
 semigallia_album_assert_same(true, str_contains($album_php, 'class="album-banner"'), 'the album page renders a full-width cover banner');
 semigallia_album_assert_same(true, str_contains($album_php, 'get_header()'), 'the album page keeps the site header');
 semigallia_album_assert_same(true, str_contains($album_php, 'get_footer()'), 'the album page keeps the site footer');
-semigallia_album_assert_same(true, str_contains($album_php, 'album-page__description'), 'an optional album description stays below the banner');
+semigallia_album_assert_same(true, strpos($album_php, 'album-page__description') > strpos($album_php, 'class="album-banner__copy"') && strpos($album_php, 'album-page__description') < strpos($album_php, 'class="album-page__meta"'), 'optional description sits inside the banner above metadata');
 semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_gallery_photo_count_label'), 'album metadata uses the pluralized photograph count');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-share'), 'the album banner keeps the share action');
 semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_gallery_home_url'), 'the album banner keeps the back link');
-semigallia_album_assert_same(true, str_contains($album_php, 'object-position:'), 'the album cover applies the saved focal point');
+semigallia_album_assert_same(true, str_contains($album_css, 'object-position: var(--crop-position)'), 'the album cover applies the saved focal point');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-dialog'), 'the existing lightbox dialog stays on the album page');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-photo-share'), 'the photograph viewer can share the current photograph');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-share'), 'album sharing stays on the cover banner');
@@ -158,8 +162,8 @@ semigallia_album_assert_same(false, str_contains($album_php, 'album-lightbox__ba
 $lightbox_start = strpos($album_php, 'data-album-lightbox');
 $lightbox_markup = $lightbox_start === false ? '' : substr($album_php, $lightbox_start);
 semigallia_album_assert_same(false, str_contains($lightbox_markup, 'photographer'), 'the viewer does not show a photographer credit');
-semigallia_album_assert_same(true, str_contains($album_css, 'min-height: 78vw'), 'the mobile album banner follows the mockup height');
-semigallia_album_assert_same(true, str_contains($album_css, 'min-height: 24.5vw'), 'the desktop album banner follows the mockup height');
+semigallia_album_assert_same(true, str_contains($album_css, 'min-height: clamp(240px, 72vw, 300px)'), 'the mobile album banner follows the mockup height');
+semigallia_album_assert_same(true, str_contains($album_css, 'min-height: clamp(340px, 24.5vw, 420px)'), 'the desktop album banner follows the mockup height');
 semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 9)'), 'the mobile album grid starts with eight photographs');
 semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 13)'), 'the tablet album grid starts with twelve photographs');
 semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 17)'), 'the desktop album grid starts with sixteen photographs');

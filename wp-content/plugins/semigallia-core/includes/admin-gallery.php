@@ -42,13 +42,8 @@ function semigallia_album_meta_box($post): void
     $photographer_url = (string) get_post_meta($post->ID, '_semigallia_album_photographer_url', true);
     $year = semigallia_album_year($post->ID);
     $cover_id = semigallia_album_cover_id($post->ID);
-    $cover_preview = $cover_id ? wp_get_attachment_image_url($cover_id, 'semigallia-album-banner-1280') : '';
-    if ($cover_id && !$cover_preview) {
-        $cover_preview = wp_get_attachment_image_url($cover_id, 'medium');
-    }
-    $focal = semigallia_album_cover_focal($post->ID);
-    $focal_x = $focal[0];
-    $focal_y = $focal[1];
+    $banner_id = (int) get_post_meta($post->ID, '_semigallia_album_banner_id', true);
+    $crops = semigallia_album_banner_crops($post->ID);
     $photos = semigallia_album_photo_ids($post->ID);
     $order = (int) $post->menu_order;
     ?>
@@ -91,51 +86,78 @@ function semigallia_album_meta_box($post): void
             <label for="semigallia-album-year"><strong>Gads</strong></label><br>
             <input type="text" class="small-text" id="semigallia-album-year" name="semigallia_album_year" value="<?php echo esc_attr($year); ?>" inputmode="numeric" maxlength="4" placeholder="2026">
         </p>
-        <div data-semigallia-media data-semigallia-media-title="Izvēlieties albuma vāka fotogrāfiju" data-semigallia-media-button="Izmantot šo fotogrāfiju" data-semigallia-media-preview-size="semigallia-album-banner-1280">
-            <p>
-                <label for="semigallia-album-cover"><strong>Vāka fotogrāfija</strong></label>
-            </p>
-            <input type="hidden" id="semigallia-album-cover" name="semigallia_album_cover_id" value="<?php echo esc_attr((string) $cover_id); ?>" data-semigallia-media-input>
-            <p>
-                <button type="button" class="button" data-semigallia-media-select>Izvēlēties vāka fotogrāfiju</button>
-                <button type="button" class="button" data-semigallia-media-remove <?php echo $cover_id ? '' : 'hidden'; ?>>Noņemt vāka fotogrāfiju</button>
-            </p>
-            <p class="description">Vāka fotogrāfija ir obligāta, lai albumu publicētu. Vāka noņemšana failu no bibliotēkas neizdzēš. Albuma lapas josla izmanto šo pašu fotogrāfiju visā platumā.</p>
-            <div class="semigallia-preview-frame semigallia-preview-frame--banner">
-                <img alt="" <?php echo $cover_preview ? 'src="' . esc_url($cover_preview) . '"' : 'hidden'; ?> style="object-position: <?php echo esc_attr($focal_x . '% ' . $focal_y . '%'); ?>;" data-semigallia-media-preview>
-            </div>
-            <div class="semigallia-focal" data-semigallia-focal>
-                <h2>Vāka attēla novietojums</h2>
-                <p class="description" id="semigallia-album-focal-help">Nosaka, kura vāka fotogrāfijas daļa paliek redzama albuma lapas joslā. 50 un 50 ir centrs. Šis iestatījums ir neatkarīgs no Hero sadaļas. Esošajiem albumiem centrs paliek spēkā bez atkārtotas saglabāšanas. Kamēr vāks nav izvēlēts, šis iestatījums neko nemaina.</p>
-                <div class="semigallia-focal-row">
-                    <label for="semigallia-album-focal-x">Horizontālais novietojums</label>
-                    <div class="semigallia-focal-controls">
-                        <input type="range" id="semigallia-album-focal-x" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" data-semigallia-focal-x aria-describedby="semigallia-album-focal-help">
-                        <span class="semigallia-focal-value">
-                            <label class="screen-reader-text" for="semigallia-album-focal-x-input">Horizontālais novietojums procentos</label>
-                            <input type="number" name="semigallia_album_cover_focal_x" id="semigallia-album-focal-x-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" inputmode="numeric" required data-semigallia-focal-x-input aria-describedby="semigallia-album-focal-help semigallia-album-focal-x-error">
-                            <span class="semigallia-focal-unit" aria-hidden="true">%</span>
-                        </span>
-                    </div>
-                    <p class="semigallia-focal-error" id="semigallia-album-focal-x-error" data-semigallia-focal-x-error hidden></p>
-                </div>
-                <div class="semigallia-focal-row">
-                    <label for="semigallia-album-focal-y">Vertikālais novietojums</label>
-                    <div class="semigallia-focal-controls">
-                        <input type="range" id="semigallia-album-focal-y" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" data-semigallia-focal-y aria-describedby="semigallia-album-focal-help">
-                        <span class="semigallia-focal-value">
-                            <label class="screen-reader-text" for="semigallia-album-focal-y-input">Vertikālais novietojums procentos</label>
-                            <input type="number" name="semigallia_album_cover_focal_y" id="semigallia-album-focal-y-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" inputmode="numeric" required data-semigallia-focal-y-input aria-describedby="semigallia-album-focal-help semigallia-album-focal-y-error">
-                            <span class="semigallia-focal-unit" aria-hidden="true">%</span>
-                        </span>
-                    </div>
-                    <p class="semigallia-focal-error" id="semigallia-album-focal-y-error" data-semigallia-focal-y-error hidden></p>
-                </div>
-                <p>
-                    <button type="button" class="button" data-semigallia-focal-reset>Atjaunot centru</button>
-                </p>
-            </div>
+        <div class="semigallia-languages">
+            <?php foreach (array('cover' => $cover_id, 'banner' => $banner_id) as $role => $image_id) :
+                $label = $role === 'cover' ? 'Vāka fotogrāfija' : 'Banera fotogrāfija (nav obligāta)';
+                $preview = $image_id ? wp_get_attachment_image_url($image_id, 'semigallia-album-banner-1280') : '';
+                ?>
+                <section data-semigallia-media data-semigallia-media-title="<?php echo esc_attr($label); ?>" data-semigallia-media-button="Izmantot fotogrāfiju" data-semigallia-media-preview-size="semigallia-album-banner-1280">
+                    <h3><?php echo esc_html($label); ?></h3>
+                    <input type="hidden" name="semigallia_album_<?php echo esc_attr($role); ?>_id" value="<?php echo (int) $image_id; ?>" data-semigallia-media-input>
+                    <p>
+                        <button type="button" class="button" data-semigallia-media-select>Izvēlēties fotogrāfiju</button>
+                        <button type="button" class="button" data-semigallia-media-remove <?php echo $image_id ? '' : 'hidden'; ?>>Noņemt fotogrāfiju</button>
+                    </p>
+                    <img alt="" class="semigallia-banner-thumb" data-banner-source="<?php echo esc_attr($role); ?>" data-semigallia-media-preview <?php echo $preview ? 'src="' . esc_url($preview) . '"' : 'hidden'; ?>>
+                </section>
+            <?php endforeach; ?>
         </div>
+        <p class="description">Vāks ir obligāts albuma kartītei. Ja banerim nav izvēlēts cits attēls, tajā redzama vāka fotogrāfija. Noņemot attēlu, fails paliek bibliotēkā.</p>
+        <h3>Vāka attēla novietojums</h3>
+        <p>Velc attēlu vai izmanto slīdņus. Lai redzētu visu attēlu, izvēlies “Ietilpināt rāmī” un 100% mērogu. Priekšskatījums rāda aptuvenu kadrējumu norādītajā ekrāna platumā.</p>
+        <label>Priekšskatījums
+            <select data-banner-device>
+                <option value="desktop">Dators (1440 px)</option>
+                <option value="tablet">Planšete (900 px)</option>
+                <option value="mobile">Telefons (390 px)</option>
+            </select>
+        </label>
+        <?php foreach (array('desktop', 'tablet', 'mobile') as $device) :
+            $crop = $crops[$device] ?? $crops['desktop'];
+            $prefix = 'semigallia_crop[' . $device . ']';
+            ?>
+            <div class="semigallia-focal" data-semigallia-focal data-crop="<?php echo esc_attr($device); ?>" <?php echo $device === 'desktop' ? '' : 'hidden'; ?>>
+                <?php if ($device !== 'desktop') : ?>
+                    <p><label><input type="checkbox" data-override name="<?php echo esc_attr($prefix); ?>[override]" value="1" <?php checked(isset($crops[$device])); ?>> Izmantot atsevišķu kadrējumu šai ierīcei</label></p>
+                <?php endif; ?>
+                <div class="semigallia-banner-preview">
+                    <img alt="" data-fill draggable="false">
+                    <img alt="" data-crop-image draggable="false">
+                    <div class="semigallia-banner-overlay" aria-hidden="true">
+                        <span>←<span> Atpakaļ uz galeriju</span></span>
+                        <span><span>Dalīties</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m-4 4 4-4 4 4M5 11v8h14v-8"/></svg></span>
+                        <strong data-title></strong>
+                        <span data-description></span>
+                        <small><span data-meta></span><span data-credit></span></small>
+                    </div>
+                </div>
+                <fieldset>
+                    <label>Attēla režīms
+                        <select name="<?php echo esc_attr($prefix); ?>[fit]" data-fit>
+                            <option value="cover">Aizpildīt rāmi</option>
+                            <option value="contain" <?php selected($crop['fit'], 'contain'); ?>>Ietilpināt rāmī</option>
+                        </select>
+                    </label>
+                    <?php foreach (array('x' => 'Horizontālais novietojums', 'y' => 'Vertikālais novietojums', 'zoom' => 'Mērogs') as $axis => $label) :
+                        $id = 'crop-' . $device . '-' . $axis;
+                        $limits = $axis === 'zoom' ? 'min="100" max="300"' : 'min="0" max="100"';
+                        ?>
+                        <div class="semigallia-focal-row">
+                            <label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
+                            <div class="semigallia-focal-controls">
+                                <input type="range" id="<?php echo esc_attr($id); ?>" <?php echo $limits; ?> value="<?php echo (int) $crop[$axis]; ?>" data-semigallia-focal-<?php echo $axis; ?>>
+                                <span class="semigallia-focal-value">
+                                    <input type="number" aria-label="<?php echo esc_attr($label . ' procentos'); ?>" name="<?php echo esc_attr($prefix . '[' . $axis . ']'); ?>" <?php echo $limits; ?> required value="<?php echo (int) $crop[$axis]; ?>" data-semigallia-focal-<?php echo $axis; ?>-input> %
+                                </span>
+                            </div>
+                            <p class="semigallia-focal-error" data-semigallia-focal-<?php echo $axis; ?>-error hidden></p>
+                        </div>
+                    <?php endforeach; ?>
+                    <button type="button" class="button" data-semigallia-focal-reset>Atjaunot centru</button>
+                    <button type="button" class="button" data-crop-reset>Atjaunot sākotnējos iestatījumus</button>
+                </fieldset>
+            </div>
+        <?php endforeach; ?>
         <p>
             <strong>Albuma fotogrāfijas</strong>
         </p>
@@ -361,15 +383,30 @@ function semigallia_save_album(int $post_id, $post): void
     }
     update_post_meta($post_id, '_semigallia_album_cover_id', $cover_id);
 
-    $previous_focal = semigallia_album_cover_focal($post_id);
-    $focal_x = isset($_POST['semigallia_album_cover_focal_x'])
-        ? semigallia_sanitize_hero_focal_value(wp_unslash($_POST['semigallia_album_cover_focal_x']), $previous_focal[0])
-        : $previous_focal[0];
-    $focal_y = isset($_POST['semigallia_album_cover_focal_y'])
-        ? semigallia_sanitize_hero_focal_value(wp_unslash($_POST['semigallia_album_cover_focal_y']), $previous_focal[1])
-        : $previous_focal[1];
-    update_post_meta($post_id, '_semigallia_album_cover_focal_x', $focal_x);
-    update_post_meta($post_id, '_semigallia_album_cover_focal_y', $focal_y);
+    $banner_id = (int) get_post_meta($post_id, '_semigallia_album_banner_id', true);
+    if (isset($_POST['semigallia_album_banner_id'])) {
+        $resolved = semigallia_resolve_saved_image_id(absint(wp_unslash($_POST['semigallia_album_banner_id'])), $banner_id);
+        $banner_id = $resolved['id'];
+        if ($resolved['invalid']) {
+            semigallia_store_unsupported_image_notice($banner_id);
+        }
+        update_post_meta($post_id, '_semigallia_album_banner_id', $banner_id);
+    }
+
+    if (isset($_POST['semigallia_crop']['desktop']) && is_array($_POST['semigallia_crop']['desktop'])) {
+        $posted = wp_unslash($_POST['semigallia_crop']);
+        $base = semigallia_banner_crop($posted['desktop']);
+        update_post_meta($post_id, '_semigallia_album_cover_focal_x', $base['x']);
+        update_post_meta($post_id, '_semigallia_album_cover_focal_y', $base['y']);
+        unset($base['x'], $base['y']);
+        $crops = array('desktop' => $base);
+        foreach (array('tablet', 'mobile') as $device) {
+            if (!empty($posted[$device]['override']) && is_array($posted[$device])) {
+                $crops[$device] = semigallia_banner_crop($posted[$device]);
+            }
+        }
+        update_post_meta($post_id, '_semigallia_banner_crops', $crops);
+    }
 
     $photos = array();
     foreach (semigallia_album_posted_photo_ids() as $photo_id) {
@@ -397,6 +434,9 @@ function semigallia_save_album(int $post_id, $post): void
     }
 
     $optimize_ids = $photos;
+    if ($banner_id && wp_attachment_is_image($banner_id)) {
+        $optimize_ids[] = $banner_id;
+    }
     if ($cover_id) {
         $optimize_ids[] = $cover_id;
     }
@@ -539,7 +579,7 @@ function semigallia_album_admin_assets(string $hook_suffix): void
     wp_enqueue_script(
         'semigallia-gallery-admin',
         plugins_url('assets/gallery-admin.js', SEMIGALLIA_CORE_FILE),
-        array('media-editor'),
+        array('media-editor', 'semigallia-admin'),
         semigallia_plugin_asset_version('assets/gallery-admin.js'),
         true
     );

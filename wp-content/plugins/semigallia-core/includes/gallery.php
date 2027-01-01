@@ -657,6 +657,36 @@ function semigallia_album_cover_id(int $post_id): int
     return 0;
 }
 
+function semigallia_album_banner_id(int $post_id): int
+{
+    $banner = (int) get_post_meta($post_id, '_semigallia_album_banner_id', true);
+    return $banner && wp_attachment_is_image($banner) ? $banner : semigallia_album_cover_id($post_id);
+}
+
+function semigallia_banner_crop(array $values): array
+{
+    $crop = array('fit' => ($values['fit'] ?? '') === 'contain' ? 'contain' : 'cover');
+    foreach (array('x' => 50, 'y' => 50, 'zoom' => 100) as $key => $default) {
+        $number = filter_var($values[$key] ?? null, FILTER_VALIDATE_INT);
+        $crop[$key] = $number === false ? $default : max($key === 'zoom' ? 100 : 0, min($key === 'zoom' ? 300 : 100, $number));
+    }
+    return $crop;
+}
+
+/** Missing device overrides inherit the original, shared focal point. */
+function semigallia_album_banner_crops(int $post_id): array
+{
+    [$x, $y] = semigallia_album_cover_focal($post_id);
+    $saved = (array) get_post_meta($post_id, '_semigallia_banner_crops', true);
+    $crops = array('desktop' => semigallia_banner_crop(compact('x', 'y') + (array) ($saved['desktop'] ?? array())));
+    foreach (array('tablet', 'mobile') as $device) {
+        if (isset($saved[$device]) && is_array($saved[$device])) {
+            $crops[$device] = semigallia_banner_crop($saved[$device]);
+        }
+    }
+    return $crops;
+}
+
 /**
  * Whether this attachment is stored as an album cover.
  */
@@ -680,6 +710,10 @@ function semigallia_is_album_cover_image(int $attachment_id): bool
         );
         foreach ($albums as $album_id) {
             $cover_id = (int) get_post_meta((int) $album_id, '_semigallia_album_cover_id', true);
+            $banner_id = (int) get_post_meta((int) $album_id, '_semigallia_album_banner_id', true);
+            if ($banner_id > 0) {
+                $ids[$banner_id] = true;
+            }
             if ($cover_id > 0) {
                 $ids[$cover_id] = true;
             }
@@ -903,6 +937,10 @@ function semigallia_is_gallery_image(int $attachment_id): bool
         }
         foreach ($albums as $album_id) {
             $cover_id = (int) get_post_meta((int) $album_id, '_semigallia_album_cover_id', true);
+            $banner_id = (int) get_post_meta((int) $album_id, '_semigallia_album_banner_id', true);
+            if ($banner_id > 0) {
+                $ids[$banner_id] = true;
+            }
             if ($cover_id > 0) {
                 $ids[$cover_id] = true;
             }
