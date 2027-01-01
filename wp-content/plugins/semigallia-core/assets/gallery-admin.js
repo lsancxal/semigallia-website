@@ -25,8 +25,62 @@
             });
     }
 
+    const device = root.querySelector("[data-banner-device]");
+    if (device) {
+        const panels = root.querySelectorAll("[data-crop]");
+        const base = root.querySelector('[data-crop="desktop"]');
+        const cover = root.querySelector('[data-banner-source="cover"]');
+        const banner = root.querySelector('[data-banner-source="banner"]');
+        const field = name => root.querySelector("#semigallia-album-" + name).value.trim();
+
+        function refreshPreview() {
+            const src = (banner.hidden ? cover : banner).getAttribute("src");
+            const count = currentIds().length;
+            const meta = [field("year") && field("year") + ". gads", "Foto skaits: " + count];
+            for (const panel of panels) {
+                panel.hidden = panel.dataset.crop !== device.value;
+                if (panel.hidden) continue;
+                const override = panel.querySelector("[data-override]");
+                const fields = panel.querySelector("fieldset");
+                fields.disabled = Boolean(override && !override.checked);
+                if (fields.disabled) {
+                    const originals = base.querySelectorAll("fieldset input, fieldset select");
+                    fields.querySelectorAll("input, select").forEach((control, index) => {
+                        control.value = originals[index].value;
+                    });
+                }
+                panel.querySelectorAll("img").forEach(image => {
+                    if (!src) image.removeAttribute("src");
+                    else if (image.getAttribute("src") !== src) image.src = src;
+                });
+                panel.querySelector("[data-title]").textContent = field("title-lv");
+                panel.querySelector("[data-description]").textContent = field("description-lv");
+                panel.querySelector("[data-meta]").textContent = meta.filter(Boolean).join("  •  ");
+                panel.querySelector("[data-credit]").textContent = field("photographer") ? "Foto: " + field("photographer") : "";
+                panel.semigalliaPaintFocal();
+            }
+        }
+
+        root.addEventListener("semigallia:media", refreshPreview);
+        root.addEventListener("input", event => {
+            if (event.target.matches('[id^="semigallia-album-"]')) refreshPreview();
+        });
+        root.addEventListener("change", event => {
+            if (event.target.matches("[data-banner-device], [data-override]")) refreshPreview();
+        });
+        root.addEventListener("invalid", event => {
+            const panel = event.target.closest("[data-crop]");
+            if (panel && panel.hidden) {
+                device.value = panel.dataset.crop;
+                refreshPreview();
+            }
+        }, true);
+        refreshPreview();
+    }
+
     function writeIds(ids) {
         input.value = ids.join(",");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
     function thumbnailUrl(attachment) {

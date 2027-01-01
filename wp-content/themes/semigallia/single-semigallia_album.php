@@ -20,8 +20,16 @@ $year = semigallia_album_year_label($album->ID);
 $description = semigallia_album_description($album->ID);
 $photographer_html = semigallia_album_photographer_html($album->ID);
 $share_url = semigallia_album_language_url($album->ID, semigallia_current_language());
-$cover_id = semigallia_album_cover_id($album->ID);
-$cover_focal = semigallia_album_cover_focal($album->ID);
+$cover_id = semigallia_album_banner_id($album->ID);
+$crops = semigallia_album_banner_crops($album->ID);
+$crop_styles = array();
+foreach ($crops as $device => $crop) {
+    $crop_styles[] = sprintf(
+        '--%1$s-position:%2$d%% %3$d%%;--%1$s-fit:%4$s;--%1$s-zoom:%5$s;--%1$s-fill:%6$s',
+        $device, $crop['x'], $crop['y'], $crop['fit'], $crop['zoom'] / 100,
+        $crop['fit'] === 'contain' ? 'block' : 'none'
+    );
+}
 $cover = $cover_id ? semigallia_album_banner_image_src($cover_id) : null;
 $cover_srcset = $cover_id ? semigallia_gallery_image_srcset($cover_id, semigallia_album_banner_size_names()) : '';
 $strings = array(
@@ -65,32 +73,37 @@ get_header();
         data-error-label="<?php echo esc_attr($strings['error']); ?>"
     >
         <header class="album-banner">
-            <div class="album-banner__photo">
+            <div class="album-banner__photo" style="<?php echo esc_attr(implode(';', $crop_styles)); ?>">
                 <?php if (is_array($cover)) : ?>
-                    <img
-                        class="album-banner__image"
-                        src="<?php echo esc_url($cover['url']); ?>"
-                        <?php if ($cover_srcset !== '') : ?>
-                            srcset="<?php echo esc_attr($cover_srcset); ?>"
-                            sizes="<?php echo esc_attr(semigallia_album_banner_sizes_attr()); ?>"
-                        <?php endif; ?>
-                        alt="<?php echo esc_attr($title); ?>"
-                        <?php if ($cover['width'] > 0 && $cover['height'] > 0) : ?>
-                            width="<?php echo esc_attr((string) $cover['width']); ?>"
-                            height="<?php echo esc_attr((string) $cover['height']); ?>"
-                        <?php endif; ?>
-                        loading="eager"
-                        fetchpriority="high"
-                        decoding="async"
-                        style="object-position: <?php echo esc_attr($cover_focal[0] . '% ' . $cover_focal[1] . '%'); ?>;"
-                    >
+                    <?php
+                    $layers = in_array('contain', array_column($crops, 'fit'), true) ? array('fill', 'image') : array('image');
+                    foreach ($layers as $layer) :
+                        ?>
+                        <img
+                            class="album-banner__<?php echo esc_attr($layer); ?>"
+                            src="<?php echo esc_url($cover['url']); ?>"
+                            <?php if ($cover_srcset !== '') : ?>
+                                srcset="<?php echo esc_attr($cover_srcset); ?>"
+                                sizes="<?php echo esc_attr(semigallia_album_banner_sizes_attr()); ?>"
+                            <?php endif; ?>
+                            alt="<?php echo $layer === 'image' ? esc_attr($title) : ''; ?>"
+                            <?php if ($cover['width'] > 0 && $cover['height'] > 0) : ?>
+                                width="<?php echo esc_attr((string) $cover['width']); ?>"
+                                height="<?php echo esc_attr((string) $cover['height']); ?>"
+                            <?php endif; ?>
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
+                        >
+                    <?php endforeach; ?>
                 <?php endif; ?>
             </div>
             <div class="album-banner__shade" aria-hidden="true"></div>
             <div class="album-banner__bar">
                 <a class="album-banner__back" href="<?php echo esc_url(semigallia_gallery_home_url()); ?>">
-                    <span class="album-banner__back-icon album-banner__back-icon--desktop" aria-hidden="true">←</span>
-                    <span class="album-banner__back-icon album-banner__back-icon--mobile" aria-hidden="true">‹</span>
+                    <svg class="album-banner__back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M20 12H4m7-7-7 7 7 7"/>
+                    </svg>
                     <span class="album-banner__back-label"><?php echo esc_html($strings['back']); ?></span>
                 </a>
                 <button
@@ -119,6 +132,11 @@ get_header();
             <div class="album-banner__copy">
                 <h1 class="section-heading section-heading--light"><?php echo esc_html($title); ?></h1>
                 <span class="section-rule" aria-hidden="true"></span>
+                <?php if ($description !== '') : ?>
+                    <div class="album-page__description">
+                        <?php echo wp_kses_post(wpautop($description)); ?>
+                    </div>
+                <?php endif; ?>
                 <?php if ($meta_parts !== array() || $photographer_part !== '') : ?>
                     <p class="album-page__meta">
                         <?php echo implode('<span class="album-page__meta-sep" aria-hidden="true">•</span>', $meta_parts); ?>
@@ -133,11 +151,6 @@ get_header();
             </div>
         </header>
         <div class="album-page__inner page-container">
-            <?php if ($description !== '') : ?>
-                <div class="album-page__description">
-                    <?php echo wp_kses_post(wpautop($description)); ?>
-                </div>
-            <?php endif; ?>
             <div class="album-page__grid" id="album-photos">
                 <?php foreach ($photos as $index => $photo_id) : ?>
                     <?php

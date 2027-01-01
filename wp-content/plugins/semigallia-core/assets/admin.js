@@ -110,7 +110,7 @@
 
     document.querySelectorAll("[data-semigallia-focal]").forEach(function (focalRoot) {
         const picker = focalRoot.closest("[data-semigallia-media]") || document;
-        const preview = picker.querySelector("[data-semigallia-media-preview]");
+        const preview = focalRoot.querySelector("[data-crop-image]") || picker.querySelector("[data-semigallia-media-preview]");
         const sliderX = focalRoot.querySelector("[data-semigallia-focal-x]");
         const sliderY = focalRoot.querySelector("[data-semigallia-focal-y]");
         const inputX = focalRoot.querySelector("[data-semigallia-focal-x-input]");
@@ -124,12 +124,23 @@
             return;
         }
 
+        const fit = focalRoot.querySelector("[data-fit]");
+        const zoom = focalRoot.querySelector("[data-semigallia-focal-zoom]");
+        const zoomInput = focalRoot.querySelector("[data-semigallia-focal-zoom-input]");
         function paintFromControls() {
             paintPreview(
                 preview,
                 currentFocalValue(sliderX, inputX, 50),
                 currentFocalValue(sliderY, inputY, 50)
             );
+            if (fit) {
+                preview.style.objectFit = fit.value;
+                preview.style.transformOrigin = preview.style.objectPosition;
+                preview.style.transform = "scale(" + Number(zoom.value) / 100 + ")";
+                const fill = focalRoot.querySelector("[data-fill]");
+                fill.hidden = fit.value !== "contain";
+                fill.style.objectPosition = preview.style.objectPosition;
+            }
         }
 
         function applyPair(axis, value, source) {
@@ -195,8 +206,63 @@
             });
         }
 
+        if (fit) {
+            fit.addEventListener("change", paintFromControls);
+            zoom.addEventListener("input", function () {
+                zoomInput.value = zoom.value;
+                paintFromControls();
+            });
+            zoomInput.addEventListener("input", function () {
+                if (zoomInput.validity.valid) {
+                    zoom.value = zoomInput.value;
+                    paintFromControls();
+                }
+            });
+            focalRoot.querySelector("[data-crop-reset]").addEventListener("click", function () {
+                fit.value = "cover";
+                zoom.value = zoomInput.value = "100";
+                resetButton.click();
+            });
+        }
+
+        if (preview && preview.parentElement) {
+            const frame = preview.parentElement;
+            frame.classList.add("semigallia-draggable");
+            let drag;
+            frame.addEventListener("pointerdown", function (event) {
+                if (!event.isPrimary || event.button !== 0 || !preview.naturalWidth ||
+                    preview.hidden || focalRoot.querySelector("fieldset[disabled]")) {
+                    return;
+                }
+                const scale = fit && fit.value === "contain" ? Math.min : Math.max;
+                const ratio = scale(frame.clientWidth / preview.naturalWidth, frame.clientHeight / preview.naturalHeight)
+                    * (zoom ? Number(zoom.value) / 100 : 1);
+                // Object position moves the image by a percentage of the remaining space.
+                drag = {
+                    id: event.pointerId, x: event.clientX, y: event.clientY,
+                    startX: Number(sliderX.value), startY: Number(sliderY.value),
+                    dx: frame.clientWidth - preview.naturalWidth * ratio,
+                    dy: frame.clientHeight - preview.naturalHeight * ratio
+                };
+                event.preventDefault();
+                frame.setPointerCapture(event.pointerId);
+            });
+            frame.addEventListener("pointermove", function (event) {
+                if (!drag || drag.id !== event.pointerId) return;
+                function move(axis, start, delta, space) {
+                    if (Math.abs(space) < 1) return;
+                    const value = Math.round(start + delta * 100 / space);
+                    applyPair(axis, Math.max(0, Math.min(100, value)), "drag");
+                }
+                move("x", drag.startX, event.clientX - drag.x, drag.dx);
+                move("y", drag.startY, event.clientY - drag.y, drag.dy);
+            });
+            frame.addEventListener("lostpointercapture", function () { drag = null; });
+        }
+
         if (form) {
             form.addEventListener("submit", function (event) {
+                if (fit && inputX.matches(":disabled")) return;
                 const xOk = syncInput("x", true);
                 const yOk = syncInput("y", true);
                 if (!xOk || !yOk) {
@@ -285,6 +351,7 @@
                         selectButton.textContent = picker.getAttribute("data-semigallia-media-select-label");
                     }
                     paintFocalPoint();
+                    picker.dispatchEvent(new CustomEvent("semigallia:media", { bubbles: true }));
                 });
             }
             frame.open();
@@ -296,6 +363,7 @@
                 input.value = "0";
                 preview.hidden = true;
                 preview.removeAttribute("src");
+                picker.dispatchEvent(new CustomEvent("semigallia:media", { bubbles: true }));
                 removeButton.hidden = true;
                 if (picker.getAttribute("data-semigallia-media-empty-label")) {
                     selectButton.textContent = picker.getAttribute("data-semigallia-media-empty-label");
