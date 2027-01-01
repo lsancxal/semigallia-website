@@ -37,8 +37,9 @@ assertSame(true, script.includes('openPhoto(current - 1, "replace")'), "previous
 assertSame(true, script.includes('openPhoto(current + 1, "replace")'), "next photograph navigation replaces the photo query");
 assertSame(true, script.includes('openPhoto(index, "push")'), "opening a photograph from the grid adds one history entry");
 assertSame(true, script.includes("writePhotoUrl(initialPhotoId, \"replace\")"), "a direct photograph URL opens without adding another history entry");
-assertSame(true, script.includes("revealThrough(initialIndex)"), "a photograph outside the first batch is revealed before the lightbox opens");
+assertSame(false, script.includes("revealThrough(initialIndex)"), "a direct photograph URL does not reveal every preceding grid thumbnail");
 assertSame(true, script.includes("lightboxImage.src = photo.dataset.full"), "only the opened photograph requests the high-resolution file");
+assertSame(true, script.includes("data-photo-share"), "photograph sharing stays distinct from album sharing");
 assertSame(false, album.includes("Kopēt saiti"), "the album template does not add a photograph share label");
 assertSame(
     "/galerija/gudvanga2026/?lang=en",

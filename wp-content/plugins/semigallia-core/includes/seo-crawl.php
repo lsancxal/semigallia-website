@@ -27,6 +27,19 @@ function semigallia_seo_robots(array $robots): array
         $robots['nofollow'] = true;
     }
 
+    if (
+        defined('SEMIGALLIA_ALBUM_TYPE')
+        && is_singular(SEMIGALLIA_ALBUM_TYPE)
+        && function_exists('semigallia_gallery_requested_photo_id')
+        && function_exists('semigallia_album_photo_attachment_id')
+    ) {
+        $photo_id = semigallia_gallery_requested_photo_id();
+        $album_id = (int) get_queried_object_id();
+        if ($photo_id !== '' && $album_id > 0 && semigallia_album_photo_attachment_id($album_id, $photo_id) > 0) {
+            $robots['noindex'] = true;
+        }
+    }
+
     return $robots;
 }
 add_filter('wp_robots', 'semigallia_seo_robots');

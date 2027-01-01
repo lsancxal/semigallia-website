@@ -1146,6 +1146,49 @@ function semigallia_album_preview_sizes_attr(): string
 }
 
 /**
+ * Uncropped candidates for the fullscreen photograph viewer.
+ *
+ * @return array<int, string>
+ */
+function semigallia_album_lightbox_size_names(): array
+{
+    return array(
+        'semigallia-gallery-preview-480',
+        'semigallia-gallery-preview-960',
+        'semigallia-gallery-lightbox',
+    );
+}
+
+/**
+ * The viewer photograph fills the viewport width.
+ */
+function semigallia_album_lightbox_sizes_attr(): string
+{
+    return '100vw';
+}
+
+/**
+ * Compact candidates for the viewer thumbnail strip.
+ *
+ * @return array<int, string>
+ */
+function semigallia_album_strip_size_names(): array
+{
+    return array(
+        'semigallia-gallery-preview-320',
+        'semigallia-gallery-preview-480',
+    );
+}
+
+/**
+ * Thumbnail strip images stay near the rendered control size.
+ */
+function semigallia_album_strip_sizes_attr(): string
+{
+    return '72px';
+}
+
+/**
  * Accessible photograph name. Empty or repeated alt text stays unique in the album.
  *
  * @param array<int, string> $album_alts
@@ -1261,6 +1304,29 @@ function semigallia_gallery_seo_head(): void
     $canonical = semigallia_album_language_url($post_id, $language);
     $cover_id = semigallia_album_cover_id($post_id);
     $image = $cover_id ? semigallia_gallery_image_src($cover_id, 'semigallia-gallery-lightbox') : null;
+    $photo_id = semigallia_gallery_requested_photo_id();
+    $photo_attachment = $photo_id !== '' ? semigallia_album_photo_attachment_id($post_id, $photo_id) : 0;
+    if ($photo_attachment > 0) {
+        $photo_image = semigallia_gallery_image_src($photo_attachment, 'semigallia-gallery-lightbox');
+        if (is_array($photo_image)) {
+            $image = $photo_image;
+        }
+        $photo_ids = semigallia_album_photo_ids($post_id);
+        $photo_index = array_search($photo_attachment, $photo_ids, true);
+        $photo_alts = array();
+        foreach ($photo_ids as $album_photo_id) {
+            $photo_alts[] = (string) get_post_meta($album_photo_id, '_wp_attachment_image_alt', true);
+        }
+        if ($photo_index !== false) {
+            $title = semigallia_album_photo_accessible_name(
+                $photo_attachment,
+                $title,
+                (int) $photo_index,
+                count($photo_ids),
+                $photo_alts
+            );
+        }
+    }
     $locale = $language === 'en' ? 'en_US' : 'lv_LV';
     $alternate_locale = $language === 'en' ? 'lv_LV' : 'en_US';
 
