@@ -374,8 +374,9 @@ body.admin-bar .album-lightbox {
 
 .album-lightbox__dialog {
     --album-lightbox-pad-x: 64px;
-    --album-lightbox-pad-y: 40px;
+    --album-lightbox-pad-y: 64px;
     --album-lightbox-close-inset: 16px;
+    --album-lightbox-close-size: 48px;
     --album-lightbox-nav-size: 48px;
     box-sizing: border-box;
     position: relative;
@@ -419,15 +420,25 @@ body.admin-bar .album-lightbox {
     height: 0;
 }
 
-.album-lightbox__status {
+.album-lightbox__status,
+.album-lightbox__counter {
     position: absolute;
     left: var(--album-lightbox-pad-x);
     right: var(--album-lightbox-pad-x);
-    bottom: 0.7rem;
     margin: 0;
     color: var(--color-text-light);
     text-align: center;
     pointer-events: none;
+}
+
+.album-lightbox__status {
+    bottom: 2.15rem;
+}
+
+.album-lightbox__counter {
+    bottom: 0.7rem;
+    font-size: 1rem;
+    line-height: 1.3;
 }
 
 .album-lightbox__close,
@@ -467,10 +478,11 @@ body.admin-bar .album-lightbox {
     position: absolute;
     top: var(--album-lightbox-close-inset);
     right: var(--album-lightbox-close-inset);
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
+    width: var(--album-lightbox-close-size);
+    height: var(--album-lightbox-close-size);
+    min-width: var(--album-lightbox-close-size);
+    min-height: var(--album-lightbox-close-size);
+    font-size: 2rem;
 }
 
 html:has(body.album-lightbox-open),
@@ -497,10 +509,10 @@ body.album-lightbox-open {
     }
 
     .album-lightbox__dialog {
-        --album-lightbox-pad-x: 32px;
-        --album-lightbox-pad-y: 32px;
-        --album-lightbox-close-inset: 8px;
-        width: 94vw;
+        --album-lightbox-pad-x: 48px;
+        --album-lightbox-pad-y: 56px;
+        --album-lightbox-close-inset: 4px;
+        width: 100%;
         max-width: 100%;
         height: 80vh;
         height: 80dvh;
@@ -510,7 +522,7 @@ body.album-lightbox-open {
 @media (min-width: 768px) and (max-width: 1099px) {
     .album-lightbox__dialog {
         --album-lightbox-pad-x: 48px;
-        --album-lightbox-pad-y: 32px;
+        --album-lightbox-pad-y: 64px;
         width: 90vw;
         max-width: 100%;
         height: 85vh;

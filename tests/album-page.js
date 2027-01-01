@@ -31,6 +31,16 @@ assertSame(true, script.includes("photo.hidden = index >= shown"), "hidden photo
 assertSame(true, script.includes("lightboxImage.alt = photo.dataset.alt || \"\""), "the lightbox image uses the photograph accessible name");
 assertSame(true, script.includes("data-album-lightbox-dialog"), "opening a photograph updates the lightbox dialog label");
 assertSame(true, script.includes("event.key === \"Tab\""), "the lightbox traps Tab focus");
+assertSame(true, script.includes("keepFocusInLightbox"), "focus that leaves the open dialog is returned to the close button");
+assertSame(true, script.includes("photos[current].focus()"), "closing the lightbox returns focus to the photograph");
+assertSame(true, script.includes("revealThrough(next)"), "arrow keys can move onto photographs that are still hidden in the grid");
+assertSame(true, script.includes('openPhoto(current - 1, "replace")'), "lightbox arrow keys still reach every album photograph");
+assertSame(true, script.includes('String(index + 1) + " / " + String(photos.length)'), "the lightbox shows a readable photograph counter");
+assertSame(true, album.includes("data-album-lightbox-counter"), "the album template includes the photograph counter");
+assertSame(true, css.includes("--album-lightbox-close-size: 48px"), "the close button interactive area is 48px");
+assertSame(true, css.includes("font-size: 2rem"), "the close icon stays at the existing visual size");
+assertSame(true, css.includes("--album-lightbox-pad-x: 48px"), "mobile lightbox padding leaves room for the 48px controls");
+assertSame(true, css.includes("--album-lightbox-pad-y: 56px;\n        --album-lightbox-close-inset: 4px;\n        width: 100%;"), "the mobile lightbox dialog uses the full viewport width");
 assertSame(true, album.includes("fetchpriority=\"high\""), "the album cover requests high fetch priority");
 assertSame(true, album.includes("loading=\"eager\""), "the album cover is loaded eagerly");
 assertSame(true, album.includes("semigallia_album_preview_sizes_attr"), "album thumbnails declare sizes for the new grid");

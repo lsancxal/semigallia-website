@@ -105,14 +105,14 @@ function semigallia_album_meta_box($post): void
                 <img alt="" <?php echo $cover_preview ? 'src="' . esc_url($cover_preview) . '"' : 'hidden'; ?> style="object-position: <?php echo esc_attr($focal_x . '% ' . $focal_y . '%'); ?>;" data-semigallia-media-preview>
             </div>
             <div class="semigallia-focal" data-semigallia-focal>
-                <h2>Vāka fokusa punkts</h2>
+                <h2>Vāka attēla novietojums</h2>
                 <p class="description" id="semigallia-album-focal-help">Nosaka, kura vāka fotogrāfijas daļa paliek redzama albuma lapas joslā. 50 un 50 ir centrs. Šis iestatījums ir neatkarīgs no Hero sadaļas. Esošajiem albumiem centrs paliek spēkā bez atkārtotas saglabāšanas. Kamēr vāks nav izvēlēts, šis iestatījums neko nemaina.</p>
                 <div class="semigallia-focal-row">
-                    <label for="semigallia-album-focal-x">Horizontāli</label>
+                    <label for="semigallia-album-focal-x">Horizontālais novietojums</label>
                     <div class="semigallia-focal-controls">
                         <input type="range" id="semigallia-album-focal-x" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" data-semigallia-focal-x aria-describedby="semigallia-album-focal-help">
                         <span class="semigallia-focal-value">
-                            <label class="screen-reader-text" for="semigallia-album-focal-x-input">Horizontāli procentos</label>
+                            <label class="screen-reader-text" for="semigallia-album-focal-x-input">Horizontālais novietojums procentos</label>
                             <input type="number" name="semigallia_album_cover_focal_x" id="semigallia-album-focal-x-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_x); ?>" inputmode="numeric" required data-semigallia-focal-x-input aria-describedby="semigallia-album-focal-help semigallia-album-focal-x-error">
                             <span class="semigallia-focal-unit" aria-hidden="true">%</span>
                         </span>
@@ -120,11 +120,11 @@ function semigallia_album_meta_box($post): void
                     <p class="semigallia-focal-error" id="semigallia-album-focal-x-error" data-semigallia-focal-x-error hidden></p>
                 </div>
                 <div class="semigallia-focal-row">
-                    <label for="semigallia-album-focal-y">Vertikāli</label>
+                    <label for="semigallia-album-focal-y">Vertikālais novietojums</label>
                     <div class="semigallia-focal-controls">
                         <input type="range" id="semigallia-album-focal-y" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" data-semigallia-focal-y aria-describedby="semigallia-album-focal-help">
                         <span class="semigallia-focal-value">
-                            <label class="screen-reader-text" for="semigallia-album-focal-y-input">Vertikāli procentos</label>
+                            <label class="screen-reader-text" for="semigallia-album-focal-y-input">Vertikālais novietojums procentos</label>
                             <input type="number" name="semigallia_album_cover_focal_y" id="semigallia-album-focal-y-input" min="0" max="100" step="1" value="<?php echo esc_attr((string) $focal_y); ?>" inputmode="numeric" required data-semigallia-focal-y-input aria-describedby="semigallia-album-focal-help semigallia-album-focal-y-error">
                             <span class="semigallia-focal-unit" aria-hidden="true">%</span>
                         </span>

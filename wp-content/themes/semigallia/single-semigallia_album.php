@@ -215,6 +215,7 @@ get_header();
                     <img class="album-lightbox__image" alt="" data-album-lightbox-image>
                     <p class="album-lightbox__status" data-album-lightbox-status aria-live="polite"></p>
                 </div>
+                <p class="album-lightbox__counter" data-album-lightbox-counter aria-live="polite"></p>
                 <button type="button" class="album-lightbox__nav album-lightbox__nav--next" data-album-lightbox-next>
                     <span class="screen-reader-text"><?php echo esc_html($strings['next']); ?></span>
                     <span aria-hidden="true">›</span>
