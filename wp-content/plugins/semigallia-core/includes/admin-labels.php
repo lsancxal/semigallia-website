@@ -262,6 +262,8 @@ function semigallia_gallery_album_label_fields(): array
         'photographer' => array('Fotogrāfa uzraksts', 'gallery_photographer'),
         'loading' => array('Ielādes paziņojums', 'gallery_loading'),
         'error' => array('Kļūdas paziņojums', 'gallery_error'),
+        'retry' => array('Poga “Mēģināt vēlreiz”', 'gallery_retry'),
+        'copied_photo' => array('Paziņojums, ka fotogrāfijas saite nokopēta', 'gallery_copied_photo'),
     );
 }
 
@@ -276,6 +278,11 @@ function semigallia_gallery_lightbox_label_fields(): array
         'close' => array('Aizvērt fotogrāfiju', 'gallery_close'),
         'prev' => array('Iepriekšējā fotogrāfija', 'gallery_prev'),
         'next' => array('Nākamā fotogrāfija', 'gallery_next'),
+        'zoom' => array('Tuvināt fotogrāfiju', 'gallery_zoom'),
+        'zoom_out' => array('Tālināt fotogrāfiju', 'gallery_zoom_out'),
+        'share_photo' => array('Dalīties ar fotogrāfiju', 'gallery_share_photo'),
+        'thumbs' => array('Rādīt sīktēlus', 'gallery_thumbs'),
+        'thumbs_hide' => array('Paslēpt sīktēlus', 'gallery_thumbs_hide'),
     );
 }
 
@@ -325,7 +332,7 @@ function semigallia_render_gallery_lightbox_labels(): void
     ?>
     <div class="semigallia-button-labels">
         <h2>Ekrāna lasītāja teksti</h2>
-        <p>Šie teksti ir paredzēti ekrāna lasītājiem un lapā netiek rādīti. Tie nosauc fotogrāfijas aizvēršanas, iepriekšējās un nākamās fotogrāfijas pogas. Ja lauku atstājat tukšu, paliek sākotnējais teksts.</p>
+        <p>Šie teksti ir paredzēti ekrāna lasītājiem un lapā netiek rādīti. Tie nosauc fotogrāfijas aizvēršanas, tālummaiņas, dalīšanās, sīktēlu, iepriekšējās un nākamās fotogrāfijas pogas. Ja lauku atstājat tukšu, paliek sākotnējais teksts.</p>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
             <?php wp_nonce_field('semigallia_save_gallery_lightbox_labels', 'semigallia_gallery_lightbox_nonce'); ?>
             <input type="hidden" name="action" value="semigallia_save_gallery_lightbox_labels">

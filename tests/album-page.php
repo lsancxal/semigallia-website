@@ -143,6 +143,7 @@ $album_css = (string) file_get_contents($semigallia_root . '/wp-content/themes/s
 $album_js = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/assets/js/gallery-album.js');
 $admin_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-gallery.php');
 $images_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/images.php');
+$loader_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/inc/loader.php');
 $gallery_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/template-parts/gallery.php');
 $header_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/header.php');
 $footer_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/footer.php');
@@ -156,7 +157,12 @@ semigallia_album_assert_same(true, str_contains($album_php, 'data-album-share'),
 semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_gallery_home_url'), 'the album banner keeps the back link');
 semigallia_album_assert_same(true, str_contains($album_css, 'object-position: var(--crop-position)'), 'the album cover applies the saved focal point');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-dialog'), 'the existing lightbox dialog stays on the album page');
-semigallia_album_assert_same(false, str_contains($album_php, 'data-photo-share'), 'the album page does not add a photograph share button');
+semigallia_album_assert_same(true, str_contains($album_php, 'data-photo-share'), 'the photograph viewer can share the current photograph');
+semigallia_album_assert_same(true, str_contains($album_php, 'data-album-share'), 'album sharing stays on the cover banner');
+semigallia_album_assert_same(false, str_contains($album_php, 'album-lightbox__backdrop'), 'the photograph viewer no longer uses the old framed backdrop');
+$lightbox_start = strpos($album_php, 'data-album-lightbox');
+$lightbox_markup = $lightbox_start === false ? '' : substr($album_php, $lightbox_start);
+semigallia_album_assert_same(false, str_contains($lightbox_markup, 'photographer'), 'the viewer does not show a photographer credit');
 semigallia_album_assert_same(true, str_contains($album_css, 'min-height: clamp(240px, 72vw, 300px)'), 'the mobile album banner follows the mockup height');
 semigallia_album_assert_same(true, str_contains($album_css, 'min-height: clamp(340px, 24.5vw, 420px)'), 'the desktop album banner follows the mockup height');
 semigallia_album_assert_same(true, str_contains($album_css, 'nth-child(n + 7)'), 'the mobile album grid starts with six photographs');
@@ -178,9 +184,29 @@ $semigallia_positioning = (string) file_get_contents($semigallia_root . '/wp-con
 semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Horizontālais novietojums'), 'the album horizontal placement label uses the requested Latvian wording');
 semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Vertikālais novietojums'), 'the album vertical placement label uses the requested Latvian wording');
 semigallia_album_assert_same(true, str_contains($semigallia_positioning, 'Atjaunot centru'), 'the album placement reset keeps the requested Latvian wording');
-semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-close-size: 48px'), 'the lightbox close button keeps a 48px interactive area');
-semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-pad-x: 48px'), 'the mobile lightbox keeps 48px side padding for the controls');
+semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-control: 48px'), 'viewer icon buttons keep a 48px interactive area');
+semigallia_album_assert_same(true, str_contains($album_css, '--album-lightbox-photo-pad: 0.75rem'), 'the mobile viewer uses a small photograph padding');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-counter'), 'the lightbox includes a photograph counter');
+semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-zoom'), 'the viewer includes a zoom control');
+semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-retry'), 'the viewer includes a retry control');
+semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_album_lightbox_size_names'), 'viewer photographs use responsive lightbox candidates');
+semigallia_album_assert_same(true, str_contains($album_php, "\$direct_photo ? 'low' : 'high'"), 'a valid photograph URL lowers cover fetch priority');
+semigallia_album_assert_same(true, str_contains($album_php, 'fetchpriority="high"'), 'a valid photograph URL gives the opened photograph high fetch priority');
+semigallia_album_assert_same(true, str_contains($loader_php, 'semigallia_album_requested_photo_attachment_id'), 'album preloads distinguish a valid photograph URL from a normal album URL');
+semigallia_album_assert_same(true, str_contains($loader_php, 'semigallia_album_banner_image_src'), 'a normal album URL still preloads the cover');
+semigallia_album_assert_same(true, str_contains($album_php, 'if ($direct_photo && is_array($direct_full))'), 'a normal album URL does not load a lightbox photograph until the viewer opens');
+semigallia_album_assert_same(
+    array(
+        'semigallia-gallery-preview-480',
+        'semigallia-gallery-preview-960',
+        'semigallia-gallery-lightbox',
+    ),
+    semigallia_album_lightbox_size_names(),
+    'viewer photographs reuse the existing uncropped gallery sizes'
+);
+semigallia_album_assert_same('100vw', semigallia_album_lightbox_sizes_attr(), 'viewer photographs fill the viewport width');
+semigallia_album_assert_same('Mēģināt vēlreiz', semigallia_content_defaults()['gallery_retry']['lv'], 'the retry label has a Latvian default');
+semigallia_album_assert_same('Try again', semigallia_content_defaults()['gallery_retry']['en'], 'the retry label has an English default');
 semigallia_album_assert_same(true, str_contains($album_js, 'String(index + 1) + " / " + String(photos.length)'), 'the lightbox counter uses a readable current / total format');
 semigallia_album_assert_same(true, str_contains($album_js, 'revealThrough(next)'), 'keyboard navigation can reveal photographs that are still hidden in the grid');
 semigallia_album_assert_same(true, str_contains($album_js, 'photos[current].focus()'), 'closing the lightbox returns focus to the photograph');
