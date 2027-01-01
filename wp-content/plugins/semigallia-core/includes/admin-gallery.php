@@ -252,22 +252,7 @@ function semigallia_album_optimize_image(int $attachment_id): void
         return;
     }
 
-    $optimized = semigallia_optimize_saved_image($attachment_id, true);
-    if ($optimized) {
-        return;
-    }
-
-    $error = semigallia_image_error($attachment_id);
-    semigallia_store_image_admin_notice(
-        array_merge(
-            $error,
-            array(
-                'kind' => 'optimize',
-                'attachment_id' => $attachment_id,
-                'fallback' => true,
-            )
-        )
-    );
+    semigallia_optimize_saved_image_or_notice($attachment_id);
 }
 
 /**
@@ -335,17 +320,10 @@ function semigallia_save_album(int $post_id, $post): void
 
     $cover_id = isset($_POST['semigallia_album_cover_id']) ? absint(wp_unslash($_POST['semigallia_album_cover_id'])) : 0;
     $previous_cover_id = (int) get_post_meta($post_id, '_semigallia_album_cover_id', true);
-    if ($cover_id && !wp_attachment_is_image($cover_id)) {
-        $cover_id = $previous_cover_id && wp_attachment_is_image($previous_cover_id) ? $previous_cover_id : 0;
-        semigallia_store_image_admin_notice(
-            array(
-                'kind' => 'upload',
-                'code' => 'unsupported',
-                'detail' => 'The selected file is not a valid image.',
-                'previous_kept' => $cover_id > 0,
-                'attachment_id' => $cover_id,
-            )
-        );
+    $resolved_cover = semigallia_resolve_saved_image_id($cover_id, $previous_cover_id);
+    $cover_id = $resolved_cover['id'];
+    if ($resolved_cover['invalid']) {
+        semigallia_store_unsupported_image_notice($cover_id);
     }
     update_post_meta($post_id, '_semigallia_album_cover_id', $cover_id);
 
@@ -480,15 +458,7 @@ function semigallia_album_column(string $column, int $post_id): void
         return;
     }
     if ($column === 'semigallia_publish') {
-        $status = get_post_status($post_id);
-        $labels = array(
-            'publish' => 'Publicēts',
-            'draft' => 'Melnraksts',
-            'pending' => 'Gaida pārskatu',
-            'private' => 'Privāts',
-            'trash' => 'Miskaste',
-        );
-        echo esc_html($labels[$status] ?? (is_string($status) ? $status : '—'));
+        echo esc_html(semigallia_admin_post_status_label(get_post_status($post_id)));
     }
 }
 add_action('manage_' . SEMIGALLIA_ALBUM_TYPE . '_posts_custom_column', 'semigallia_album_column', 10, 2);
@@ -500,21 +470,7 @@ add_action('manage_' . SEMIGALLIA_ALBUM_TYPE . '_posts_custom_column', 'semigall
  */
 function semigallia_album_admin_order($query): void
 {
-    if (!is_admin() || !$query instanceof WP_Query || !$query->is_main_query()) {
-        return;
-    }
-
-    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-    if (!$screen || $screen->post_type !== SEMIGALLIA_ALBUM_TYPE || $screen->base !== 'edit') {
-        return;
-    }
-
-    if ($query->get('orderby')) {
-        return;
-    }
-
-    $query->set('orderby', 'menu_order title');
-    $query->set('order', 'ASC');
+    semigallia_order_admin_list_by_menu_order($query, SEMIGALLIA_ALBUM_TYPE);
 }
 add_action('pre_get_posts', 'semigallia_album_admin_order');
 
@@ -525,21 +481,11 @@ add_action('pre_get_posts', 'semigallia_album_admin_order');
  */
 function semigallia_album_admin_assets(string $hook_suffix): void
 {
-    $screen = get_current_screen();
-    if (!$screen || $screen->post_type !== SEMIGALLIA_ALBUM_TYPE) {
+    if (!semigallia_is_cpt_admin_screen($hook_suffix, SEMIGALLIA_ALBUM_TYPE)) {
         return;
     }
 
-    if (!in_array($hook_suffix, array('post.php', 'post-new.php', 'edit.php'), true)) {
-        return;
-    }
-
-    wp_enqueue_style(
-        'semigallia-admin',
-        plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
-        array(),
-        semigallia_plugin_asset_version('assets/admin.css')
-    );
+    semigallia_enqueue_admin_style();
 
     if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
         return;

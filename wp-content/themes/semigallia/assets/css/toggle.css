@@ -33,11 +33,3 @@
         border-radius: 0.45rem;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .members.is-expanded .semigallia-toggle__chevron,
-    .events.is-expanded .semigallia-toggle__chevron,
-    .gallery.is-expanded .semigallia-toggle__chevron {
-        transform: rotate(180deg);
-    }
-}

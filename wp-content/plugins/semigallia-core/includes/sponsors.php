@@ -190,8 +190,13 @@ function semigallia_sponsor_require_complete(array $data, array $postarr): array
 
     $title = trim(wp_strip_all_tags((string) ($data['post_title'] ?? '')));
     $post_id = isset($postarr['ID']) ? (int) $postarr['ID'] : 0;
-    $logo_id = isset($_POST['semigallia_logo_id']) ? absint(wp_unslash($_POST['semigallia_logo_id'])) : ($post_id ? semigallia_sponsor_logo_id($post_id) : 0);
-    $url = isset($_POST['semigallia_sponsor_url']) ? (string) wp_unslash($_POST['semigallia_sponsor_url']) : ($post_id ? (string) get_post_meta($post_id, '_semigallia_sponsor_url', true) : '');
+    $nonce_ok = isset($_POST['semigallia_sponsor_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['semigallia_sponsor_nonce'])), 'semigallia_save_sponsor');
+    $logo_id = $nonce_ok && isset($_POST['semigallia_logo_id'])
+        ? absint(wp_unslash($_POST['semigallia_logo_id']))
+        : ($post_id ? semigallia_sponsor_logo_id($post_id) : 0);
+    $url = $nonce_ok && isset($_POST['semigallia_sponsor_url'])
+        ? (string) wp_unslash($_POST['semigallia_sponsor_url'])
+        : ($post_id ? (string) get_post_meta($post_id, '_semigallia_sponsor_url', true) : '');
     $notice = '';
 
     if ($title === '') {
@@ -342,35 +347,13 @@ function semigallia_save_sponsor(int $post_id, $post): void
 
     $logo_id = isset($_POST['semigallia_logo_id']) ? absint(wp_unslash($_POST['semigallia_logo_id'])) : 0;
     $previous_logo_id = (int) get_post_meta($post_id, '_semigallia_logo_id', true);
-    if ($logo_id && !wp_attachment_is_image($logo_id)) {
-        $logo_id = $previous_logo_id && wp_attachment_is_image($previous_logo_id) ? $previous_logo_id : 0;
-        semigallia_store_image_admin_notice(
-            array(
-                'kind' => 'upload',
-                'code' => 'unsupported',
-                'detail' => 'The selected file is not a valid image.',
-                'previous_kept' => $logo_id > 0,
-                'attachment_id' => $logo_id,
-            )
-        );
+    $resolved_logo = semigallia_resolve_saved_image_id($logo_id, $previous_logo_id);
+    $logo_id = $resolved_logo['id'];
+    if ($resolved_logo['invalid']) {
+        semigallia_store_unsupported_image_notice($logo_id);
     }
     update_post_meta($post_id, '_semigallia_logo_id', $logo_id);
-    if ($logo_id) {
-        $optimized = semigallia_optimize_saved_image($logo_id, true);
-        if (!$optimized) {
-            $error = semigallia_image_error($logo_id);
-            semigallia_store_image_admin_notice(
-                array_merge(
-                    $error,
-                    array(
-                        'kind' => 'optimize',
-                        'attachment_id' => $logo_id,
-                        'fallback' => true,
-                    )
-                )
-            );
-        }
-    }
+    semigallia_optimize_saved_image_or_notice($logo_id);
 
     $raw_url = isset($_POST['semigallia_sponsor_url']) ? (string) wp_unslash($_POST['semigallia_sponsor_url']) : '';
     $url = semigallia_sponsor_sanitize_url($raw_url);
@@ -482,21 +465,7 @@ add_action('manage_' . SEMIGALLIA_SPONSOR_TYPE . '_posts_custom_column', 'semiga
  */
 function semigallia_sponsor_admin_order($query): void
 {
-    if (!is_admin() || !$query instanceof WP_Query || !$query->is_main_query()) {
-        return;
-    }
-
-    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-    if (!$screen || $screen->post_type !== SEMIGALLIA_SPONSOR_TYPE || $screen->base !== 'edit') {
-        return;
-    }
-
-    if ($query->get('orderby')) {
-        return;
-    }
-
-    $query->set('orderby', 'menu_order title');
-    $query->set('order', 'ASC');
+    semigallia_order_admin_list_by_menu_order($query, SEMIGALLIA_SPONSOR_TYPE);
 }
 add_action('pre_get_posts', 'semigallia_sponsor_admin_order');
 
@@ -507,21 +476,11 @@ add_action('pre_get_posts', 'semigallia_sponsor_admin_order');
  */
 function semigallia_sponsor_admin_assets(string $hook_suffix): void
 {
-    $screen = get_current_screen();
-    if (!$screen || $screen->post_type !== SEMIGALLIA_SPONSOR_TYPE) {
+    if (!semigallia_is_cpt_admin_screen($hook_suffix, SEMIGALLIA_SPONSOR_TYPE)) {
         return;
     }
 
-    if (!in_array($hook_suffix, array('post.php', 'post-new.php', 'edit.php'), true)) {
-        return;
-    }
-
-    wp_enqueue_style(
-        'semigallia-admin',
-        plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
-        array(),
-        semigallia_plugin_asset_version('assets/admin.css')
-    );
+    semigallia_enqueue_admin_style();
     semigallia_enqueue_admin_script(in_array($hook_suffix, array('post.php', 'post-new.php'), true));
 }
 add_action('admin_enqueue_scripts', 'semigallia_sponsor_admin_assets');

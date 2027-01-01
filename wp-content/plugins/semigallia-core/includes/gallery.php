@@ -302,10 +302,20 @@ function semigallia_album_photo_ids(int $post_id): array
         return array();
     }
 
-    $ids = array();
+    $candidate_ids = array();
     foreach ($stored as $photo_id) {
         $photo_id = (int) $photo_id;
-        if ($photo_id > 0 && wp_attachment_is_image($photo_id) && !in_array($photo_id, $ids, true)) {
+        if ($photo_id > 0 && !in_array($photo_id, $candidate_ids, true)) {
+            $candidate_ids[] = $photo_id;
+        }
+    }
+    if ($candidate_ids !== array() && function_exists('_prime_post_caches')) {
+        _prime_post_caches($candidate_ids, false, true);
+    }
+
+    $ids = array();
+    foreach ($candidate_ids as $photo_id) {
+        if (wp_attachment_is_image($photo_id)) {
             $ids[] = $photo_id;
         }
     }
@@ -683,15 +693,10 @@ function semigallia_album_title_en(int $post_id): string
  */
 function semigallia_album_title(int $post_id): string
 {
-    $language = semigallia_current_language();
     $latvian = trim(wp_strip_all_tags(get_the_title($post_id)));
     $english = semigallia_album_title_en($post_id);
 
-    if ($language === 'en') {
-        return $english !== '' ? $english : $latvian;
-    }
-
-    return $latvian !== '' ? $latvian : $english;
+    return semigallia_preferred_language_text($latvian, $english);
 }
 
 /**
@@ -830,6 +835,9 @@ function semigallia_is_gallery_image(int $attachment_id): bool
                 'no_found_rows' => true,
             )
         );
+        if ($albums !== array()) {
+            update_meta_cache('post', array_map('intval', $albums));
+        }
         foreach ($albums as $album_id) {
             $cover_id = (int) get_post_meta((int) $album_id, '_semigallia_album_cover_id', true);
             if ($cover_id > 0) {

@@ -80,6 +80,19 @@ function semigallia_plugin_asset_version(string $relative_path): string
 }
 
 /**
+ * Shared administration stylesheet.
+ */
+function semigallia_enqueue_admin_style(): void
+{
+    wp_enqueue_style(
+        'semigallia-admin',
+        plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
+        array(),
+        semigallia_plugin_asset_version('assets/admin.css')
+    );
+}
+
+/**
  * Shared administration script. Picker screens load the Media Library first.
  */
 function semigallia_enqueue_admin_script(bool $with_media = false): void
@@ -96,6 +109,127 @@ function semigallia_enqueue_admin_script(bool $with_media = false): void
         $dependencies,
         semigallia_plugin_asset_version('assets/admin.js'),
         true
+    );
+}
+
+/**
+ * Whether the current admin request is a Semigallia post-type list or editor.
+ */
+function semigallia_is_cpt_admin_screen(string $hook_suffix, string $post_type): bool
+{
+    if (!in_array($hook_suffix, array('post.php', 'post-new.php', 'edit.php'), true)) {
+        return false;
+    }
+
+    $screen = get_current_screen();
+
+    return $screen && $screen->post_type === $post_type;
+}
+
+/**
+ * Latvian status label for a Semigallia list column.
+ *
+ * @param mixed $status Post status.
+ */
+function semigallia_admin_post_status_label($status): string
+{
+    $labels = array(
+        'publish' => 'Publicēts',
+        'draft' => 'Melnraksts',
+        'pending' => 'Gaida pārskatu',
+        'private' => 'Privāts',
+        'trash' => 'Miskaste',
+    );
+
+    return $labels[$status] ?? (is_string($status) ? $status : '—');
+}
+
+/**
+ * Sort a Semigallia list by menu order unless the user chose another column.
+ *
+ * @param WP_Query $query Current query.
+ */
+function semigallia_order_admin_list_by_menu_order($query, string $post_type): void
+{
+    if (!is_admin() || !$query instanceof WP_Query || !$query->is_main_query()) {
+        return;
+    }
+
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->post_type !== $post_type || $screen->base !== 'edit') {
+        return;
+    }
+
+    if ($query->get('orderby')) {
+        return;
+    }
+
+    $query->set('orderby', 'menu_order title');
+    $query->set('order', 'ASC');
+}
+
+/**
+ * Keep a posted image, or the previous valid image when the posted file is not an image.
+ *
+ * @return array{id: int, invalid: bool}
+ */
+function semigallia_resolve_saved_image_id(int $posted_id, int $previous_id): array
+{
+    if ($posted_id && !wp_attachment_is_image($posted_id)) {
+        $kept = $previous_id && wp_attachment_is_image($previous_id) ? $previous_id : 0;
+
+        return array(
+            'id' => $kept,
+            'invalid' => true,
+        );
+    }
+
+    return array(
+        'id' => $posted_id,
+        'invalid' => false,
+    );
+}
+
+/**
+ * Record that a selected file was not a valid image. The kept attachment stays in place.
+ */
+function semigallia_store_unsupported_image_notice(int $kept_id): void
+{
+    semigallia_store_image_admin_notice(
+        array(
+            'kind' => 'upload',
+            'code' => 'unsupported',
+            'detail' => 'The selected file is not a valid image.',
+            'previous_kept' => $kept_id > 0,
+            'attachment_id' => $kept_id,
+        )
+    );
+}
+
+/**
+ * Optimize one saved photograph and keep the existing admin notice pattern.
+ */
+function semigallia_optimize_saved_image_or_notice(int $attachment_id): void
+{
+    if ($attachment_id <= 0) {
+        return;
+    }
+
+    $optimized = semigallia_optimize_saved_image($attachment_id, true);
+    if ($optimized) {
+        return;
+    }
+
+    $error = semigallia_image_error($attachment_id);
+    semigallia_store_image_admin_notice(
+        array_merge(
+            $error,
+            array(
+                'kind' => 'optimize',
+                'attachment_id' => $attachment_id,
+                'fallback' => true,
+            )
+        )
     );
 }
 

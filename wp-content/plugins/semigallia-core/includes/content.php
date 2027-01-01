@@ -537,6 +537,18 @@ function semigallia_content(string $key, bool $reset = false): string
 }
 
 /**
+ * Active-language text. The other language is used only when the preferred value is empty.
+ */
+function semigallia_preferred_language_text(string $latvian, string $english): string
+{
+    if (semigallia_current_language() === 'en') {
+        return $english !== '' ? $english : $latvian;
+    }
+
+    return $latvian !== '' ? $latvian : $english;
+}
+
+/**
  * Selected Hero photograph, or 0 when none is available.
  */
 function semigallia_hero_image_id(): int

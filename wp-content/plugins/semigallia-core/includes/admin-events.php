@@ -396,15 +396,7 @@ function semigallia_event_column(string $column, int $post_id): void
         return;
     }
     if ($column === 'semigallia_publish') {
-        $status = get_post_status($post_id);
-        $labels = array(
-            'publish' => 'Publicēts',
-            'draft' => 'Melnraksts',
-            'pending' => 'Gaida pārskatu',
-            'private' => 'Privāts',
-            'trash' => 'Miskaste',
-        );
-        echo esc_html($labels[$status] ?? (is_string($status) ? $status : '—'));
+        echo esc_html(semigallia_admin_post_status_label(get_post_status($post_id)));
         return;
     }
     if ($column === 'semigallia_timing') {
@@ -426,21 +418,11 @@ add_action('manage_' . SEMIGALLIA_EVENT_TYPE . '_posts_custom_column', 'semigall
  */
 function semigallia_event_admin_assets(string $hook_suffix): void
 {
-    if (!in_array($hook_suffix, array('post.php', 'post-new.php', 'edit.php'), true)) {
+    if (!semigallia_is_cpt_admin_screen($hook_suffix, SEMIGALLIA_EVENT_TYPE)) {
         return;
     }
 
-    $screen = get_current_screen();
-    if (!$screen || $screen->post_type !== SEMIGALLIA_EVENT_TYPE) {
-        return;
-    }
-
-    wp_enqueue_style(
-        'semigallia-admin',
-        plugins_url('assets/admin.css', SEMIGALLIA_CORE_FILE),
-        array(),
-        semigallia_plugin_asset_version('assets/admin.css')
-    );
+    semigallia_enqueue_admin_style();
     semigallia_enqueue_admin_script();
 
     if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
