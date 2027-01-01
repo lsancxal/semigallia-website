@@ -48,10 +48,12 @@ assertSame(true, album.includes("bg-instagram"), "the viewer uses the existing d
 assertSame(false, album.includes("album-lightbox__backdrop"), "the old framed lightbox backdrop is gone");
 assertSame(true, script.includes("pending.decode"), "the current photograph stays visible until the next one decodes");
 assertSame(true, script.includes("deferGridImages"), "a direct photograph URL does not load grid thumbnails first");
+assertSame(true, script.includes('pending.fetchPriority = page.dataset.directPhoto === "1" && opening ? "high" : "auto"'), "a valid photograph URL gives the opened photograph high fetch priority");
 assertSame(true, script.includes("preloadNeighbors"), "neighbor photographs preload only after the viewer opens");
 assertSame(true, script.includes("is-chrome-hidden"), "viewer controls can hide after idle");
 assertSame(true, script.includes("opening &&"), "photo changes do not refocus the close button");
-assertSame(true, album.includes("fetchpriority=\"high\""), "the album cover requests high fetch priority");
+assertSame(true, album.includes("fetchpriority=\"<?php echo $direct_photo ? 'low' : 'high'; ?>\""), "a normal album URL keeps the cover at high fetch priority");
+assertSame(true, album.includes("semigallia_album_requested_photo_attachment_id"), "a photograph URL is accepted only when the identifier belongs to the album");
 assertSame(true, album.includes("loading=\"eager\""), "the album cover is loaded eagerly");
 assertSame(true, album.includes("semigallia_album_preview_sizes_attr"), "album thumbnails declare sizes for the new grid");
 assertSame(true, css.includes(".album-banner"), "album page CSS includes the cover banner");

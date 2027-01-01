@@ -45,8 +45,10 @@ $strings = array(
 );
 $count = count($photos);
 $initial_shown = min($count, 16);
-$requested_photo_id = semigallia_gallery_requested_photo_id();
-$direct_photo = $requested_photo_id !== '' && semigallia_album_photo_attachment_id($album->ID, $requested_photo_id) > 0;
+$direct_photo_attachment = semigallia_album_requested_photo_attachment_id($album->ID);
+$direct_photo = $direct_photo_attachment > 0;
+$direct_full = $direct_photo ? semigallia_gallery_image_src($direct_photo_attachment, 'semigallia-gallery-lightbox') : null;
+$direct_srcset = $direct_photo ? semigallia_gallery_image_srcset($direct_photo_attachment, semigallia_album_lightbox_size_names()) : '';
 $photo_alts = array();
 foreach ($photos as $photo_id) {
     $photo_alts[] = (string) get_post_meta($photo_id, '_wp_attachment_image_alt', true);
@@ -97,7 +99,7 @@ get_header();
                             height="<?php echo esc_attr((string) $cover['height']); ?>"
                         <?php endif; ?>
                         loading="eager"
-                        fetchpriority="high"
+                        fetchpriority="<?php echo $direct_photo ? 'low' : 'high'; ?>"
                         decoding="async"
                         style="object-position: <?php echo esc_attr($cover_focal[0] . '% ' . $cover_focal[1] . '%'); ?>;"
                     >
@@ -280,7 +282,25 @@ get_header();
                 </button>
                 <div class="album-lightbox__stage" data-album-lightbox-stage>
                     <div class="album-lightbox__frame" data-album-lightbox-frame>
-                        <img class="album-lightbox__image" alt="" data-album-lightbox-image decoding="async">
+                        <img
+                            class="album-lightbox__image"
+                            alt=""
+                            data-album-lightbox-image
+                            decoding="async"
+                            <?php if ($direct_photo && is_array($direct_full)) : ?>
+                                src="<?php echo esc_url($direct_full['url']); ?>"
+                                <?php if ($direct_srcset !== '') : ?>
+                                    srcset="<?php echo esc_attr($direct_srcset); ?>"
+                                    sizes="<?php echo esc_attr(semigallia_album_lightbox_sizes_attr()); ?>"
+                                <?php endif; ?>
+                                <?php if ($direct_full['width'] > 0 && $direct_full['height'] > 0) : ?>
+                                    width="<?php echo esc_attr((string) $direct_full['width']); ?>"
+                                    height="<?php echo esc_attr((string) $direct_full['height']); ?>"
+                                <?php endif; ?>
+                                loading="eager"
+                                fetchpriority="high"
+                            <?php endif; ?>
+                        >
                     </div>
                     <div class="album-lightbox__status-wrap">
                         <p class="album-lightbox__status" data-album-lightbox-status aria-live="polite"></p>

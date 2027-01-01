@@ -82,10 +82,11 @@ semigallia_perf_assert_same(true, str_contains($logo, 'loading="lazy"'), 'the hi
 semigallia_perf_assert_same(true, str_contains($images, "semigallia-gallery-lightbox"), 'lightbox images keep the existing 1600 pixel size');
 semigallia_perf_assert_same(true, str_contains($album, 'semigallia-gallery-lightbox'), 'album pages still request the lightbox size');
 semigallia_perf_assert_same(true, str_contains($album, 'loading="eager"'), 'the album cover banner is not lazy-loaded');
-semigallia_perf_assert_same(true, str_contains($album, 'fetchpriority="high"'), 'the album cover banner keeps fetchpriority high');
+semigallia_perf_assert_same(true, str_contains($album, "\$direct_photo ? 'low' : 'high'"), 'the album cover keeps high fetch priority unless a photograph URL is open');
 semigallia_perf_assert_same(true, str_contains($album, 'semigallia_album_banner_size_names'), 'the album cover banner uses the registered banner candidates');
 semigallia_perf_assert_same(true, str_contains($album, 'semigallia_album_preview_size_names'), 'album thumbnails use the album preview size list');
 semigallia_perf_assert_same(true, str_contains($loader, 'semigallia_album_banner_image_src'), 'the album cover preload reuses the banner source helper');
+semigallia_perf_assert_same(true, str_contains($loader, 'semigallia_album_requested_photo_attachment_id'), 'a valid photograph URL preloads the requested photograph instead of the cover');
 semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-album-banner-1920', 1920, 0, false)"), 'album banner sizes stay uncropped');
 semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-gallery-preview-320', 320, 0, false)"), 'album thumbnails include a 320 pixel candidate');
 semigallia_perf_assert_same(true, str_contains($gallery, 'semigallia_gallery_cover_size_names'), 'homepage album cards still use the cropped cover size list');

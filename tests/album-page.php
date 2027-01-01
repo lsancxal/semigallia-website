@@ -138,6 +138,7 @@ $album_css = (string) file_get_contents($semigallia_root . '/wp-content/themes/s
 $album_js = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/assets/js/gallery-album.js');
 $admin_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-gallery.php');
 $images_php = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/images.php');
+$loader_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/inc/loader.php');
 $gallery_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/template-parts/gallery.php');
 $header_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/header.php');
 $footer_php = (string) file_get_contents($semigallia_root . '/wp-content/themes/semigallia/footer.php');
@@ -181,6 +182,11 @@ semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-zoom'), 'the viewer includes a zoom control');
 semigallia_album_assert_same(true, str_contains($album_php, 'data-album-lightbox-retry'), 'the viewer includes a retry control');
 semigallia_album_assert_same(true, str_contains($album_php, 'semigallia_album_lightbox_size_names'), 'viewer photographs use responsive lightbox candidates');
+semigallia_album_assert_same(true, str_contains($album_php, "\$direct_photo ? 'low' : 'high'"), 'a valid photograph URL lowers cover fetch priority');
+semigallia_album_assert_same(true, str_contains($album_php, 'fetchpriority="high"'), 'a valid photograph URL gives the opened photograph high fetch priority');
+semigallia_album_assert_same(true, str_contains($loader_php, 'semigallia_album_requested_photo_attachment_id'), 'album preloads distinguish a valid photograph URL from a normal album URL');
+semigallia_album_assert_same(true, str_contains($loader_php, 'semigallia_album_banner_image_src'), 'a normal album URL still preloads the cover');
+semigallia_album_assert_same(true, str_contains($album_php, 'if ($direct_photo && is_array($direct_full))'), 'a normal album URL does not load a lightbox photograph until the viewer opens');
 semigallia_album_assert_same(
     array(
         'semigallia-gallery-preview-480',

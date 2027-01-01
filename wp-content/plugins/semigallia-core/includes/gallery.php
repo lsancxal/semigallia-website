@@ -534,6 +534,20 @@ function semigallia_gallery_maybe_assign_photo_ids(): void
 add_action('init', 'semigallia_gallery_maybe_assign_photo_ids', 21);
 
 /**
+ * Valid photograph attachment named by this album request, or 0.
+ * Invalid or foreign identifiers stay unused so the album page can load normally.
+ */
+function semigallia_album_requested_photo_attachment_id(int $album_id): int
+{
+    $photo_id = semigallia_gallery_requested_photo_id();
+    if ($album_id <= 0 || $photo_id === '') {
+        return 0;
+    }
+
+    return semigallia_album_photo_attachment_id($album_id, $photo_id);
+}
+
+/**
  * Album photograph that matches a public identifier, or 0.
  */
 function semigallia_album_photo_attachment_id(int $album_id, string $photo_id): int

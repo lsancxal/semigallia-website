@@ -469,7 +469,7 @@
         });
     }
 
-    function applyLightboxImage(photo) {
+    function applyLightboxImage(photo, opening) {
         lightboxImage.alt = photo.dataset.alt || "";
         if (photo.dataset.fullWidth) {
             lightboxImage.width = Number(photo.dataset.fullWidth) || lightboxImage.width;
@@ -485,6 +485,11 @@
             lightboxImage.removeAttribute("sizes");
         }
         lightboxImage.src = photo.dataset.full;
+        if (page.dataset.directPhoto === "1" && opening) {
+            lightboxImage.fetchPriority = "high";
+        } else {
+            lightboxImage.fetchPriority = "auto";
+        }
     }
 
     function showPhoto(index, options) {
@@ -520,6 +525,7 @@
 
         const pending = new Image();
         pending.decoding = "async";
+        pending.fetchPriority = page.dataset.directPhoto === "1" && opening ? "high" : "auto";
         if (photo.dataset.fullSrcset) {
             pending.srcset = photo.dataset.fullSrcset;
             pending.sizes = photo.dataset.fullSizes || "100vw";
@@ -534,7 +540,7 @@
                 if (token !== loadToken) {
                     return;
                 }
-                applyLightboxImage(photo);
+                applyLightboxImage(photo, opening);
                 setLightboxStatus("");
                 setRetryVisible(false);
                 preloadNeighbors();

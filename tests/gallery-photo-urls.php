@@ -175,8 +175,11 @@ semigallia_photo_assert_same(true, str_contains($album_php, 'data-photo-share'),
 semigallia_photo_assert_same(true, str_contains($album_php, 'data-album-share'), 'album sharing stays on the album banner');
 semigallia_photo_assert_same(true, str_contains($gallery_php, 'semigallia_gallery_requested_photo_id'), 'album SEO can read a direct photograph query');
 semigallia_photo_assert_same(true, str_contains($gallery_php, "semigallia_album_photo_attachment_id(\$post_id, \$photo_id)"), 'a valid photograph URL can supply sharing metadata');
+semigallia_photo_assert_same(true, str_contains($gallery_php, 'function semigallia_album_requested_photo_attachment_id'), 'invalid photograph identifiers do not become a requested album photograph');
 semigallia_photo_assert_same(true, str_contains($gallery_php, 'esc_url($canonical)'), 'photograph URLs keep the album canonical address');
+semigallia_photo_assert_same(true, str_contains($gallery_php, "semigallia_album_language_url(\$post_id, \$language)"), 'canonical policy stays on the album language URL');
 semigallia_photo_assert_same(true, str_contains($seo_php, "\$robots['noindex'] = true;"), 'a valid photograph URL is not indexed as a duplicate album page');
+semigallia_photo_assert_same(true, str_contains($seo_php, 'semigallia_album_photo_attachment_id($album_id, $photo_id) > 0'), 'only a valid photograph URL is kept out of the index');
 semigallia_photo_assert_same(true, str_contains($album_js, 'history.pushState'), 'opening a photograph updates the URL without a reload');
 semigallia_photo_assert_same(true, str_contains($album_js, 'history.replaceState'), 'photograph navigation replaces the current history entry');
 semigallia_photo_assert_same(true, str_contains($album_js, 'popstate'), 'browser Back and Forward stay tied to the lightbox');
