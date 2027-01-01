@@ -236,7 +236,7 @@
                 width: attachment.width,
                 height: attachment.height
             };
-            const names = [preferred, "semigallia-sponsor-320", "semigallia-sponsor-240", "semigallia-sponsor-160", "medium", "large", "full"];
+            const names = [preferred, "semigallia-album-banner-1280", "semigallia-album-banner-768", "semigallia-sponsor-320", "semigallia-sponsor-240", "semigallia-sponsor-160", "medium", "large", "full"];
             for (let i = 0; i < names.length; i += 1) {
                 const size = names[i] === "full" ? full : sizes[names[i]];
                 if (!size || !size.url) {

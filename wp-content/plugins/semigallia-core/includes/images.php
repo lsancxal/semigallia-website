@@ -690,9 +690,14 @@ function semigallia_register_image_sizes(): void
     add_image_size('semigallia-gallery-cover-480', 480, 360, true);
     add_image_size('semigallia-gallery-cover-720', 720, 540, true);
     add_image_size('semigallia-gallery-cover-800', 800, 600, true);
+    add_image_size('semigallia-gallery-preview-320', 320, 0, false);
     add_image_size('semigallia-gallery-preview-480', 480, 0, false);
     add_image_size('semigallia-gallery-preview-960', 960, 0, false);
     add_image_size('semigallia-gallery-lightbox', 1600, 0, false);
+    add_image_size('semigallia-album-banner-480', 480, 0, false);
+    add_image_size('semigallia-album-banner-768', 768, 0, false);
+    add_image_size('semigallia-album-banner-1280', 1280, 0, false);
+    add_image_size('semigallia-album-banner-1920', 1920, 0, false);
 }
 add_action('after_setup_theme', 'semigallia_register_image_sizes', 5);
 
@@ -1885,6 +1890,7 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
     $hero_id = semigallia_hero_image_id();
     $sponsor_logo = function_exists('semigallia_is_sponsor_logo') && semigallia_is_sponsor_logo($attachment_id);
     $gallery_image = function_exists('semigallia_is_gallery_image') && semigallia_is_gallery_image($attachment_id);
+    $album_cover = function_exists('semigallia_is_album_cover_image') && semigallia_is_album_cover_image($attachment_id);
     if ($attachment_id === $hero_id && $hero_id > 0) {
         unset($sizes['semigallia-member'], $sizes['semigallia-member-360']);
     } else {
@@ -1914,9 +1920,19 @@ function semigallia_limit_image_sizes(array $sizes, array $image_meta, int $atta
             $sizes['semigallia-gallery-cover-480'],
             $sizes['semigallia-gallery-cover-720'],
             $sizes['semigallia-gallery-cover-800'],
+            $sizes['semigallia-gallery-preview-320'],
             $sizes['semigallia-gallery-preview-480'],
             $sizes['semigallia-gallery-preview-960'],
             $sizes['semigallia-gallery-lightbox']
+        );
+    }
+
+    if (!$album_cover) {
+        unset(
+            $sizes['semigallia-album-banner-480'],
+            $sizes['semigallia-album-banner-768'],
+            $sizes['semigallia-album-banner-1280'],
+            $sizes['semigallia-album-banner-1920']
         );
     }
 

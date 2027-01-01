@@ -644,6 +644,55 @@ function semigallia_album_cover_id(int $post_id): int
 }
 
 /**
+ * Whether this attachment is stored as an album cover.
+ */
+function semigallia_is_album_cover_image(int $attachment_id): bool
+{
+    if ($attachment_id <= 0) {
+        return false;
+    }
+
+    static $ids = null;
+    if (!is_array($ids)) {
+        $ids = array();
+        $albums = get_posts(
+            array(
+                'post_type' => SEMIGALLIA_ALBUM_TYPE,
+                'post_status' => 'any',
+                'posts_per_page' => -1,
+                'fields' => 'ids',
+                'no_found_rows' => true,
+            )
+        );
+        foreach ($albums as $album_id) {
+            $cover_id = (int) get_post_meta((int) $album_id, '_semigallia_album_cover_id', true);
+            if ($cover_id > 0) {
+                $ids[$cover_id] = true;
+            }
+        }
+    }
+
+    return isset($ids[$attachment_id]);
+}
+
+/**
+ * Album cover crop focus, in percentages. Missing values stay centered.
+ *
+ * @return array{0: int, 1: int}
+ */
+function semigallia_album_cover_focal(int $post_id): array
+{
+    $horizontal = metadata_exists('post', $post_id, '_semigallia_album_cover_focal_x')
+        ? semigallia_sanitize_hero_focal_value(get_post_meta($post_id, '_semigallia_album_cover_focal_x', true), 50)
+        : 50;
+    $vertical = metadata_exists('post', $post_id, '_semigallia_album_cover_focal_y')
+        ? semigallia_sanitize_hero_focal_value(get_post_meta($post_id, '_semigallia_album_cover_focal_y', true), 50)
+        : 50;
+
+    return array($horizontal, $vertical);
+}
+
+/**
  * Format a four-digit year for the active language.
  */
 function semigallia_gallery_format_year(string $year): string
@@ -1026,6 +1075,105 @@ function semigallia_gallery_image_srcset(int $attachment_id, array $sizes): stri
     ksort($parts);
 
     return implode(', ', $parts);
+}
+
+/**
+ * Uncropped cover candidates for the album-page banner.
+ *
+ * @return array<int, string>
+ */
+function semigallia_album_banner_size_names(): array
+{
+    return array(
+        'semigallia-album-banner-480',
+        'semigallia-album-banner-768',
+        'semigallia-album-banner-1280',
+        'semigallia-album-banner-1920',
+    );
+}
+
+/**
+ * Full-bleed album banner. The selected candidate follows the viewport width.
+ */
+function semigallia_album_banner_sizes_attr(): string
+{
+    return '100vw';
+}
+
+/**
+ * Best available banner source. Missing banner sizes fall back to an existing uncropped file.
+ *
+ * @return array{url: string, width: int, height: int}|null
+ */
+function semigallia_album_banner_image_src(int $attachment_id): ?array
+{
+    $names = array_reverse(semigallia_album_banner_size_names());
+    foreach ($names as $size) {
+        $src = semigallia_gallery_registered_size_src($attachment_id, $size);
+        if ($src !== null) {
+            return $src;
+        }
+    }
+
+    $fallback = semigallia_gallery_registered_size_src($attachment_id, 'semigallia-gallery-lightbox');
+    if ($fallback !== null) {
+        return $fallback;
+    }
+
+    return semigallia_gallery_image_src($attachment_id, 'semigallia-gallery-lightbox');
+}
+
+/**
+ * Album-page thumbnail candidates for the 2, 3, and 4 column grid.
+ *
+ * @return array<int, string>
+ */
+function semigallia_album_preview_size_names(): array
+{
+    return array(
+        'semigallia-gallery-preview-320',
+        'semigallia-gallery-preview-480',
+        'semigallia-gallery-preview-960',
+    );
+}
+
+/**
+ * Rendered album thumbnail width at the current layout breakpoints.
+ */
+function semigallia_album_preview_sizes_attr(): string
+{
+    return '(max-width: 767px) calc((min(72rem, 100vw - 32px) - 0.7rem) / 2), (max-width: 1099px) calc((min(72rem, 100vw - 48px) - 1.5rem) / 3), calc((min(72rem, 100vw - 48px) - 2.4rem) / 4)';
+}
+
+/**
+ * Accessible photograph name. Empty or repeated alt text stays unique in the album.
+ *
+ * @param array<int, string> $album_alts
+ */
+function semigallia_album_photo_accessible_name(int $photo_id, string $album_title, int $index, int $total, array $album_alts = array()): string
+{
+    $alt = trim((string) get_post_meta($photo_id, '_wp_attachment_image_alt', true));
+    $position = $index + 1;
+    $language = function_exists('semigallia_current_language') ? semigallia_current_language() : 'lv';
+    $numbered = $language === 'en'
+        ? $album_title . ', photo ' . $position . ' of ' . $total
+        : $album_title . ', ' . $position . '. fotogrāfija no ' . $total;
+
+    if ($alt === '') {
+        return $numbered;
+    }
+
+    $duplicates = 0;
+    foreach ($album_alts as $other) {
+        if (trim((string) $other) === $alt) {
+            $duplicates++;
+        }
+    }
+    if ($duplicates > 1) {
+        return $alt . ', ' . $position;
+    }
+
+    return $alt;
 }
 
 /**

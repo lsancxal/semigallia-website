@@ -13,6 +13,11 @@ body.post-type-semigallia_album #titlediv {
     aspect-ratio: 4 / 3;
 }
 
+.semigallia-preview-frame--banner {
+    width: min(100%, 40rem);
+    aspect-ratio: 15 / 4;
+}
+
 .semigallia-album-photos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));

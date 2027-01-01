@@ -81,6 +81,14 @@ semigallia_perf_assert_same(true, str_contains($performance, '(min-width: 1100px
 semigallia_perf_assert_same(true, str_contains($logo, 'loading="lazy"'), 'the hidden loader logo is lazy-loaded');
 semigallia_perf_assert_same(true, str_contains($images, "semigallia-gallery-lightbox"), 'lightbox images keep the existing 1600 pixel size');
 semigallia_perf_assert_same(true, str_contains($album, 'semigallia-gallery-lightbox'), 'album pages still request the lightbox size');
+semigallia_perf_assert_same(true, str_contains($album, 'loading="eager"'), 'the album cover banner is not lazy-loaded');
+semigallia_perf_assert_same(true, str_contains($album, 'fetchpriority="high"'), 'the album cover banner keeps fetchpriority high');
+semigallia_perf_assert_same(true, str_contains($album, 'semigallia_album_banner_size_names'), 'the album cover banner uses the registered banner candidates');
+semigallia_perf_assert_same(true, str_contains($album, 'semigallia_album_preview_size_names'), 'album thumbnails use the album preview size list');
+semigallia_perf_assert_same(true, str_contains($loader, 'semigallia_album_banner_image_src'), 'the album cover preload reuses the banner source helper');
+semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-album-banner-1920', 1920, 0, false)"), 'album banner sizes stay uncropped');
+semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-gallery-preview-320', 320, 0, false)"), 'album thumbnails include a 320 pixel candidate');
+semigallia_perf_assert_same(true, str_contains($gallery, 'semigallia_gallery_cover_size_names'), 'homepage album cards still use the cropped cover size list');
 semigallia_perf_assert_same(true, str_contains($performance, '132, 160, 198, 320'), 'logo candidates include 2x and 3x header sizes');
 semigallia_perf_assert_same(true, is_file($semigallia_theme . '/assets/images/logo-132.webp'), 'the 132 pixel logo file is present');
 semigallia_perf_assert_same(true, is_file($semigallia_theme . '/assets/images/logo-198.webp'), 'the 198 pixel logo file is present');

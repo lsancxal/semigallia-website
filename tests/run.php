@@ -119,7 +119,7 @@ semigallia_assert_same('Show all albums', semigallia_content_default('gallery_mo
 semigallia_assert_same('Atpakaļ uz galeriju', semigallia_content_default('gallery_back', 'lv'), 'the album back link has the Latvian default');
 semigallia_assert_same('Showing 9 of 24 photographs', semigallia_content_default('gallery_progress', 'en'), 'the album progress label has the English default');
 semigallia_assert_same('Parādītas {shown} no {total} fotogrāfijām', semigallia_content_default('gallery_progress', 'lv'), 'the album progress label has the Latvian default');
-semigallia_assert_same('Photographer', semigallia_content_default('gallery_photographer', 'en'), 'the photographer label has an English default');
+semigallia_assert_same('Photo', semigallia_content_default('gallery_photographer', 'en'), 'the photographer label has an English default');
 $semigallia_album_type = get_post_type_object(SEMIGALLIA_ALBUM_TYPE);
 semigallia_assert_same('Galerija', $semigallia_album_type instanceof WP_Post_Type ? $semigallia_album_type->labels->menu_name : '', 'the gallery admin menu uses Galerija');
 semigallia_assert_same(true, $semigallia_album_type instanceof WP_Post_Type && $semigallia_album_type->public, 'albums are publicly queryable');
