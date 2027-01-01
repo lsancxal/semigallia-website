@@ -168,7 +168,7 @@ semigallia_hero_webp_assert_same(75, semigallia_variant_webp_quality(99, 768), '
 semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(99, 480), 'an album cover keeps quality 82 for the shared 480 pixel width');
 semigallia_hero_webp_assert_same(82, semigallia_variant_webp_quality(7, 768), 'a non-cover 768 pixel file still keeps quality 82');
 semigallia_hero_webp_assert_same(
-    '1:480q82,768q75,1280q80,1920q82',
+    '2:480q82,768q75,1280q80,1920q82',
     semigallia_album_banner_variant_version(),
     'the album banner encoding version records each banner quality'
 );

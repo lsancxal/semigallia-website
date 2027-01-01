@@ -41,6 +41,8 @@ jobs:
         run: php tests/hero-webp-compression.php
       - name: Image restore checks
         run: php tests/image-restore.php
+      - name: Image optimization checks
+        run: php tests/image-optimization.php
       - name: Image positioning checks
         run: |
           php tests/image-positioning.php
