@@ -169,6 +169,7 @@ document.querySelectorAll = function (selector) {
 document.getElementById = function () {
     return null;
 };
+document.addEventListener = function () {};
 
 loadAdmin(document);
 

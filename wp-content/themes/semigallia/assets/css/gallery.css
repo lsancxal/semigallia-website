@@ -688,7 +688,7 @@ body.album-lightbox-open {
     }
 
     .gallery:not(.is-paged) .album-card:nth-child(n + 2),
-    .album-page:not(.is-paged) .album-photo:nth-child(n + 9) {
+    .album-page:not(.is-paged) .album-photo:nth-child(n + 7) {
         display: none;
     }
 
@@ -768,7 +768,7 @@ body.album-lightbox-open {
     }
 
     .gallery:not(.is-paged) .album-card:nth-child(n + 3),
-    .album-page:not(.is-paged) .album-photo:nth-child(n + 13) {
+    .album-page:not(.is-paged) .album-photo:nth-child(n + 10) {
         display: none;
     }
 
@@ -832,11 +832,11 @@ body.album-lightbox-open {
         display: none;
     }
 
-    .album-page:not(.is-paged) .album-photo:nth-child(n + 13) {
+    .album-page:not(.is-paged) .album-photo:nth-child(n + 10) {
         display: block;
     }
 
-    .album-page:not(.is-paged) .album-photo:nth-child(n + 17) {
+    .album-page:not(.is-paged) .album-photo:nth-child(n + 13) {
         display: none;
     }
 

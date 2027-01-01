@@ -52,7 +52,8 @@ $strings = array(
     'thumbs_hide' => semigallia_content('gallery_thumbs_hide'),
 );
 $count = count($photos);
-$initial_shown = min($count, 16);
+$batch_sizes = semigallia_album_grid_batch_sizes();
+$initial_shown = min($count, $batch_sizes['desktop']);
 $direct_photo_attachment = semigallia_album_requested_photo_attachment_id($album->ID);
 $direct_photo = $direct_photo_attachment > 0;
 $direct_full = $direct_photo ? semigallia_gallery_image_src($direct_photo_attachment, 'semigallia-gallery-lightbox') : null;
@@ -180,7 +181,7 @@ get_header();
                     $thumb = semigallia_gallery_image_src($photo_id, 'semigallia-gallery-preview-320');
                     $thumb_srcset = semigallia_gallery_image_srcset($photo_id, semigallia_album_strip_size_names());
                     $alt = semigallia_album_photo_accessible_name($photo_id, $title, $index, $count, $photo_alts);
-                    $defer = $direct_photo || $index >= 16;
+                    $defer = $direct_photo || $index >= $batch_sizes['desktop'];
                     $public_id = semigallia_gallery_photo_public_id($photo_id);
                     ?>
                     <button
@@ -231,7 +232,7 @@ get_header();
                     <?php echo esc_html(semigallia_gallery_progress_label($initial_shown, $count)); ?>
                 </p>
             <?php endif; ?>
-            <?php if ($count > 8) : ?>
+            <?php if ($count > $batch_sizes['mobile']) : ?>
                 <div class="album-page__more">
                     <button type="button" class="button semigallia-toggle" data-album-more>
                         <span class="semigallia-toggle__label"><?php echo esc_html($strings['more']); ?></span>

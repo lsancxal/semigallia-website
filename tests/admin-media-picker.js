@@ -49,6 +49,15 @@ function createNode(tag, attrs) {
             });
             return event;
         },
+        dispatchEvent: function (event) {
+            return this.dispatch(event && event.type ? event.type : event);
+        },
+        setAttribute: function (name, value) {
+            this.attributes[name] = String(value);
+        },
+        hasAttribute: function (name) {
+            return Object.prototype.hasOwnProperty.call(this.attributes, name);
+        },
         removeAttribute: function (name) {
             delete this.attributes[name];
             if (name === "src") {
@@ -72,6 +81,11 @@ function createNode(tag, attrs) {
 }
 
 function matches(node, selector) {
+    if (selector.includes(",")) {
+        return selector.split(",").some(function (part) {
+            return matches(node, part.trim());
+        });
+    }
     if (selector.startsWith("[") && selector.endsWith("]")) {
         return Object.prototype.hasOwnProperty.call(node.attributes, selector.slice(1, -1));
     }
@@ -187,7 +201,15 @@ function loadPicker(withMedia) {
         window: window,
         document: document,
         globalThis: window,
-        wp: window.wp
+        wp: window.wp,
+        CustomEvent: function (type, init) {
+            this.type = type;
+            this.bubbles = Boolean(init && init.bubbles);
+        },
+        Event: function (type, init) {
+            this.type = type;
+            this.bubbles = Boolean(init && init.bubbles);
+        }
     };
     vm.runInContext(script, vm.createContext(context));
 

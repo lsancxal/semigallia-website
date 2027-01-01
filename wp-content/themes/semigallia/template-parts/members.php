@@ -36,11 +36,35 @@ $count = count($members);
                 $crafts = semigallia_member_crafts($member->ID);
                 $description = semigallia_member_text($member->ID, 'description');
                 $defer_photo = $index >= 3;
+                $crops = function_exists('semigallia_member_crops')
+                    ? semigallia_member_crops($member->ID)
+                    : array('desktop' => array('fit' => 'cover', 'x' => 50, 'y' => 18, 'zoom' => 100));
+                $crop_style = function_exists('semigallia_image_device_crop_styles')
+                    ? semigallia_image_device_crop_styles($crops)
+                    : '';
                 ?>
                 <article class="member-card">
-                    <div class="member-card__photo">
+                    <div class="member-card__photo"<?php echo $crop_style !== '' ? ' style="' . esc_attr($crop_style) . '"' : ''; ?>>
                         <?php if ($photo_id) : ?>
                             <?php
+                            if (function_exists('semigallia_image_crops_use_contain') ? semigallia_image_crops_use_contain($crops) : (($crops['desktop']['fit'] ?? '') === 'contain')) {
+                                $fill = wp_get_attachment_image(
+                                    $photo_id,
+                                    'semigallia-member',
+                                    false,
+                                    array(
+                                        'class' => 'member-card__fill',
+                                        'alt' => '',
+                                        'loading' => 'lazy',
+                                        'decoding' => 'async',
+                                        'sizes' => '(max-width: 599px) calc(100vw - 32px), (max-width: 767px) min(72rem, calc(100vw - 48px)), (max-width: 1099px) calc((min(72rem, 100vw - 48px) - 1.25rem) / 2), 360px',
+                                    )
+                                );
+                                if ($defer_photo) {
+                                    $fill = preg_replace('/\s(srcset|src|sizes)="([^"]*)"/', ' data-$1="$2"', $fill) ?? $fill;
+                                }
+                                echo $fill;
+                            }
                             $photo = wp_get_attachment_image(
                                 $photo_id,
                                 'semigallia-member',

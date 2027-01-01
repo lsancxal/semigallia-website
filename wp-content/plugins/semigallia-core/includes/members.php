@@ -170,6 +170,35 @@ function semigallia_member_photo_id(int $post_id): int
 }
 
 /**
+ * Member card crops. Missing settings keep the approved 50% / 18% card crop.
+ * A legacy single crop becomes the desktop base and is inherited.
+ *
+ * @return array<string, array{fit: string, x: int, y: int, zoom: int}>
+ */
+function semigallia_member_crops(int $post_id): array
+{
+    $defaults = semigallia_image_crop_defaults('member');
+    $saved = get_post_meta($post_id, '_semigallia_member_crop', true);
+    if (!is_array($saved) || $saved === array()) {
+        return array('desktop' => $defaults);
+    }
+
+    return semigallia_image_saved_device_crops($saved, $defaults);
+}
+
+/**
+ * Desktop member crop, used as the inherited base.
+ *
+ * @return array{fit: string, x: int, y: int, zoom: int}
+ */
+function semigallia_member_crop(int $post_id): array
+{
+    $crops = semigallia_member_crops($post_id);
+
+    return $crops['desktop'];
+}
+
+/**
  * Member details under the name field.
  *
  * @param WP_Post $post Post being edited.
@@ -183,6 +212,7 @@ function semigallia_member_meta_box($post): void
     wp_nonce_field('semigallia_save_member', 'semigallia_member_nonce');
     $photo_id = semigallia_member_photo_id($post->ID);
     $preview = $photo_id ? wp_get_attachment_image_url($photo_id, 'medium') : '';
+    $crops = semigallia_member_crops($post->ID);
     $fields = array(
         'craft_1' => 'Pirmais amats',
         'craft_2' => 'Otrais amats',
@@ -198,9 +228,22 @@ function semigallia_member_meta_box($post): void
             <button type="button" class="button semigallia-member-select" data-semigallia-media-select>Izvēlēties fotogrāfiju</button>
             <button type="button" class="button semigallia-member-remove" data-semigallia-media-remove <?php echo $photo_id ? '' : 'hidden'; ?>>Noņemt fotogrāfiju</button>
         </p>
-        <div class="semigallia-preview-frame semigallia-preview-frame--portrait">
-            <img id="semigallia-member-preview" alt="" <?php echo $preview ? 'src="' . esc_url($preview) . '"' : 'hidden'; ?> data-semigallia-media-preview>
-        </div>
+        <?php
+        semigallia_render_image_positioning_editor(
+            array(
+                'id_prefix' => 'semigallia-member-crop',
+                'name_prefix' => 'semigallia_member_crop',
+                'devices' => true,
+                'crops' => $crops,
+                'defaults' => semigallia_image_crop_defaults('member'),
+                'preview_class' => 'semigallia-member-preview',
+                'has_image' => $photo_id > 0,
+                'preview_src' => is_string($preview) ? $preview : '',
+                'reset_label' => 'Atjaunot noklusējuma iestatījumus',
+                'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda biedra kartītes 3:4 kadru norādītajā ekrāna platumā. Noklusējums ir 50% horizontāli un 18% vertikāli.',
+            )
+        );
+        ?>
         <div class="semigallia-languages">
             <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
                 <section class="semigallia-language">
@@ -277,6 +320,16 @@ function semigallia_save_member(int $post_id, $post): void
     }
     update_post_meta($post_id, '_semigallia_photo_id', $photo_id);
     semigallia_optimize_saved_image_or_notice($photo_id);
+
+    if (isset($_POST['semigallia_member_crop']) && is_array($_POST['semigallia_member_crop'])) {
+        $posted_crop = wp_unslash($_POST['semigallia_member_crop']);
+        $posted_crop = is_array($posted_crop) ? $posted_crop : array();
+        $defaults = semigallia_image_crop_defaults('member');
+        $saved_crop = isset($posted_crop['desktop']) && is_array($posted_crop['desktop'])
+            ? semigallia_posted_device_crops($posted_crop, $defaults)
+            : array('desktop' => semigallia_sanitize_image_crop($posted_crop, $defaults));
+        update_post_meta($post_id, '_semigallia_member_crop', $saved_crop);
+    }
 
     foreach (array('lv', 'en') as $language) {
         foreach (array('craft_1', 'craft_2') as $field) {

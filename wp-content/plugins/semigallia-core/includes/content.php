@@ -675,6 +675,53 @@ function semigallia_hero_focal(): array
 }
 
 /**
+ * Whether Hero crop settings have been saved after the shared editor landed.
+ */
+function semigallia_hero_has_saved_crops(): bool
+{
+    $stored = semigallia_content_option();
+
+    return is_array($stored)
+        && isset($stored['hero']['crops'])
+        && is_array($stored['hero']['crops'])
+        && isset($stored['hero']['crops']['desktop'])
+        && is_array($stored['hero']['crops']['desktop']);
+}
+
+/**
+ * Hero crops. Unsaved settings keep the legacy focal point, cover fit, and 100% zoom.
+ *
+ * @return array<string, array{fit: string, x: int, y: int, zoom: int}>
+ */
+function semigallia_hero_crops(): array
+{
+    [$x, $y] = semigallia_hero_focal();
+    $desktop = semigallia_sanitize_image_crop(
+        array(
+            'fit' => 'cover',
+            'x' => $x,
+            'y' => $y,
+            'zoom' => 100,
+        ),
+        semigallia_image_crop_defaults('hero')
+    );
+    if (!semigallia_hero_has_saved_crops()) {
+        return array('desktop' => $desktop);
+    }
+
+    $stored = semigallia_content_option();
+    $saved = is_array($stored) && isset($stored['hero']['crops']) && is_array($stored['hero']['crops'])
+        ? $stored['hero']['crops']
+        : array();
+    $desktop = semigallia_sanitize_image_crop(
+        (array) ($saved['desktop'] ?? array()) + array('x' => $x, 'y' => $y),
+        $desktop
+    );
+
+    return semigallia_image_device_crops($saved, $desktop);
+}
+
+/**
  * Stored content array, or an empty array when nothing has been saved yet.
  *
  * @return array<string, mixed>

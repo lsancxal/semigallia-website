@@ -24,8 +24,13 @@
         invalid: "Ievadiet veselu skaitli.",
         range: "Vērtībai jābūt no 0 līdz 100."
     };
+    const ZOOM_MESSAGES = {
+        empty: "Ievadiet skaitli no 100 līdz 300.",
+        invalid: "Ievadiet veselu skaitli.",
+        range: "Vērtībai jābūt no 100 līdz 300."
+    };
 
-    function parseFocalInput(raw) {
+    function parseBoundedInput(raw, min, max) {
         const text = String(raw == null ? "" : raw).trim();
         if (text === "") {
             return { ok: false, reason: "empty", value: null };
@@ -34,14 +39,26 @@
             return { ok: false, reason: "invalid", value: null };
         }
         const value = Number(text);
-        if (value < 0 || value > 100) {
+        if (value < min || value > max) {
             return { ok: false, reason: "range", value: value };
         }
         return { ok: true, reason: "", value: value };
     }
 
+    function parseFocalInput(raw) {
+        return parseBoundedInput(raw, 0, 100);
+    }
+
+    function parseZoomInput(raw) {
+        return parseBoundedInput(raw, 100, 300);
+    }
+
     function focalMessage(reason) {
         return FOCAL_MESSAGES[reason] || FOCAL_MESSAGES.invalid;
+    }
+
+    function zoomMessage(reason) {
+        return ZOOM_MESSAGES[reason] || ZOOM_MESSAGES.invalid;
     }
 
     function coverCropAxes(imageRatio, frameRatio) {
@@ -58,7 +75,9 @@
 
     root.semigalliaFocalPoint = {
         parseFocalInput: parseFocalInput,
+        parseZoomInput: parseZoomInput,
         focalMessage: focalMessage,
+        zoomMessage: zoomMessage,
         coverCropAxes: coverCropAxes
     };
 
@@ -73,7 +92,7 @@
         preview.style.objectPosition = String(x) + "% " + String(y) + "%";
     }
 
-    function setFieldError(input, errorNode, reason) {
+    function setFieldError(input, errorNode, reason, messageFor) {
         if (!input) {
             return;
         }
@@ -88,7 +107,7 @@
         input.setAttribute("aria-invalid", "true");
         if (errorNode) {
             errorNode.hidden = false;
-            errorNode.textContent = focalMessage(reason);
+            errorNode.textContent = messageFor(reason);
         }
     }
 
@@ -108,7 +127,49 @@
         return fallback;
     }
 
+    function currentZoomValue(slider, input, fallback) {
+        if (input) {
+            const parsed = parseZoomInput(input.value);
+            if (parsed.ok) {
+                return parsed.value;
+            }
+        }
+        if (slider) {
+            const parsedSlider = parseZoomInput(slider.value);
+            if (parsedSlider.ok) {
+                return parsedSlider.value;
+            }
+        }
+        return fallback;
+    }
+
+    function positioningDefaults(focalRoot) {
+        const editor = focalRoot.closest("[data-semigallia-positioning]");
+        if (!editor) {
+            return { fit: "cover", x: 50, y: 50, zoom: 100 };
+        }
+        try {
+            const parsed = JSON.parse(editor.getAttribute("data-positioning-defaults") || "");
+            if (parsed && typeof parsed === "object") {
+                return {
+                    fit: parsed.fit === "contain" ? "contain" : "cover",
+                    x: Number(parsed.x) || 50,
+                    y: Number(parsed.y) || 50,
+                    zoom: Number(parsed.zoom) || 100
+                };
+            }
+        } catch (error) {
+            return { fit: "cover", x: 50, y: 50, zoom: 100 };
+        }
+        return { fit: "cover", x: 50, y: 50, zoom: 100 };
+    }
+
     document.querySelectorAll("[data-semigallia-focal]").forEach(function (focalRoot) {
+        if (focalRoot.getAttribute("data-semigallia-focal-bound") === "1") {
+            return;
+        }
+        focalRoot.setAttribute("data-semigallia-focal-bound", "1");
+
         const picker = focalRoot.closest("[data-semigallia-media]") || document;
         const preview = focalRoot.querySelector("[data-crop-image]") || picker.querySelector("[data-semigallia-media-preview]");
         const sliderX = focalRoot.querySelector("[data-semigallia-focal-x]");
@@ -127,37 +188,44 @@
         const fit = focalRoot.querySelector("[data-fit]");
         const zoom = focalRoot.querySelector("[data-semigallia-focal-zoom]");
         const zoomInput = focalRoot.querySelector("[data-semigallia-focal-zoom-input]");
+        const zoomError = focalRoot.querySelector("[data-semigallia-focal-zoom-error]");
+
         function paintFromControls() {
             paintPreview(
                 preview,
                 currentFocalValue(sliderX, inputX, 50),
                 currentFocalValue(sliderY, inputY, 50)
             );
-            if (fit) {
+            if (fit && preview) {
                 preview.style.objectFit = fit.value;
                 preview.style.transformOrigin = preview.style.objectPosition;
-                preview.style.transform = "scale(" + Number(zoom.value) / 100 + ")";
+                preview.style.transform = "scale(" + currentZoomValue(zoom, zoomInput, 100) / 100 + ")";
                 const fill = focalRoot.querySelector("[data-fill]");
-                fill.hidden = fit.value !== "contain";
-                fill.style.objectPosition = preview.style.objectPosition;
+                if (fill) {
+                    fill.hidden = fit.value !== "contain";
+                    fill.style.objectPosition = preview.style.objectPosition;
+                }
             }
         }
 
         function applyPair(axis, value, source) {
-            const slider = axis === "x" ? sliderX : sliderY;
-            const input = axis === "x" ? inputX : inputY;
-            const errorNode = axis === "x" ? errorX : errorY;
+            const slider = axis === "x" ? sliderX : axis === "y" ? sliderY : zoom;
+            const input = axis === "x" ? inputX : axis === "y" ? inputY : zoomInput;
+            const errorNode = axis === "x" ? errorX : axis === "y" ? errorY : zoomError;
+            if (!slider || !input) {
+                return;
+            }
             slider.value = String(value);
             if (source !== "input") {
                 input.value = String(value);
             }
-            setFieldError(input, errorNode, "");
+            setFieldError(input, errorNode, "", axis === "zoom" ? zoomMessage : focalMessage);
             paintFromControls();
         }
 
         function syncSlider(axis) {
-            const slider = axis === "x" ? sliderX : sliderY;
-            const parsed = parseFocalInput(slider.value);
+            const slider = axis === "x" ? sliderX : axis === "y" ? sliderY : zoom;
+            const parsed = axis === "zoom" ? parseZoomInput(slider.value) : parseFocalInput(slider.value);
             if (!parsed.ok) {
                 return;
             }
@@ -165,9 +233,9 @@
         }
 
         function syncInput(axis, finalize) {
-            const input = axis === "x" ? inputX : inputY;
-            const errorNode = axis === "x" ? errorX : errorY;
-            const parsed = parseFocalInput(input.value);
+            const input = axis === "x" ? inputX : axis === "y" ? inputY : zoomInput;
+            const errorNode = axis === "x" ? errorX : axis === "y" ? errorY : zoomError;
+            const parsed = axis === "zoom" ? parseZoomInput(input.value) : parseFocalInput(input.value);
             if (parsed.ok) {
                 applyPair(axis, parsed.value, "input");
                 if (finalize) {
@@ -175,7 +243,7 @@
                 }
                 return true;
             }
-            setFieldError(input, errorNode, parsed.reason);
+            setFieldError(input, errorNode, parsed.reason, axis === "zoom" ? zoomMessage : focalMessage);
             return false;
         }
 
@@ -206,23 +274,29 @@
             });
         }
 
-        if (fit) {
+        if (fit && zoom && zoomInput) {
             fit.addEventListener("change", paintFromControls);
             zoom.addEventListener("input", function () {
                 zoomInput.value = zoom.value;
                 paintFromControls();
             });
             zoomInput.addEventListener("input", function () {
-                if (zoomInput.validity.valid) {
-                    zoom.value = zoomInput.value;
-                    paintFromControls();
-                }
+                syncInput("zoom", false);
             });
-            focalRoot.querySelector("[data-crop-reset]").addEventListener("click", function () {
-                fit.value = "cover";
-                zoom.value = zoomInput.value = "100";
-                resetButton.click();
+            zoomInput.addEventListener("blur", function () {
+                syncInput("zoom", true);
             });
+            const cropReset = focalRoot.querySelector("[data-crop-reset]");
+            if (cropReset) {
+                cropReset.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    const defaults = positioningDefaults(focalRoot);
+                    fit.value = defaults.fit;
+                    applyPair("zoom", defaults.zoom, "reset");
+                    applyPair("x", defaults.x, "reset");
+                    applyPair("y", defaults.y, "reset");
+                });
+            }
         }
 
         if (preview && preview.parentElement) {
@@ -236,8 +310,7 @@
                 }
                 const scale = fit && fit.value === "contain" ? Math.min : Math.max;
                 const ratio = scale(frame.clientWidth / preview.naturalWidth, frame.clientHeight / preview.naturalHeight)
-                    * (zoom ? Number(zoom.value) / 100 : 1);
-                // Object position moves the image by a percentage of the remaining space.
+                    * (zoom ? currentZoomValue(zoom, zoomInput, 100) / 100 : 1);
                 drag = {
                     id: event.pointerId, x: event.clientX, y: event.clientY,
                     startX: Number(sliderX.value), startY: Number(sliderY.value),
@@ -263,11 +336,18 @@
         if (form) {
             form.addEventListener("submit", function (event) {
                 if (fit && inputX.matches(":disabled")) return;
+                const editor = focalRoot.closest("[data-semigallia-positioning]");
+                if (editor && editor.hidden) return;
                 const xOk = syncInput("x", true);
                 const yOk = syncInput("y", true);
-                if (!xOk || !yOk) {
+                const zoomOk = !zoomInput || syncInput("zoom", true);
+                if (!xOk || !yOk || !zoomOk) {
                     event.preventDefault();
-                    (xOk ? inputY : inputX).focus();
+                    const details = editor ? editor.querySelector("details") : null;
+                    if (details) {
+                        details.open = true;
+                    }
+                    (!xOk ? inputX : !yOk ? inputY : zoomInput).focus();
                 }
             });
         }
@@ -276,7 +356,95 @@
         paintFromControls();
     });
 
+    document.querySelectorAll("[data-semigallia-positioning]").forEach(function (editor) {
+        if (editor.getAttribute("data-semigallia-positioning-bound") === "1") {
+            return;
+        }
+        editor.setAttribute("data-semigallia-positioning-bound", "1");
+
+        const picker = editor.closest("[data-semigallia-media]");
+        const device = editor.querySelector("[data-crop-device]");
+        const panels = editor.querySelectorAll("[data-crop]");
+        const base = editor.querySelector('[data-crop="desktop"]');
+
+        function previewSource() {
+            const image = editor.querySelector("[data-semigallia-media-preview]") || (picker && picker.querySelector("[data-semigallia-media-preview]"));
+            return image && !image.hidden ? image.getAttribute("src") || "" : "";
+        }
+
+        function refreshEditor() {
+            const input = picker ? picker.querySelector("[data-semigallia-media-input]") : null;
+            const hasImage = Boolean(input && Number(input.value) > 0 && previewSource());
+            editor.hidden = !hasImage;
+            const src = previewSource();
+            editor.querySelectorAll("[data-crop-image], [data-fill]").forEach(function (image) {
+                if (!src) {
+                    image.removeAttribute("src");
+                    if (image.hasAttribute("data-crop-image")) {
+                        image.hidden = true;
+                    }
+                } else if (image.getAttribute("src") !== src) {
+                    image.src = src;
+                    image.hidden = false;
+                }
+            });
+            if (!device || !base) {
+                editor.querySelectorAll("[data-semigallia-focal]").forEach(function (panel) {
+                    if (typeof panel.semigalliaPaintFocal === "function") {
+                        panel.semigalliaPaintFocal();
+                    }
+                });
+                return;
+            }
+            for (const panel of panels) {
+                panel.hidden = panel.dataset.crop !== device.value;
+                if (panel.hidden) continue;
+                const override = panel.querySelector("[data-override]");
+                const fields = panel.querySelector("fieldset");
+                if (!fields) continue;
+                fields.disabled = Boolean(override && !override.checked);
+                if (fields.disabled) {
+                    const originals = base.querySelectorAll("fieldset input, fieldset select");
+                    fields.querySelectorAll("input, select").forEach(function (control, index) {
+                        if (originals[index]) {
+                            control.value = originals[index].value;
+                        }
+                    });
+                }
+                if (typeof panel.semigalliaPaintFocal === "function") {
+                    panel.semigalliaPaintFocal();
+                }
+            }
+        }
+
+        if (picker) {
+            picker.addEventListener("semigallia:media", refreshEditor);
+        }
+        editor.addEventListener("change", function (event) {
+            if (event.target.matches("[data-crop-device], [data-override]")) {
+                refreshEditor();
+            }
+        });
+        editor.addEventListener("invalid", function (event) {
+            const panel = event.target.closest("[data-crop]");
+            const details = editor.querySelector("details");
+            if (details) {
+                details.open = true;
+            }
+            if (panel && panel.hidden && device) {
+                device.value = panel.dataset.crop;
+                refreshEditor();
+            }
+        }, true);
+        refreshEditor();
+    });
+
     document.querySelectorAll("[data-semigallia-media]").forEach(function (picker) {
+        if (picker.getAttribute("data-semigallia-media-bound") === "1") {
+            return;
+        }
+        picker.setAttribute("data-semigallia-media-bound", "1");
+
         const selectButton = picker.querySelector("[data-semigallia-media-select]");
         const removeButton = picker.querySelector("[data-semigallia-media-remove]");
         const input = picker.querySelector("[data-semigallia-media-input]");
@@ -288,6 +456,19 @@
         }
 
         let frame = null;
+
+        function notifyMediaChange(node) {
+            if (typeof node.dispatchEvent !== "function") {
+                return;
+            }
+            if (typeof CustomEvent === "function") {
+                node.dispatchEvent(new CustomEvent("semigallia:media", { bubbles: true }));
+                return;
+            }
+            if (typeof Event === "function") {
+                node.dispatchEvent(new Event("semigallia:media", { bubbles: true }));
+            }
+        }
 
         function previewSource(attachment) {
             const preferred = picker.getAttribute("data-semigallia-media-preview-size") || "";
@@ -302,7 +483,7 @@
                 width: attachment.width,
                 height: attachment.height
             };
-            const names = [preferred, "semigallia-album-banner-1280", "semigallia-album-banner-768", "semigallia-sponsor-320", "semigallia-sponsor-240", "semigallia-sponsor-160", "medium", "large", "full"];
+            const names = [preferred, "semigallia-album-banner-1280", "semigallia-hero-1280", "semigallia-album-banner-768", "semigallia-sponsor-320", "semigallia-sponsor-240", "semigallia-sponsor-160", "medium", "large", "full"];
             for (let i = 0; i < names.length; i += 1) {
                 const size = names[i] === "full" ? full : sizes[names[i]];
                 if (!size || !size.url) {
@@ -321,7 +502,24 @@
             return attachment.url;
         }
 
+        function paintPreviewImages(url, hidden) {
+            picker.querySelectorAll("[data-semigallia-media-preview], [data-crop-image], [data-fill]").forEach(function (image) {
+                if (hidden) {
+                    image.hidden = image.hasAttribute("data-crop-image") || image.hasAttribute("data-semigallia-media-preview");
+                    image.removeAttribute("src");
+                    return;
+                }
+                image.src = url;
+                image.hidden = false;
+            });
+        }
+
         function paintFocalPoint() {
+            picker.querySelectorAll("[data-semigallia-focal]").forEach(function (rootNode) {
+                if (typeof rootNode.semigalliaPaintFocal === "function") {
+                    rootNode.semigalliaPaintFocal();
+                }
+            });
             if (focalRoot && typeof focalRoot.semigalliaPaintFocal === "function") {
                 focalRoot.semigalliaPaintFocal();
             }
@@ -342,8 +540,7 @@
                 frame.on("select", function () {
                     const attachment = frame.state().get("selection").first().toJSON();
                     input.value = String(attachment.id);
-                    preview.src = previewSource(attachment);
-                    preview.hidden = false;
+                    paintPreviewImages(previewSource(attachment), false);
                     if (removeButton) {
                         removeButton.hidden = false;
                     }
@@ -351,7 +548,7 @@
                         selectButton.textContent = picker.getAttribute("data-semigallia-media-select-label");
                     }
                     paintFocalPoint();
-                    picker.dispatchEvent(new CustomEvent("semigallia:media", { bubbles: true }));
+                    notifyMediaChange(picker);
                 });
             }
             frame.open();
@@ -361,9 +558,8 @@
             removeButton.addEventListener("click", function (event) {
                 event.preventDefault();
                 input.value = "0";
-                preview.hidden = true;
-                preview.removeAttribute("src");
-                picker.dispatchEvent(new CustomEvent("semigallia:media", { bubbles: true }));
+                paintPreviewImages("", true);
+                notifyMediaChange(picker);
                 removeButton.hidden = true;
                 if (picker.getAttribute("data-semigallia-media-empty-label")) {
                     selectButton.textContent = picker.getAttribute("data-semigallia-media-empty-label");
