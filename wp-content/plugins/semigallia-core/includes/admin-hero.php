@@ -85,6 +85,7 @@ function semigallia_render_hero_page(): void
                     },
                 )
             );
+            semigallia_render_image_diagnostics($image_id, 'hero');
             ?>
             </div>
 

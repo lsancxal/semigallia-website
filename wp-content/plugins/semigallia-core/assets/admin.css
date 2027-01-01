@@ -149,6 +149,53 @@ body.post-type-semigallia_album #titlediv {
     font-weight: 600;
 }
 
+.semigallia-image-diagnostics {
+    margin: 0 0 1.25rem;
+}
+
+.semigallia-image-diagnostics__details > summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.semigallia-image-diagnostics__summary {
+    display: grid;
+    grid-template-columns: minmax(12rem, 18rem) 1fr;
+    gap: 0.35rem 1rem;
+    margin: 0.75rem 0 1rem;
+}
+
+.semigallia-image-diagnostics__summary dt {
+    font-weight: 600;
+}
+
+.semigallia-image-diagnostics__summary dd {
+    margin: 0;
+}
+
+.semigallia-image-diagnostics__table {
+    margin: 0.5rem 0 1rem;
+}
+
+.semigallia-image-diagnostics__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.semigallia-image-diagnostics__preview {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0.75rem 0;
+}
+
+@media (max-width: 782px) {
+    .semigallia-image-diagnostics__summary {
+        grid-template-columns: 1fr;
+    }
+}
+
 .semigallia-hero-overlay {
     display: flex;
     flex-direction: column;

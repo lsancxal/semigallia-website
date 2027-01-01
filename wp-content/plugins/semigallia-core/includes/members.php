@@ -243,6 +243,7 @@ function semigallia_member_meta_box($post): void
                 'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda biedra kartītes 3:4 kadru norādītajā ekrāna platumā. Noklusējums ir 50% horizontāli un 18% vertikāli.',
             )
         );
+        semigallia_render_image_diagnostics($photo_id, 'member');
         ?>
         <div class="semigallia-languages">
             <?php foreach (array('lv' => 'Latviešu valoda', 'en' => 'Angļu valoda') as $language => $heading) : ?>
