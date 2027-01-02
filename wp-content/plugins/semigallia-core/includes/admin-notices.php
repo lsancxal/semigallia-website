@@ -95,7 +95,8 @@ function semigallia_render_admin_notice_dismiss(string $url = ''): void
  *     dismiss_url?: string,
  *     id?: string,
  *     hidden?: bool,
- *     inline?: bool
+ *     inline?: bool,
+ *     technical?: array<string, string>
  * } $notice
  */
 function semigallia_render_admin_notice(array $notice): void
@@ -148,6 +149,20 @@ function semigallia_render_admin_notice(array $notice): void
     echo '<p class="semigallia-admin-notice__title">' . esc_html($title) . '</p>';
     foreach ($descriptions as $description) {
         echo '<p class="semigallia-admin-notice__description">' . esc_html($description) . '</p>';
+    }
+    if (isset($notice['technical']) && is_array($notice['technical']) && $notice['technical'] !== array()) {
+        echo '<details class="semigallia-admin-notice__technical">';
+        echo '<summary>Tehniskā informācija</summary>';
+        echo '<dl class="semigallia-admin-notice__technical-fields">';
+        foreach ($notice['technical'] as $label => $value) {
+            if (!is_string($label) || $label === '') {
+                continue;
+            }
+            echo '<dt>' . esc_html($label) . '</dt>';
+            echo '<dd>' . esc_html(is_scalar($value) ? (string) $value : 'Nav zināms') . '</dd>';
+        }
+        echo '</dl>';
+        echo '</details>';
     }
     echo '</div>';
     if ($dismissible) {

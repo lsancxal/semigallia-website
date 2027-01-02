@@ -101,7 +101,8 @@ semigallia_image_optimization_assert_same(false, str_contains($images, "Resize a
 semigallia_image_optimization_assert_same(true, str_contains($images, "array('image/jpeg', 'image/png', 'image/webp')"), 'album banner reencoding accepts JPEG, PNG, and WebP originals');
 semigallia_image_optimization_assert_same(true, str_contains($images, 'The original upload is not rewritten'), 'banner reencoding does not rewrite the original upload');
 semigallia_image_optimization_assert_same(true, str_contains($images, 'function semigallia_album_banner_required_derivatives_ready'), 'required banner derivatives are verified before a success stamp');
-semigallia_image_optimization_assert_same(true, str_contains($images, 'A required album banner derivative was not processed with the current profile.'), 'a leftover older banner file is not treated as a successful profile rebuild');
+semigallia_image_optimization_assert_same(true, str_contains($images, 'function semigallia_album_banner_profile_failure_error'), 'a leftover older banner file is not treated as a successful profile rebuild');
+semigallia_image_optimization_assert_same(true, str_contains($plugin, 'includes/image-errors.php'), 'structured image errors stay in a focused module');
 semigallia_image_optimization_assert_same(true, str_contains($images, "'retained_fallback'"), 'a failed required derivative can record a usable fallback');
 semigallia_image_optimization_assert_same(true, str_contains($images, "'quality_recorded'"), 'recorded encoding quality is stored separately from configured quality');
 semigallia_image_optimization_assert_same(true, str_contains($images, 'function semigallia_reoptimize_selected_image'), 'one selected photograph can be reoptimized explicitly');

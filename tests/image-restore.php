@@ -218,7 +218,6 @@ mkdir($semigallia_restore_dir, 0777, true);
 require $semigallia_root . '/wp-content/plugins/semigallia-core/includes/images.php';
 
 $images = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/images.php');
-$admin_fields = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/admin-fields.php');
 
 $original = $semigallia_restore_dir . '/photo.png';
 $thumb = $semigallia_restore_dir . '/photo-150x150.png';
@@ -361,9 +360,10 @@ semigallia_image_restore_assert_same(false, str_contains($images, 'semigallia_de
 semigallia_image_restore_assert_same(true, str_contains($images, 'function semigallia_rebuild_hero_variants'), 'Hero regeneration still uses the shared rebuild path');
 semigallia_image_restore_assert_same(true, str_contains($images, 'semigallia_restore_attachment_image_backup'), 'Hero and album rebuilds share restoration');
 semigallia_image_restore_assert_same(true, str_contains($images, 'semigallia_image_safe_copy'), 'backup and restore reuse the shared copy helper');
-semigallia_image_restore_assert_same(true, str_contains($admin_fields, 'Attēla optimizācija neizdevās. Vietnē tiek izmantota iepriekšējā attēla versija.'), 'the previous-version admin notice is available');
-semigallia_image_restore_assert_same(true, str_contains($admin_fields, 'Attēla optimizācija neizdevās. Serverim nav nepieciešamo failu rakstīšanas tiesību.'), 'the permission admin notice is available');
-semigallia_image_restore_assert_same(true, str_contains($admin_fields, 'Neizdevās pilnībā atjaunot attēla failus. Nepieciešama administratora pārbaude.'), 'the restoration admin notice is available');
+$image_errors = (string) file_get_contents($semigallia_root . '/wp-content/plugins/semigallia-core/includes/image-errors.php');
+semigallia_image_restore_assert_same(true, str_contains($image_errors, 'Tiek izmantota iepriekšējā pārbaudītā attēla versija.'), 'the previous-version admin notice is available');
+semigallia_image_restore_assert_same(true, str_contains($image_errors, 'Serverim nav nepieciešamo failu rakstīšanas tiesību.'), 'the permission admin notice is available');
+semigallia_image_restore_assert_same(true, str_contains($image_errors, 'Neizdevās pilnībā atjaunot attēla failus.'), 'the restoration admin notice is available');
 semigallia_image_restore_assert_same(true, str_contains($images, "'original_failure_reason'"), 'rebuild logs keep the original failure reason');
 semigallia_image_restore_assert_same(true, str_contains($images, '_semigallia_preview_384'), 'a missing optional preview size cannot loop after a successful optimization');
 

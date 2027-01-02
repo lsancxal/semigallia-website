@@ -85,8 +85,11 @@ function semigallia_image_diagnostics_format_label(string $mime): string
  */
 function semigallia_image_diagnostics_status_label(string $state, string $error_code = ''): string
 {
-    if ($error_code === 'permission') {
+    if ($error_code === 'permission' || $error_code === 'unwritable_directory' || $error_code === 'unwritable_destination') {
         return 'Nav rakstīšanas tiesību';
+    }
+    if ($state === 'skipped') {
+        return 'Nav nepieciešams';
     }
     if ($error_code === 'missing_source' || $state === 'missing') {
         return 'Fails nav atrasts';
@@ -103,7 +106,8 @@ function semigallia_image_diagnostics_status_label(string $state, string $error_
         'unsupported' => 'Formāts netiek atbalstīts',
         'failed' => 'Optimizācija neizdevās',
         'blocked' => 'Atkārtota optimizācija bloķēta',
-        'skipped' => 'Nav zināms',
+        'skipped' => 'Nav nepieciešams',
+        'shared' => 'Kopīgs fails',
     );
 
     return $labels[$state] ?? 'Nav zināms';
@@ -252,7 +256,10 @@ function semigallia_image_diagnostics_payload(int $attachment_id, string $contex
     $outcomes = function_exists('semigallia_image_outcomes') ? semigallia_image_outcomes($attachment_id) : array();
     $error = function_exists('semigallia_image_error') ? semigallia_image_error($attachment_id) : array();
     $support = semigallia_image_format_support();
-    $blocked = function_exists('semigallia_image_retry_blocked') && semigallia_image_retry_blocked($attachment_id);
+    $retry = function_exists('semigallia_image_retry_status')
+        ? semigallia_image_retry_status($attachment_id)
+        : array('status' => 'available', 'blocking_reason' => '', 'next_retry_at' => '', 'persistent' => false);
+    $blocked = !empty($retry['persistent']);
     $lock = (bool) get_transient('semigallia_image_lock_' . $attachment_id);
 
     $profile = $unknown;
@@ -277,7 +284,11 @@ function semigallia_image_diagnostics_payload(int $attachment_id, string $contex
     } elseif ($blocked) {
         $status = 'Atkārtota optimizācija bloķēta';
     } elseif (!empty($error['code'])) {
-        $status = (($error['code'] ?? '') === 'permission') ? 'Nav rakstīšanas tiesību' : 'Optimizācija neizdevās';
+        $status = in_array(($error['code'] ?? ''), array('permission', 'unwritable_directory', 'unwritable_destination'), true)
+            ? 'Nav rakstīšanas tiesību'
+            : 'Optimizācija neizdevās';
+    } elseif (($retry['status'] ?? '') === 'cooldown') {
+        $status = 'Automātiskā atkārtotā optimizācija ir atlikta';
     } elseif ($stored_profile === '' || ($profile_version !== $unknown && $stored_profile !== $profile_version && $context !== 'member' && $context !== 'contacts' && $context !== 'album_photo')) {
         $status = $stored_profile === '' ? 'Gaida optimizāciju' : 'Nepieciešama atkārtota optimizācija';
     } elseif ($stored_profile !== '') {
@@ -296,28 +307,51 @@ function semigallia_image_diagnostics_payload(int $attachment_id, string $contex
     $optimized_at = (string) get_post_meta($attachment_id, SEMIGALLIA_IMAGE_OPTIMIZED_AT_META, true);
     $directory = is_string($file) && $file !== '' ? dirname($file) : '';
     $sizes = is_array($metadata) && isset($metadata['sizes']) && is_array($metadata['sizes']) ? $metadata['sizes'] : array();
+    $original_width = is_array($metadata) && isset($metadata['width']) ? (int) $metadata['width'] : (int) ($original_status['width'] ?? 0);
     $groups = array();
     $seen_files = array();
+    $failure_copy = ($error !== array() && function_exists('semigallia_image_error_admin_copy'))
+        ? semigallia_image_error_admin_copy($error)
+        : array();
 
     foreach (semigallia_image_diagnostics_size_groups($context) as $group_label => $size_names) {
         $rows = array();
         foreach ($size_names as $size_name) {
             $size = $sizes[$size_name] ?? null;
+            $target_width = function_exists('semigallia_image_registered_size_width')
+                ? semigallia_image_registered_size_width($size_name)
+                : 0;
+            $skipped = function_exists('semigallia_image_size_is_intentionally_skipped')
+                && semigallia_image_size_is_intentionally_skipped($original_width, $target_width);
             if (!is_array($size) || empty($size['file']) || !is_string($size['file'])) {
                 if (in_array($size_name, array('thumbnail', 'medium', 'medium_large', 'large'), true)) {
                     continue;
+                }
+                $missing_status = 'Fails nav atrasts';
+                $missing_reason = '';
+                if ($skipped) {
+                    $missing_status = 'Nav nepieciešams';
+                    $missing_reason = 'Oriģinālais attēls ir mazāks par šo izmēru.';
+                } elseif (!empty($error['size_name']) && $error['size_name'] === $size_name && !empty($failure_copy['reason'])) {
+                    $missing_status = $failure_copy['reason'];
+                } elseif (
+                    !empty($failure_copy['reason'])
+                    && in_array(($error['code'] ?? ''), array('missing_derivative', 'missing_quality', 'profile_verification', 'webp_encode'), true)
+                    && str_contains($size_name, 'semigallia-')
+                ) {
+                    $missing_status = $failure_copy['reason'];
                 }
                 $rows[] = array(
                     'size' => $size_name,
                     'format' => $unknown,
                     'quality' => $unknown,
                     'filesize' => $unknown,
-                    'status' => in_array($size_name, array('thumbnail', 'medium'), true) ? 'Nav zināms' : 'Fails nav atrasts',
+                    'status' => $missing_status,
                     'filename' => $unknown,
                     'shared' => '',
                     'dimensions' => $unknown,
-                    'retain_reason' => '',
-                    'required' => !in_array($size_name, array('thumbnail', 'medium', 'medium_large', 'large'), true),
+                    'retain_reason' => $missing_reason,
+                    'required' => !$skipped && !in_array($size_name, array('thumbnail', 'medium', 'medium_large', 'large'), true),
                 );
                 continue;
             }
@@ -340,14 +374,20 @@ function semigallia_image_diagnostics_payload(int $attachment_id, string $contex
             if ($state === '' && !empty($file_status['valid'])) {
                 $state = (($file_status['mime'] ?? '') === 'image/webp') ? 'current' : '';
             }
-            if (empty($file_status['exists'])) {
+            if ($skipped) {
+                $state = 'skipped';
+            } elseif (empty($file_status['exists'])) {
                 $state = 'missing';
             } elseif (empty($file_status['valid'])) {
                 $state = 'failed';
-            } elseif ($blocked) {
-                $state = 'blocked';
             } elseif ($state === '' && (($file_status['mime'] ?? '') === 'image/jpeg' || ($file_status['mime'] ?? '') === 'image/png')) {
-                $state = isset($outcome['status']) && $outcome['status'] === 'retained' ? 'retained_smaller_source' : 'outdated';
+                if (isset($outcome['status']) && $outcome['status'] === 'retained') {
+                    $state = (($outcome['reason'] ?? '') === 'not_smaller') ? 'retained_smaller_source' : 'retained_fallback';
+                } elseif (!empty($file_status['valid'])) {
+                    $state = 'retained_fallback';
+                } else {
+                    $state = 'outdated';
+                }
             }
 
             $shared = '';
@@ -358,11 +398,20 @@ function semigallia_image_diagnostics_payload(int $attachment_id, string $contex
             }
 
             $retain = '';
-            if (in_array($file_status['mime'] ?? '', array('image/jpeg', 'image/png'), true)) {
+            if ($skipped) {
+                $retain = 'Oriģinālais attēls ir mazāks par šo izmēru.';
+            } elseif (in_array($file_status['mime'] ?? '', array('image/jpeg', 'image/png'), true)) {
                 $retain = semigallia_image_diagnostics_retain_reason($outcome);
                 if ($retain === '') {
                     $retain = 'Iemesls nav zināms.';
                 }
+            }
+
+            $row_status = $skipped
+                ? 'Nav nepieciešams'
+                : semigallia_image_diagnostics_status_label($state, (string) ($outcome['error_code'] ?? ''));
+            if ($state === 'failed' && !empty($failure_copy['reason']) && (($error['size_name'] ?? '') === $size_name || ($error['size_name'] ?? '') === '')) {
+                $row_status = $failure_copy['reason'];
             }
 
             $rows[] = array(
@@ -370,7 +419,7 @@ function semigallia_image_diagnostics_payload(int $attachment_id, string $contex
                 'format' => semigallia_image_diagnostics_format_label((string) ($file_status['mime'] ?? ($size['mime-type'] ?? ''))),
                 'quality' => semigallia_image_diagnostics_quality_label($outcome, $configured),
                 'filesize' => semigallia_image_diagnostics_size_label((int) ($file_status['filesize'] ?? 0)),
-                'status' => semigallia_image_diagnostics_status_label($state, (string) ($outcome['error_code'] ?? '')),
+                'status' => $row_status,
                 'filename' => $filename,
                 'shared' => $shared,
                 'dimensions' => ((int) ($file_status['width'] ?? 0) > 0)
@@ -407,7 +456,21 @@ function semigallia_image_diagnostics_payload(int $attachment_id, string $contex
         'configured_profile_version' => $profile_version,
         'formats' => $formats !== array() ? implode(', ', $formats) : $unknown,
         'retry_blocked' => $blocked,
-        'previous_failure' => isset($error['code']) && is_string($error['code']) ? $error['code'] : '',
+        'retry_status' => $retry['status'],
+        'retry_blocking_reason' => $retry['blocking_reason'],
+        'next_retry_at' => $retry['next_retry_at'] !== '' ? $retry['next_retry_at'] : $unknown,
+        'previous_failure' => !empty($failure_copy['reason']) ? $failure_copy['reason'] : (isset($error['code']) && is_string($error['code']) ? $error['code'] : ''),
+        'failure' => $error === array() ? array() : array(
+            'reason' => $failure_copy['reason'] ?? 'Attēla optimizācija neizdevās. Precīzu kļūdas iemeslu neizdevās noteikt.',
+            'stage' => isset($error['stage']) && is_string($error['stage']) && $error['stage'] !== '' ? $error['stage'] : $unknown,
+            'timestamp' => isset($error['timestamp']) && is_string($error['timestamp']) ? $error['timestamp'] : $unknown,
+            'retry_available' => ($retry['status'] ?? '') === 'available' || (($retry['status'] ?? '') === 'cooldown' && function_exists('semigallia_image_explicit_retry_allowed') && semigallia_image_explicit_retry_allowed($attachment_id)),
+            'blocking_reason' => $retry['blocking_reason'] !== '' ? $retry['blocking_reason'] : $unknown,
+            'action' => $failure_copy['action'] ?? '',
+            'technical' => (function_exists('semigallia_image_error_can_view_technical') && semigallia_image_error_can_view_technical() && function_exists('semigallia_image_error_technical_fields'))
+                ? semigallia_image_error_technical_fields($error)
+                : array(),
+        ),
         'fallback' => !empty($error['previous_kept']),
         'groups' => $groups,
         'can_reoptimize' => semigallia_image_diagnostics_can_view($context),
@@ -586,12 +649,32 @@ function semigallia_ajax_reoptimize_image(): void
         );
     }
 
-    $message = !empty($outcome['previous_kept'])
-        ? 'Attēla optimizācija neizdevās. Tiek izmantota iepriekšējā attēla versija.'
-        : 'Optimizācija neizdevās';
+    $error = isset($outcome['error']) && is_array($outcome['error']) ? $outcome['error'] : semigallia_image_error($request['attachment_id']);
+    if ($error === array()) {
+        $error = array(
+            'code' => isset($outcome['code']) && is_string($outcome['code']) ? $outcome['code'] : 'unknown',
+            'attachment_id' => $request['attachment_id'],
+            'previous_kept' => !empty($outcome['previous_kept']),
+        );
+    } elseif (!empty($outcome['previous_kept'])) {
+        $error['previous_kept'] = true;
+    }
+    $copy = function_exists('semigallia_image_error_admin_copy')
+        ? semigallia_image_error_admin_copy($error)
+        : array(
+            'title' => 'Attēlu neizdevās optimizēt',
+            'descriptions' => array('Attēla optimizācija neizdevās. Precīzu kļūdas iemeslu neizdevās noteikt.'),
+        );
+    $technical = array();
+    if (function_exists('semigallia_image_error_can_view_technical') && semigallia_image_error_can_view_technical() && function_exists('semigallia_image_error_technical_fields')) {
+        $technical = semigallia_image_error_technical_fields($error);
+    }
     wp_send_json_error(
         array(
-            'message' => $message,
+            'message' => $copy['title'],
+            'title' => $copy['title'],
+            'descriptions' => $copy['descriptions'],
+            'technical' => $technical,
             'diagnostics' => $payload,
         )
     );

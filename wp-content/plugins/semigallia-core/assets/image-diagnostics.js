@@ -3,13 +3,41 @@
         return;
     }
 
-    function noticeMarkup(type, message) {
+    function noticeMarkup(type, message, descriptions, technical) {
         const title = document.createElement("p");
         title.className = "semigallia-admin-notice__title";
         title.textContent = message;
         const content = document.createElement("div");
         content.className = "semigallia-admin-notice__content";
         content.appendChild(title);
+        (descriptions || []).forEach(function (description) {
+            if (!description) {
+                return;
+            }
+            const line = document.createElement("p");
+            line.className = "semigallia-admin-notice__description";
+            line.textContent = description;
+            content.appendChild(line);
+        });
+        if (technical && typeof technical === "object" && Object.keys(technical).length > 0) {
+            const details = document.createElement("details");
+            details.className = "semigallia-admin-notice__technical";
+            const summary = document.createElement("summary");
+            summary.textContent = "Tehniskā informācija";
+            details.appendChild(summary);
+            const fields = document.createElement("dl");
+            fields.className = "semigallia-admin-notice__technical-fields";
+            Object.keys(technical).forEach(function (label) {
+                const term = document.createElement("dt");
+                term.textContent = label;
+                const detail = document.createElement("dd");
+                detail.textContent = technical[label] == null || technical[label] === "" ? "Nav zināms" : String(technical[label]);
+                fields.appendChild(term);
+                fields.appendChild(detail);
+            });
+            details.appendChild(fields);
+            content.appendChild(details);
+        }
         const notice = document.createElement("div");
         notice.className = "semigallia-admin-notice semigallia-admin-notice--" + (type === "error" ? "error" : "success") + " notice";
         notice.setAttribute("role", type === "error" ? "alert" : "status");
@@ -17,13 +45,13 @@
         return notice;
     }
 
-    function showNotice(panel, type, message) {
+    function showNotice(panel, type, message, descriptions, technical) {
         const host = panel.querySelector("[data-semigallia-image-diagnostics-notice]");
         if (!host) {
             return;
         }
         host.hidden = false;
-        host.replaceChildren(noticeMarkup(type, message));
+        host.replaceChildren(noticeMarkup(type, message, descriptions, technical));
     }
 
     function textCell(value) {
@@ -62,6 +90,46 @@
         });
 
         body.replaceChildren(summary);
+
+        if (data.failure && data.failure.reason) {
+            const failure = document.createElement("dl");
+            failure.className = "semigallia-image-diagnostics__failure-fields";
+            [
+                ["Pēdējās kļūdas iemesls", data.failure.reason],
+                ["Neveiksmīgais apstrādes posms", data.failure.stage],
+                ["Kļūdas rašanās laiks", data.failure.timestamp],
+                ["Atkārtotas optimizācijas pieejamība", data.failure.retry_available ? "Pieejama" : "Nav pieejama"],
+                ["Bloķēšanas iemesls", data.failure.blocking_reason],
+                ["Ieteicamā darbība", data.failure.action]
+            ].forEach(function (field) {
+                const term = document.createElement("dt");
+                term.textContent = field[0];
+                const detail = document.createElement("dd");
+                detail.textContent = field[1] == null || field[1] === "" ? "Nav zināms" : String(field[1]);
+                failure.appendChild(term);
+                failure.appendChild(detail);
+            });
+            body.appendChild(failure);
+            if (data.failure.technical && Object.keys(data.failure.technical).length > 0) {
+                const details = document.createElement("details");
+                details.className = "semigallia-image-diagnostics__failure";
+                const summaryLabel = document.createElement("summary");
+                summaryLabel.textContent = "Tehniskā informācija";
+                details.appendChild(summaryLabel);
+                const technical = document.createElement("dl");
+                technical.className = "semigallia-image-diagnostics__failure-fields";
+                Object.keys(data.failure.technical).forEach(function (label) {
+                    const term = document.createElement("dt");
+                    term.textContent = label;
+                    const detail = document.createElement("dd");
+                    detail.textContent = data.failure.technical[label] == null || data.failure.technical[label] === "" ? "Nav zināms" : String(data.failure.technical[label]);
+                    technical.appendChild(term);
+                    technical.appendChild(detail);
+                });
+                details.appendChild(technical);
+                body.appendChild(details);
+            }
+        }
 
         (data.groups || []).forEach(function (group) {
             const heading = document.createElement("h3");
@@ -182,13 +250,20 @@
                             renderDiagnostics(panel, data.diagnostics);
                         }
                     } else {
-                        showNotice(panel, "error", data.message || "Attēla optimizācija neizdevās. Tiek izmantota iepriekšējā attēla versija.");
+                        showNotice(
+                            panel,
+                            "error",
+                            data.title || data.message || "Attēla optimizācija neizdevās. Precīzu kļūdas iemeslu neizdevās noteikt.",
+                            data.descriptions || [],
+                            data.technical || {}
+                        );
                         if (data.diagnostics) {
                             renderDiagnostics(panel, data.diagnostics);
                         }
                     }
                 }).catch(function () {
-                    showNotice(panel, "error", "Attēla optimizācija neizdevās. Tiek izmantota iepriekšējā attēla versija.");
+                    showNotice(panel, "error", "Neizdevās saņemt atbildi no servera. Optimizācijas rezultātu nevar apstiprināt.");
+                    loadDiagnostics(panel);
                 }).finally(function () {
                     reoptimize.disabled = false;
                     reoptimize.textContent = original;

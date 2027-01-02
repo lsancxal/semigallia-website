@@ -43,6 +43,10 @@ jobs:
         run: php tests/image-restore.php
       - name: Image optimization checks
         run: php tests/image-optimization.php
+      - name: Image error reporting checks
+        run: |
+          php tests/image-error-reporting.php
+          node tests/image-error-reporting.js
       - name: Image positioning checks
         run: |
           php tests/image-positioning.php
