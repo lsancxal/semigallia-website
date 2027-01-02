@@ -119,6 +119,7 @@ function semigallia_album_meta_box($post): void
                     },
                 )
             );
+            semigallia_render_image_diagnostics($cover_id, 'album_cover');
             ?>
         </section>
         <p>
@@ -151,6 +152,7 @@ function semigallia_album_meta_box($post): void
                 </li>
             <?php endforeach; ?>
         </ul>
+        <?php semigallia_render_album_photo_diagnostics($photos); ?>
         <p>
             <label for="semigallia-album-order"><strong>Secība</strong></label><br>
             <input type="number" class="small-text" id="semigallia-album-order" name="semigallia_album_order" value="<?php echo esc_attr((string) $order); ?>" step="1">

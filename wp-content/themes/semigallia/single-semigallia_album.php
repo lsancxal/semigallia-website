@@ -30,8 +30,11 @@ foreach ($crops as $device => $crop) {
         $crop['fit'] === 'contain' ? 'block' : 'none'
     );
 }
-$cover = $cover_id ? semigallia_album_banner_image_src($cover_id) : null;
-$cover_srcset = $cover_id ? semigallia_gallery_image_srcset($cover_id, semigallia_album_banner_size_names()) : '';
+$cover = $cover_id && function_exists('semigallia_album_banner_delivery')
+    ? semigallia_album_banner_delivery($cover_id)
+    : ($cover_id ? semigallia_album_banner_image_src($cover_id) : null);
+$cover_srcset = is_array($cover) && isset($cover['srcset']) ? (string) $cover['srcset'] : ($cover_id ? semigallia_gallery_image_srcset($cover_id, semigallia_album_banner_size_names()) : '');
+$cover_sizes = is_array($cover) && isset($cover['sizes']) ? (string) $cover['sizes'] : semigallia_album_banner_sizes_attr();
 $strings = array(
     'back' => semigallia_content('gallery_back'),
     'share' => semigallia_content('gallery_share'),
@@ -100,7 +103,7 @@ get_header();
                             src="<?php echo esc_url($cover['url']); ?>"
                             <?php if ($cover_srcset !== '') : ?>
                                 srcset="<?php echo esc_attr($cover_srcset); ?>"
-                                sizes="<?php echo esc_attr(semigallia_album_banner_sizes_attr()); ?>"
+                                sizes="<?php echo esc_attr($cover_sizes); ?>"
                             <?php endif; ?>
                             alt="<?php echo $layer === 'image' ? esc_attr($title) : ''; ?>"
                             <?php if ($cover['width'] > 0 && $cover['height'] > 0) : ?>
@@ -170,7 +173,9 @@ get_header();
             <div class="album-page__grid" id="album-photos">
                 <?php foreach ($photos as $index => $photo_id) : ?>
                     <?php
-                    $preview = semigallia_gallery_image_src($photo_id, 'semigallia-gallery-preview-480');
+                    $preview = function_exists('semigallia_album_preview_image_src')
+                        ? semigallia_album_preview_image_src($photo_id)
+                        : semigallia_gallery_image_src($photo_id, 'semigallia-gallery-preview-480');
                     $full = semigallia_gallery_image_src($photo_id, 'semigallia-gallery-lightbox');
                     $srcset = semigallia_gallery_image_srcset($photo_id, semigallia_album_preview_size_names());
                     $full_srcset = semigallia_gallery_image_srcset($photo_id, semigallia_album_lightbox_size_names());

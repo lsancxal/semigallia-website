@@ -88,6 +88,8 @@ assertSame(true, album.includes("fetchpriority=\"<?php echo $direct_photo ? 'low
 assertSame(true, album.includes("semigallia_album_requested_photo_attachment_id"), "a photograph URL is accepted only when the identifier belongs to the album");
 assertSame(true, album.includes("loading=\"eager\""), "the album cover is loaded eagerly");
 assertSame(true, album.includes("semigallia_album_preview_sizes_attr"), "album thumbnails declare sizes for the new grid");
+assertSame(true, album.includes("semigallia_album_banner_delivery"), "the album banner uses the shared delivery helper");
+assertSame(false, script.includes("banner.srcset"), "album script does not replace the banner srcset");
 assertSame(true, css.includes(".album-banner"), "album page CSS includes the cover banner");
 assertSame(true, css.includes(".gallery__grid"), "homepage gallery CSS stays in the shared gallery stylesheet");
 

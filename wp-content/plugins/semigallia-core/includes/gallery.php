@@ -1077,7 +1077,9 @@ function semigallia_gallery_registered_size_src(int $attachment_id, string $size
         return null;
     }
 
-    $src = wp_get_attachment_image_src($attachment_id, $size);
+    $src = function_exists('semigallia_optimized_size_image_src')
+        ? semigallia_optimized_size_image_src($attachment_id, $size)
+        : wp_get_attachment_image_src($attachment_id, $size);
     if (!is_array($src) || empty($src[0]) || empty($src[1])) {
         return null;
     }
@@ -1138,6 +1140,13 @@ function semigallia_gallery_image_srcset(int $attachment_id, array $sizes): stri
         if ($src === null) {
             continue;
         }
+        if ($size === 'medium_large' && function_exists('semigallia_image_src_is_uncropped')) {
+            $full = wp_get_attachment_image_src($attachment_id, 'full');
+            $candidate = array($src['url'], $src['width'], $src['height']);
+            if (!semigallia_image_src_is_uncropped($candidate, $full)) {
+                continue;
+            }
+        }
         $parts[$src['width']] = $src['url'] . ' ' . $src['width'] . 'w';
     }
     ksort($parts);
@@ -1192,6 +1201,27 @@ function semigallia_album_banner_image_src(int $attachment_id): ?array
 }
 
 /**
+ * Shared banner delivery values for the album image and its preload.
+ *
+ * @return array{url: string, width: int, height: int, srcset: string, sizes: string}|null
+ */
+function semigallia_album_banner_delivery(int $attachment_id): ?array
+{
+    $src = semigallia_album_banner_image_src($attachment_id);
+    if ($src === null) {
+        return null;
+    }
+
+    return array(
+        'url' => $src['url'],
+        'width' => $src['width'],
+        'height' => $src['height'],
+        'srcset' => semigallia_gallery_image_srcset($attachment_id, semigallia_album_banner_size_names()),
+        'sizes' => semigallia_album_banner_sizes_attr(),
+    );
+}
+
+/**
  * Album-page thumbnail candidates for the 2, 3, and 4 column grid.
  *
  * @return array<int, string>
@@ -1200,9 +1230,28 @@ function semigallia_album_preview_size_names(): array
 {
     return array(
         'semigallia-gallery-preview-320',
+        'semigallia-gallery-preview-384',
         'semigallia-gallery-preview-480',
+        'medium_large',
         'semigallia-gallery-preview-960',
     );
+}
+
+/**
+ * Best registered preview file. Missing preview sizes do not fall back to a large original.
+ *
+ * @return array{url: string, width: int, height: int}|null
+ */
+function semigallia_album_preview_image_src(int $attachment_id): ?array
+{
+    foreach (array('semigallia-gallery-preview-480', 'semigallia-gallery-preview-384', 'semigallia-gallery-preview-320', 'semigallia-gallery-preview-960') as $size) {
+        $src = semigallia_gallery_registered_size_src($attachment_id, $size);
+        if ($src !== null) {
+            return $src;
+        }
+    }
+
+    return semigallia_gallery_image_src($attachment_id, 'semigallia-gallery-preview-480');
 }
 
 /**

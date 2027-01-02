@@ -426,6 +426,7 @@ function semigallia_render_contacts_page(): void
                     'help' => 'Velc attēlu vai izmanto slīdņus. Priekšskatījums rāda kontaktu sadaļas 4:3 kadru norādītajā ekrāna platumā. Iestatījumi ir kopīgi latviešu un angļu lapai.',
                 )
             );
+            semigallia_render_image_diagnostics((int) $settings['image_id'], 'contacts');
             ?>
             </div>
 

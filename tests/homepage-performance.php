@@ -83,9 +83,11 @@ semigallia_perf_assert_same(true, str_contains($images, "semigallia-gallery-ligh
 semigallia_perf_assert_same(true, str_contains($album, 'semigallia-gallery-lightbox'), 'album pages still request the lightbox size');
 semigallia_perf_assert_same(true, str_contains($album, 'loading="eager"'), 'the album cover banner is not lazy-loaded');
 semigallia_perf_assert_same(true, str_contains($album, "\$direct_photo ? 'low' : 'high'"), 'the album cover keeps high fetch priority unless a photograph URL is open');
-semigallia_perf_assert_same(true, str_contains($album, 'semigallia_album_banner_size_names'), 'the album cover banner uses the registered banner candidates');
+semigallia_perf_assert_same(true, str_contains($album, 'semigallia_album_banner_delivery'), 'the album cover banner uses the shared delivery helper');
 semigallia_perf_assert_same(true, str_contains($album, 'semigallia_album_preview_size_names'), 'album thumbnails use the album preview size list');
-semigallia_perf_assert_same(true, str_contains($loader, 'semigallia_album_banner_image_src'), 'the album cover preload reuses the banner source helper');
+semigallia_perf_assert_same(true, str_contains($loader, 'semigallia_album_banner_delivery'), 'the album cover preload reuses the shared banner delivery helper');
+semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-gallery-preview-384', 384, 0, false)"), 'album thumbnails include a 384 pixel candidate');
+semigallia_perf_assert_same(true, str_contains($gallery_php, 'medium_large'), 'album thumbnails can reuse the existing uncropped 768 derivative');
 semigallia_perf_assert_same(true, str_contains($loader, 'semigallia_album_requested_photo_attachment_id'), 'a valid photograph URL preloads the requested photograph instead of the cover');
 semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-album-banner-1920', 1920, 0, false)"), 'album banner sizes stay uncropped');
 semigallia_perf_assert_same(true, str_contains($images, "add_image_size('semigallia-gallery-preview-320', 320, 0, false)"), 'album thumbnails include a 320 pixel candidate');
